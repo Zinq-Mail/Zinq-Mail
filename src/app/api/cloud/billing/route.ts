@@ -4,6 +4,7 @@ import { canManageBilling } from "@/lib/roles";
 import { getDb } from "@/lib/db";
 import { getOrgBillingAccess } from "@/lib/cloud/billing-access";
 import { getCreemProductId } from "@/lib/cloud/creem";
+import { canBuySizeAddon, extraSize, getSizeAddon, getSizeAddonProductId, SIZE_ADDON_KINDS, SIZE_ADDONS } from "@/lib/cloud/size-addons";
 import {
   canBuyStorage,
   extraStorageBytes,
@@ -36,6 +37,7 @@ export async function GET() {
     .get(orgId) as { creem_customer_id: string | null; creem_subscription_id: string | null } | undefined;
 
   const extraStorage = extraStorageBytes(db, orgId);
+  const extra = extraSize(db, orgId);
   return NextResponse.json({
     access,
     currentPlan: usage?.plan.id || null,
@@ -60,6 +62,14 @@ export async function GET() {
       blockPriceUsd: STORAGE_BLOCK_PRICE_USD,
       maxBlocks: STORAGE_MAX_BLOCKS,
     },
+    sizeAddons: SIZE_ADDON_KINDS.map((kind) => ({
+      kind,
+      available: Boolean(getSizeAddonProductId(kind) && process.env.CREEM_API_KEY) && canBuySizeAddon(db, orgId, kind),
+      current: getSizeAddon(db, orgId, kind),
+      step: SIZE_ADDONS[kind].step,
+      priceUsd: SIZE_ADDONS[kind].priceUsd,
+      maxUnits: SIZE_ADDONS[kind].maxUnits,
+    })),
     plans: SELLABLE.map((id) => ({
       id,
       name: ZINQ_PLANS[id].name,
@@ -69,7 +79,7 @@ export async function GET() {
       yearlyPriceUsd: ZINQ_PLANS[id].yearlyPriceUsd,
       monthlyPriceUsd: ZINQ_PLANS[id].monthlyPriceUsd,
       oneTimeYearPriceUsd: oneTimeYearPriceUsd(id),
-      tooSmall: usage ? planTooSmallReason(usage, ZINQ_PLANS[id], extraStorage) : null,
+      tooSmall: usage ? planTooSmallReason(usage, ZINQ_PLANS[id], extraStorage, extra) : null,
       available: {
         yearly: Boolean(getCreemProductId(id, "yearly")),
         monthly: Boolean(getCreemProductId(id, "monthly")),

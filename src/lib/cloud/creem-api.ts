@@ -1,4 +1,4 @@
-/** Plain calls to the Creem API. Plans live in creem.ts, extra storage in storage-addon.ts. */
+/** Plain calls to the Creem API. Plans live in creem.ts, add-ons in storage-addon.ts and size-addons.ts. */
 
 export function getCreemApiBase(): string {
   const key = process.env.CREEM_API_KEY || "";
@@ -41,4 +41,31 @@ export async function creemGet<T>(path: string): Promise<T> {
 /** Cancel a subscription now, so nothing more is charged (account or org deletion). */
 export async function cancelCreemSubscription(subscriptionId: string): Promise<void> {
   await creemPost(`/v1/subscriptions/${encodeURIComponent(subscriptionId)}/cancel`, {});
+}
+
+/** Stops the renewal. What was paid for stays until the period ends. */
+export async function cancelCreemAtPeriodEnd(subscriptionId: string): Promise<void> {
+  await creemPost(`/v1/subscriptions/${encodeURIComponent(subscriptionId)}/cancel`, {
+    mode: "scheduled",
+    onExecute: "cancel",
+  });
+}
+
+/** Changes how many units of a product are paid for. Creem charges or credits the difference now. */
+export async function changeCreemUnits(subscriptionId: string, units: number, fallbackProductId: string | null): Promise<void> {
+  const sub = await creemGet<{ items?: Array<{ id: string; price_id?: string; product_id?: string }> }>(
+    `/v1/subscriptions?subscription_id=${encodeURIComponent(subscriptionId)}`
+  );
+  const item = sub.items?.[0];
+  if (!item?.id) throw new Error("Creem subscription has no item to change");
+  await creemPost(`/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, {
+    items: [
+      {
+        id: item.id,
+        ...(item.price_id ? { price_id: item.price_id } : { product_id: item.product_id || fallbackProductId }),
+        units,
+      },
+    ],
+    update_behavior: "proration-charge-immediately",
+  });
 }

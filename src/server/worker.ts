@@ -25,6 +25,7 @@ import { removeMailgunDomain } from "../lib/mail/mailgun-domains";
 import { runBillingNoticeSweep } from "../lib/billing/notices";
 import { runPrivacyReportSweep } from "../lib/mail/privacy-report-email";
 import { expireUnpaidPersonalPlans } from "../lib/free/personal";
+import { sweepSizeAddons } from "../lib/cloud/size-addons";
 import { sweepStorageAddons } from "../lib/cloud/storage-addon";
 import { sweepMailboxLimits } from "../lib/cloud/storage-limits";
 import { isCloudEdition } from "../lib/edition";
@@ -156,6 +157,7 @@ async function main() {
         await runStep("billing notices", () => runBillingNoticeSweep(getDb()));
         await runStep("ended plans", () => schedulePlanEndedErasures(getDb()));
         await runStep("extra storage of ended plans", () => sweepStorageAddons(getDb()));
+        await runStep("extra mailboxes and domains of ended plans", () => sweepSizeAddons(getDb()));
         await runStep("mailbox limits", () => sweepMailboxLimits(getDb()));
         await runStep("gifted Personal expiry", () => expireUnpaidPersonalPlans(getDb()));
       }

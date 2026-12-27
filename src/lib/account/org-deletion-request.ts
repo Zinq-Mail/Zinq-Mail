@@ -7,6 +7,7 @@
 import crypto from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { cancelCreemSubscription } from "../cloud/creem";
+import { endSizeAddons } from "../cloud/size-addons";
 import { endStorageAddons } from "../cloud/storage-addon";
 import { isOrgUnderLegalHold, LEGAL_HOLD_ORG_MESSAGE } from "../mail/message-cleanup";
 import { sendSystemEmail, webmailUrl } from "../mail/system-email";
@@ -58,12 +59,13 @@ export async function requestOrgDeletion(
 
   try {
     await endStorageAddons(db, orgId);
+    await endSizeAddons(db, orgId);
   } catch (err) {
-    console.error("[org-delete] Creem storage cancel failed", err);
+    console.error("[org-delete] Creem add-on cancel failed", err);
     return {
       ok: false,
       status: 502,
-      error: "We couldn't cancel the extra storage, so nothing was deleted. Try again in a few minutes.",
+      error: "We couldn't cancel your add-ons, so nothing was deleted. Try again in a few minutes.",
     };
   }
 

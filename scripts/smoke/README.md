@@ -19,6 +19,7 @@ These scripts drive a real running instance over HTTP, SMTP and IMAP.
    - `node scripts/smoke/billing.mjs http://localhost:3005` (trial, Creem checkout, webhooks, plan change, cancel, blocking)
    - `node scripts/smoke/unclaimed.mjs http://localhost:3005` (payments made on Creem without a Zinq account; old ?via= links are ignored)
    - `node scripts/smoke/storage.mjs http://localhost:3005` (extra storage: buy, change, stop, the plan stays untouched, members refused). Needs `CREEM_PRODUCT_STORAGE_MONTHLY=prod_storage`.
+   - `node scripts/smoke/size-addons.mjs http://localhost:3005` (extra mailboxes and domains: buy, change, stop, what happens after they end, members refused). Needs `CREEM_PRODUCT_MAILBOXES_MONTHLY=prod_mbx` and `CREEM_PRODUCT_DOMAINS_MONTHLY=prod_dom`.
    - `node scripts/smoke/company-tools.mjs http://localhost:3005` (Business tools: company signature in webmail and mail apps, logo on invites and booking pages, usage report, smaller plans refused)
    - `node scripts/smoke/meeting-links.mjs http://localhost:3005` (a new Google Meet or Zoom link per booking: connect, move, cancel, lost connection, disconnect). See the top of the script for the settings it needs.
    - `node scripts/smoke/onetime.mjs http://localhost:3005` (pay once for 1 year: one-time product, 365 days, adding a year, expiry blocks sending). Needs `CREEM_PRODUCT_<PLAN>_ONCE` ids (prod_team_o, ...).

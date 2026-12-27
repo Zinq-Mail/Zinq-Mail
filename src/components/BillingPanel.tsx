@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Check, CreditCard, ExternalLink, Loader2 } from "lucide-react";
 import { ExtraStorageCard, type StorageAddonInfo } from "@/components/ExtraStorageCard";
+import { SizeAddonCard, type SizeAddonInfo } from "@/components/SizeAddonCard";
 import { sendRequest } from "@/lib/client-request";
 import { PAYMENT_CHECK_MS, PAYMENT_WAIT_MS, paidItemFromUrl, paymentHasArrived, type PaidItem } from "@/lib/cloud/payment-return";
 
@@ -20,11 +21,28 @@ interface PlanOption {
   available: { yearly: boolean; monthly: boolean; once?: boolean };
 }
 
+const PAID_TEXT: Record<PaidItem, { waiting: string; done: string }> = {
+  plan: { waiting: "Switching on your plan", done: "Payment received. Your plan is active." },
+  storage: { waiting: "Adding your extra storage", done: "Payment received. Your extra storage is ready." },
+  mailboxes: { waiting: "Adding your extra mailboxes", done: "Payment received. Your extra mailboxes are ready." },
+  domains: { waiting: "Adding your extra domains", done: "Payment received. Your extra domains are ready." },
+};
+
 /** What a plan adds besides size. Keep in step with BRANDING_PLANS and getEnterpriseStatus. */
 const PLAN_EXTRAS: Partial<Record<PlanOption["id"], string[]>> = {
-  business: ["Your own logo and colour, also on invites and booking pages", "Sign in at mail.yourcompany.com", "One company signature for everyone", "Usage reports"],
+  team: ["Everything in Solo"],
+  business: ["Everything in Team", "Your own logo and colour, also on invites and booking pages", "Sign in at mail.yourcompany.com", "One company signature for everyone", "Usage reports"],
   scale: ["Everything in Business", "Single sign-on", "Full audit log with download", "Retention and legal hold", "Security reports"],
 };
+
+const EVERY_PLAN = [
+  "Webmail, plus any mail app over IMAP and SMTP",
+  "Shared inboxes and aliases that never count as mailboxes",
+  "Calendar, contacts and booking pages",
+  "Import from your old provider",
+  "Two-factor sign-in and passkeys",
+  "Spam, virus and phishing checks",
+];
 
 interface BillingInfo {
   access: {
@@ -46,6 +64,7 @@ interface BillingInfo {
     pooledQuotaBytes: number;
   } | null;
   storageAddon?: StorageAddonInfo;
+  sizeAddons?: SizeAddonInfo[];
   hasSubscription: boolean;
   canManageBilling: boolean;
   /** Only owners may buy, change or cancel; admins see this page read-only. */
@@ -126,7 +145,7 @@ export function BillingPanel({
         window.history.replaceState(window.history.state, "", `${window.location.pathname}?billing=open`);
         setPaid(null);
         setSlow(false);
-        callbacks.current.onNotify(paid === "storage" ? "Payment received. Your extra storage is ready." : "Payment received. Your plan is active.");
+        callbacks.current.onNotify(PAID_TEXT[paid].done);
         callbacks.current.onPlanChanged?.();
         return;
       }
@@ -189,6 +208,15 @@ export function BillingPanel({
   }
 
   const { access } = info;
+  const { usage } = info;
+  const storageAddon = info.storageAddon && (info.storageAddon.available || info.storageAddon.current) ? info.storageAddon : null;
+  const sizeAddons = (info.sizeAddons || []).filter((a) => a.available || a.current);
+  const hasAddons = access.state !== "exempt" && info.isOwner !== false && !paid && Boolean(storageAddon || sizeAddons.length);
+  // Compared with the price of the plan as this team pays for it.
+  const planIndex = info.plans.findIndex((p) => p.id === info.currentPlan);
+  const currentPlan = info.plans[planIndex];
+  const nextPlan = planIndex >= 0 ? info.plans[planIndex + 1] : undefined;
+  const planPrice = (p?: PlanOption) => (!p ? 0 : access.billingCycle === "monthly" ? p.monthlyPriceUsd : p.yearlyPriceUsd);
   const alert = access.state === "trial_expired" || access.state === "canceled" || access.state === "past_due";
 
   return (
@@ -197,7 +225,7 @@ export function BillingPanel({
         <div role="status" className="flex items-start gap-3 rounded-2xl border border-[var(--env-card-border)] bg-[var(--env-card-bg)] p-5 text-sm">
           <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" />
           <div>
-            <div className="font-semibold">{paid === "storage" ? "Adding your extra storage" : "Switching on your plan"}</div>
+            <div className="font-semibold">{PAID_TEXT[paid].waiting}</div>
             <p className="mt-1 text-[var(--env-muted)]">
               {slow
                 ? "This is taking longer than usual. Please don't pay again. You can leave this page, and if nothing has changed in an hour, write to support@zinqmail.com."
@@ -365,6 +393,14 @@ export function BillingPanel({
               );
             })}
           </div>
+          <div className="mt-5">
+            <h3 className="text-sm font-semibold">In every plan</h3>
+            <ul className="mt-2 grid gap-x-6 gap-y-1 text-xs text-[var(--env-muted)] sm:grid-cols-2 xl:grid-cols-3">
+              {EVERY_PLAN.map((f) => (
+                <li key={f} className="flex gap-1.5"><Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" />{f}</li>
+              ))}
+            </ul>
+          </div>
           <p className="mt-4 text-xs text-[var(--env-muted)]">
             Payments are handled by Creem, who also charge any sales tax or VAT.{" "}
             {cycle === "once"
@@ -376,15 +412,43 @@ export function BillingPanel({
         </div>
       )}
 
-      {access.state !== "exempt" && info.isOwner !== false && info.storageAddon && info.usage && !paid && (
-        <ExtraStorageCard
-          key={info.storageAddon.current?.blocks ?? 0}
-          addon={info.storageAddon}
-          usedBytes={info.usage.pooledUsedBytes}
-          totalBytes={info.usage.pooledQuotaBytes}
-          onNotify={onNotify}
-          onChanged={() => void load()}
-        />
+      {hasAddons && usage && (
+        <section className="space-y-3">
+          <div>
+            <h2 className="text-sm font-bold">Add-ons</h2>
+            <p className="mt-1 text-xs text-[var(--env-muted)]">
+              Billed monthly by Creem, apart from your plan. Changes charge or credit the difference right away. Tax may be added.
+            </p>
+          </div>
+          {sizeAddons.map((a) => {
+            const size = (p: PlanOption) => (a.kind === "mailboxes" ? p.maxMailboxes : p.maxDomains);
+            return (
+              <SizeAddonCard
+                key={`${a.kind}-${a.current?.units ?? 0}`}
+                addon={a}
+                used={a.kind === "mailboxes" ? usage.mailboxCount : usage.domainCount}
+                limit={a.kind === "mailboxes" ? usage.maxMailboxes : usage.maxDomains}
+                planPriceUsd={planPrice(currentPlan)}
+                biggerPlan={nextPlan ? { name: nextPlan.name, priceUsd: planPrice(nextPlan), size: size(nextPlan) } : null}
+                onNotify={onNotify}
+                onChanged={() => {
+                  void load();
+                  onPlanChanged?.();
+                }}
+              />
+            );
+          })}
+          {storageAddon && (
+            <ExtraStorageCard
+              key={storageAddon.current?.blocks ?? 0}
+              addon={storageAddon}
+              usedBytes={usage.pooledUsedBytes}
+              totalBytes={usage.pooledQuotaBytes}
+              onNotify={onNotify}
+              onChanged={() => void load()}
+            />
+          )}
+        </section>
       )}
     </div>
   );

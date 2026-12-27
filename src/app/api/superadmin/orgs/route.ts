@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { ZINQ_PLANS, type PlanId } from "@/lib/cloud/plans";
+import { limitsWithAddons } from "@/lib/cloud/size-addons";
 import { extraStorageBytes } from "@/lib/cloud/storage-addon";
 import { setSharedStorage } from "@/lib/cloud/storage-limits";
 import { getClientIp } from "@/lib/rate-limit";
@@ -56,14 +57,15 @@ export async function PATCH(req: NextRequest) {
   const db = getDb();
   if (parsed.data.planId) {
     const plan = ZINQ_PLANS[parsed.data.planId as PlanId];
+    const limits = limitsWithAddons(db, parsed.data.orgId, plan);
     db.prepare(
       `UPDATE organisations
        SET plan_id = ?, max_mailboxes = ?, max_domains = ?
        WHERE id = ?`
     ).run(
       plan.id,
-      plan.maxMailboxes,
-      plan.maxDomains,
+      limits.maxMailboxes,
+      limits.maxDomains,
       parsed.data.orgId
     );
     setSharedStorage(db, parsed.data.orgId, plan.pooledStorageBytes + extraStorageBytes(db, parsed.data.orgId));

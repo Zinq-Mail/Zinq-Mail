@@ -10,6 +10,7 @@ import {
   upgradeCreemSubscription,
 } from "@/lib/cloud/creem";
 import { getOrgUsageSummary, ZINQ_PLANS } from "@/lib/cloud/plans";
+import { extraSize } from "@/lib/cloud/size-addons";
 import { extraStorageBytes } from "@/lib/cloud/storage-addon";
 import { planTooSmallReason } from "@/lib/cloud/storage-limits";
 import { getOrgBillingAccess } from "@/lib/cloud/billing-access";
@@ -36,7 +37,7 @@ export async function POST(req: NextRequest) {
 
   // Don't let a team pick a band smaller than what they already use.
   const usage = getOrgUsageSummary(db, orgId);
-  const tooSmall = usage && planTooSmallReason(usage, ZINQ_PLANS[planId], extraStorageBytes(db, orgId));
+  const tooSmall = usage && planTooSmallReason(usage, ZINQ_PLANS[planId], extraStorageBytes(db, orgId), extraSize(db, orgId));
   if (tooSmall) return NextResponse.json({ error: tooSmall }, { status: 400 });
 
   const org = db

@@ -2,7 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { recordAuditEvent } from "../../../ee/src/audit";
 import { FREE_ORG_ID } from "../free/constants";
 import { getOrgBillingAccess } from "./billing-access";
-import { cancelCreemSubscription, creemGet, creemPost } from "./creem-api";
+import { cancelCreemAtPeriodEnd, cancelCreemSubscription, changeCreemUnits, creemPost } from "./creem-api";
 import { ZINQ_PLANS, type PlanId } from "./plans";
 import { setSharedStorage } from "./storage-limits";
 import { dropUnclaimedStorage, saveUnclaimedStorage, takeUnclaimedStorage } from "./unclaimed-storage";
@@ -199,30 +199,13 @@ export async function createStorageCheckout(input: {
 
 /** Changes how many blocks are paid for. Creem charges or credits the difference now. */
 export async function changeStorageBlocks(db: DatabaseSync, orgId: string, addon: StorageAddon, blocks: number): Promise<void> {
-  const sub = await creemGet<{ items?: Array<{ id: string; price_id?: string; product_id?: string }> }>(
-    `/v1/subscriptions?subscription_id=${encodeURIComponent(addon.subscriptionId)}`
-  );
-  const item = sub.items?.[0];
-  if (!item?.id) throw new Error("Creem subscription has no item to change");
-  await creemPost(`/v1/subscriptions/${encodeURIComponent(addon.subscriptionId)}`, {
-    items: [
-      {
-        id: item.id,
-        ...(item.price_id ? { price_id: item.price_id } : { product_id: item.product_id || getStorageProductId() }),
-        units: blocks,
-      },
-    ],
-    update_behavior: "proration-charge-immediately",
-  });
+  await changeCreemUnits(addon.subscriptionId, blocks, getStorageProductId());
   setBlocks(db, orgId, addon.subscriptionId, blocks);
 }
 
 /** Stops the renewal. The space stays until the paid month ends. */
 export async function cancelStorageAtPeriodEnd(db: DatabaseSync, addon: StorageAddon): Promise<void> {
-  await creemPost(`/v1/subscriptions/${encodeURIComponent(addon.subscriptionId)}/cancel`, {
-    mode: "scheduled",
-    onExecute: "cancel",
-  });
+  await cancelCreemAtPeriodEnd(addon.subscriptionId);
   db.prepare("UPDATE org_storage_addons SET cancel_at_period_end = 1, updated_at = ? WHERE subscription_id = ?").run(
     nowText(),
     addon.subscriptionId

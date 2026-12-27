@@ -3,6 +3,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { recordAuditEvent } from "../../../ee/src/audit";
 import { ZINQ_PLANS, type PlanId } from "./plans";
 import { creemPost, getCreemApiBase } from "./creem-api";
+import { handleSizeAddonEvent, limitsWithAddons } from "./size-addons";
 import { extraStorageBytes, handleStorageEvent } from "./storage-addon";
 import { setSharedStorage } from "./storage-limits";
 import { ensureBillingTables } from "./billing-access";
@@ -279,6 +280,7 @@ function applyTeamPlan(
     p.eventType === "subscription.trialing" || (wasPaying && !planChanged && !cycleChanged)
       ? undefined
       : { started: !wasPaying, fromPlan: (before?.plan_id as PlanId) || "free", fromCycle: cycleBefore };
+  const limits = limitsWithAddons(db, orgId, planDef);
   db.prepare(
     `UPDATE organisations
      SET plan_id = ?, billing_status = 'active',
@@ -288,8 +290,8 @@ function applyTeamPlan(
      WHERE id = ?`
   ).run(
     planDef.id,
-    planDef.maxMailboxes,
-    planDef.maxDomains,
+    limits.maxMailboxes,
+    limits.maxDomains,
     p.customerId,
     p.customerId,
     p.subscriptionId,
@@ -370,10 +372,10 @@ export function handleCreemWebhookEvent(
     }
   };
 
-  // Extra storage is its own subscription. Checked before the plans, so buying
-  // or ending it can never change a team's plan. No orgId in the result: the
+  // Add-ons are their own subscriptions. Checked before the plans, so buying
+  // or ending one can never change a team's plan. No orgId in the result: the
   // plan emails must not run for it.
-  const storage = handleStorageEvent(db, eventType, {
+  const addonEvent = {
     productId,
     subscriptionId,
     metadata: { ...(sub?.metadata || {}), ...(obj.metadata || {}) },
@@ -381,10 +383,12 @@ export function handleCreemWebhookEvent(
     periodEnd,
     scheduledCancel: (obj.status || sub?.status || "").toLowerCase() === "scheduled_cancel",
     customerEmail: customerEmail(obj),
-  });
-  if (storage) {
-    if (storage.handled) markSeen();
-    return { handled: storage.handled, eventType };
+  };
+  const addon =
+    handleStorageEvent(db, eventType, addonEvent) || handleSizeAddonEvent(db, eventType, { ...addonEvent, customerId });
+  if (addon) {
+    if (addon.handled) markSeen();
+    return { handled: addon.handled, eventType };
   }
 
   // Zinq Personal ($2/month) belongs to one person, not an organization.

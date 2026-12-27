@@ -83,13 +83,16 @@ export function mailboxLimitError(db: DatabaseSync, orgId: string, bytes: number
 export function planTooSmallReason(
   usage: { mailboxCount: number; domainCount: number; pooledUsedBytes: number },
   target: Pick<ZinqPlanDef, "name" | "maxMailboxes" | "maxDomains" | "pooledStorageBytes">,
-  extraStorage: number
+  extraStorage: number,
+  extra: { mailboxes: number; domains: number } = { mailboxes: 0, domains: 0 }
 ): string | null {
-  if (target.maxMailboxes > 0 && usage.mailboxCount > target.maxMailboxes) {
-    return `You have ${usage.mailboxCount} mailboxes; ${target.name} allows ${target.maxMailboxes}. Remove some or pick a bigger plan.`;
+  const maxMailboxes = target.maxMailboxes + extra.mailboxes;
+  const maxDomains = target.maxDomains + extra.domains;
+  if (target.maxMailboxes > 0 && usage.mailboxCount > maxMailboxes) {
+    return `You have ${usage.mailboxCount} mailboxes; ${target.name} allows ${maxMailboxes}. Remove some or pick a bigger plan.`;
   }
-  if (target.maxDomains >= 0 && usage.domainCount > target.maxDomains) {
-    return `You have ${usage.domainCount} domains; ${target.name} allows ${target.maxDomains}. Remove some or pick a bigger plan.`;
+  if (target.maxDomains >= 0 && usage.domainCount > maxDomains) {
+    return `You have ${usage.domainCount} domains; ${target.name} allows ${maxDomains}. Remove some or pick a bigger plan.`;
   }
   const space = target.pooledStorageBytes + extraStorage;
   if (usage.pooledUsedBytes > space) {

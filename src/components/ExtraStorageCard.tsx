@@ -138,11 +138,6 @@ export function ExtraStorageCard({
         </div>
       )}
       {error && <p className="mt-3 text-sm font-medium text-red-600">{error}</p>}
-      {!ending && (
-        <p className="mt-3 text-xs text-[var(--env-muted)]">
-          Billed monthly by Creem, apart from your plan. Changes charge or credit the difference right away. Tax may be added.
-        </p>
-      )}
     </div>
   );
 }
