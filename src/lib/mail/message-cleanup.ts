@@ -155,14 +155,12 @@ export function hasStorageCapacity(
     // The shared Zinq Free org has no pool: each free/personal user has
     // their own quota (checked above), or every free user would share 1 GB.
     if (org && org.pooled_quota_bytes > 0 && user.org_id !== FREE_ORG_ID) {
-      const used = (
-        db
-          .prepare(
-            "SELECT COALESCE(SUM(storage_used_bytes), 0) as total FROM users WHERE org_id = ?"
-          )
-          .get(user.org_id || "org-default") as { total: number }
-      ).total;
-      if (used + incomingBytes > org.pooled_quota_bytes) {
+      const row = db
+        .prepare("SELECT COALESCE(SUM(storage_used_bytes), 0) as total FROM users WHERE org_id = ?")
+        .get(user.org_id || "org-default") as { total: number | string };
+      // Postgres can hand a SUM back as text, and text + number joins the digits.
+      const used = Number(row.total);
+      if (used + incomingBytes > Number(org.pooled_quota_bytes)) {
         return { ok: false, reason: "Organisation pooled storage quota exceeded" };
       }
     }
