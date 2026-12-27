@@ -20,6 +20,7 @@ import { captureException } from "../lib/monitoring/sentry";
 import { purgeDueAccountDeletions } from "../lib/account/deletion";
 import { purgeDueOrgDeletions } from "../lib/account/org-deletion";
 import { mayErasePlanEnded, schedulePlanEndedErasures } from "../lib/account/plan-ended";
+import { verifyPendingStoredMail } from "../lib/mail/stored-auth";
 import { runRetentionSweep } from "../lib/mail/retention-sweep";
 import { removeMailgunDomain } from "../lib/mail/mailgun-domains";
 import { runBillingNoticeSweep } from "../lib/billing/notices";
@@ -106,6 +107,8 @@ async function main() {
       await runStep("jobs", () => processNextJobs(20, workerId));
       // Zero-knowledge mailboxes: lock any stored mail that is still readable.
       await runStep("zero-knowledge sealing", () => sealPendingMessages(getDb(), 50));
+      // Imported mail: find out which senders are real, so they get their logo.
+      await runStep("imported mail senders", () => verifyPendingStoredMail(getDb()));
       if (tickCount === 1) await runStep("stored event reminders", () => startStoredReminders(getDb()));
       await runStep("event reminders", () => processDueReminders(getDb()));
       if (!MAINTENANCE_ONLY) {

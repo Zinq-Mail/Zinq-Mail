@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
+import { generateKeyPairSync } from "node:crypto";
 import dns from "node:dns";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
+
+import { dkimSign, sealMessage } from "mailauth";
 
 import {
   cleanExternalSvg,
@@ -12,6 +18,7 @@ import {
 import { bundledLogoSvg } from "../src/lib/mail/brand-logos";
 import { iconPixelSize, isIconSharpEnough } from "../src/lib/mail/icon-size";
 import { iconLinksFromHtml, logoSiteFor } from "../src/lib/mail/site-icon";
+import { verifyStoredMail } from "../src/lib/mail/stored-auth";
 import { dedupeThreadMessages } from "../src/lib/mail/thread-dedupe";
 
 test("BIMI record: reads the https logo URL only", () => {
@@ -154,4 +161,100 @@ test("bundled logos are safe SVGs, and only for the exact company domain", () =>
   }
   assert.equal(logoSiteFor("facebookmail.com"), "facebook.com");
   assert.equal(logoSiteFor("brand.example"), "brand.example");
+});
+
+const seal = generateKeyPairSync("rsa", { modulusLength: 2048 });
+const DNS_KEY = `v=DKIM1; k=rsa; p=${seal.publicKey.export({ type: "spki", format: "der" }).toString("base64")}`;
+const PRIVATE_KEY = seal.privateKey.export({ type: "pkcs8", format: "pem" }).toString();
+const SENT = new Date("2026-10-23T10:00:00Z");
+
+/** DNS with a DMARC record for brand.example and signing keys for the names given. */
+const dnsWith = (...keys: string[]) =>
+  (async (name: string, type: string) => {
+    if (type === "TXT" && name === "_dmarc.brand.example") return [["v=DMARC1; p=reject"]];
+    if (type === "TXT" && keys.includes(name)) return [[DNS_KEY]];
+    throw Object.assign(new Error("not found"), { code: "ENOTFOUND" });
+  }) as never;
+
+const email = (from: string, extra = "") =>
+  Buffer.from(
+    `${extra}From: Brand <${from}>\r\nTo: me@example.com\r\nSubject: Hello\r\nDate: ${SENT.toUTCString()}\r\nMessage-ID: <1@brand.example>\r\n\r\nHi there\r\n`
+  );
+
+async function signed(raw: Buffer, domain: string, expires?: Date): Promise<Buffer> {
+  const { signatures } = await dkimSign(raw, {
+    signTime: SENT,
+    ...(expires ? { expires } : {}),
+    signatureData: [{ signingDomain: domain, selector: "s1", privateKey: PRIVATE_KEY }],
+  });
+  return Buffer.concat([Buffer.from(signatures), raw]);
+}
+
+async function sealedBy(raw: Buffer, sealer: string, found: string): Promise<Buffer> {
+  const headers = await sealMessage(raw, {
+    signingDomain: sealer,
+    selector: "arc",
+    privateKey: PRIVATE_KEY,
+    authResults: `mx.${sealer}; ${found}`,
+    cv: "none",
+  });
+  return Buffer.concat([Buffer.from(headers), raw]);
+}
+
+test("imported mail: the sender's own signature proves it, also after it expired", async () => {
+  const dns = dnsWith("s1._domainkey.brand.example", "s1._domainkey.other.example");
+  const good = await signed(email("news@brand.example"), "brand.example", new Date("2026-10-30T10:00:00Z"));
+  assert.equal(await verifyStoredMail(good, SENT, "mybox.example", dns), "pass");
+  // Changed after signing, signed by someone else, or not signed at all.
+  assert.equal(await verifyStoredMail(Buffer.from(good.toString().replace("Hi there", "Pay here")), SENT, "mybox.example", dns), "none");
+  assert.equal(await verifyStoredMail(await signed(email("news@brand.example"), "other.example"), SENT, "mybox.example", dns), "none");
+  assert.equal(await verifyStoredMail(email("news@brand.example"), SENT, "mybox.example", dns), "none");
+  // A written claim proves nothing.
+  const claim = "Authentication-Results: mx.hostinger.io; dkim=pass; dmarc=pass header.from=brand.example\r\n";
+  assert.equal(await verifyStoredMail(email("news@brand.example", claim), SENT, "mybox.example", dns), "none");
+});
+
+test("imported mail: a seal by the mailbox's own domain counts when the sender changed keys, a stranger's never", async () => {
+  const dns = dnsWith("arc._domainkey.mybox.example", "arc._domainkey.evil.example");
+  const pass = "dmarc=pass header.from=brand.example";
+  const raw = email("news@mail.brand.example");
+  assert.equal(await verifyStoredMail(await sealedBy(raw, "mybox.example", pass), SENT, "mybox.example", dns), "pass");
+  assert.equal(await verifyStoredMail(await sealedBy(raw, "evil.example", pass), SENT, "mybox.example", dns), "none");
+  assert.equal(await verifyStoredMail(await sealedBy(raw, "mybox.example", "dmarc=fail header.from=brand.example"), SENT, "mybox.example", dns), "none");
+  assert.equal(await verifyStoredMail(await sealedBy(email("news@notbrand.example"), "mybox.example", pass), SENT, "mybox.example", dns), "none");
+  const forged = (await sealedBy(raw, "mybox.example", "dmarc=fail header.from=brand.example")).toString().replace("dmarc=fail", "dmarc=pass");
+  assert.equal(await verifyStoredMail(Buffer.from(forged), SENT, "mybox.example", dns), "none");
+});
+
+test("imported mail is checked once in the background, received and sent mail is left alone", async () => {
+  process.env.ZINQ_DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "zinq-logos-")), "zinq.db");
+  const { getDb } = await import("../src/lib/db");
+  const { verifyPendingStoredMail } = await import("../src/lib/mail/stored-auth");
+  const db = getDb();
+  db.exec("PRAGMA foreign_keys=OFF");
+  const add = (id: string, folder: string, key: string, dmarc = "none") =>
+    db
+      .prepare(
+        `INSERT INTO messages (id, user_id, thread_id, folder, from_email, from_name, to_emails, subject, snippet, text_body, html_body, message_id_header, raw_storage_key, auth_dmarc, created_at)
+         VALUES (?, 'u1', ?, ?, 'news@brand.example', 'Brand', '[]', 's', '', '', '', ?, ?, ?, '2026-10-23 10:00:00')`
+      )
+      .run(id, id, folder, `<${id}@t>`, key, dmarc);
+  add("real", "inbox", "raw/real.eml");
+  add("fake", "inbox", "raw/fake.eml");
+  add("gone", "inbox", "raw/gone.eml");
+  add("sent", "sent", "raw/fake.eml");
+  add("failed", "inbox", "raw/real.eml", "fail");
+  add("sealed", "inbox", "raw/real.eml.zk");
+  const files: Record<string, Buffer> = {
+    "raw/real.eml": await signed(email("news@brand.example"), "brand.example"),
+    "raw/fake.eml": email("news@brand.example"),
+  };
+  const opts = { blob: { get: async (key: string) => files[key] ?? null }, resolver: dnsWith("s1._domainkey.brand.example") };
+  assert.deepEqual(await verifyPendingStoredMail(db, opts), { checked: 3, passed: 1 });
+  assert.deepEqual(await verifyPendingStoredMail(db, opts), { checked: 0, passed: 0 });
+  const verdicts = db.prepare("SELECT id, auth_dmarc FROM messages ORDER BY id").all() as Array<{ id: string; auth_dmarc: string }>;
+  assert.deepEqual(
+    Object.fromEntries(verdicts.map((v) => [v.id, v.auth_dmarc])),
+    { failed: "fail", fake: "none", gone: "none", real: "pass", sealed: "none", sent: "none" }
+  );
 });
