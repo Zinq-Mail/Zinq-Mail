@@ -1,4 +1,5 @@
 import { getBlobStorage } from "../storage/blob";
+import { isFromPlatformSender } from "./platform-senders";
 
 /**
  * Teaches rspamd's Bayes filter from what users do: moving a message into
@@ -33,6 +34,9 @@ export function learnKindForMove(fromFolder: string, toFolder: string): LearnKin
 export async function learnRawMessage(raw: Buffer, kind: LearnKind): Promise<boolean> {
   const base = rspamdControllerUrl();
   if (!base || raw.length === 0) return false;
+  // Scammers also send through Apple TestFlight and Facebook Business. Teaching
+  // those as spam would push everyone's genuine invites into Spam.
+  if (kind === "spam" && isFromPlatformSender(raw)) return false;
   try {
     const res = await fetch(`${base}/learn${kind}`, {
       method: "POST",

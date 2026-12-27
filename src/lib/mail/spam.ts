@@ -1,4 +1,5 @@
 import type { InboundAuthResult } from "./inbound-auth";
+import { FACEBOOK_BUSINESS_SENDER, TESTFLIGHT_SENDER } from "./platform-senders";
 
 export interface SpamEvaluation {
   score: number;
@@ -72,7 +73,46 @@ const SUSPICIOUS_SUBJECTS = [
 
 const DANGEROUS_EXTENSIONS = /\.(exe|scr|bat|cmd|vbs|js|msi|pif)$/i;
 
+const BIG_BRAND = /\b(meta|facebook|instagram|whatsapp|openai|chatgpt|google|tiktok)\b/i;
+const AD_WORDS = /\b(ads?|adsgpt|openads|advertis\w*|campaigns?|marketing|business suite)\b/i;
+/** Developer names the real companies publish under; anyone else using their brand is an impostor. */
+const REAL_DEVELOPERS = /^(meta platforms, inc\.?|facebook, inc\.?|instagram, inc\.?|whatsapp(,)? inc\.?|openai( opco, llc)?|google( llc)?|tiktok (ltd|pte)\.?( ltd\.?)?)$/i;
+
+/**
+ * Scams sent through a real company's own mail system: fake "Meta Ads" or
+ * "OpenAI Ads" apps in Apple TestFlight invites, and Facebook Business
+ * partner requests from accounts named like a Meta program. The sender checks
+ * out, so blocklists and learning can't tell them from genuine mail.
+ * Only trusted when DKIM or DMARC proves the platform really sent it.
+ */
+export function platformAbuseReason(input: {
+  fromEmail: string;
+  subject: string;
+  textBody: string;
+  htmlBody: string;
+  auth: Pick<InboundAuthResult, "dkim" | "dmarc">;
+}): string | null {
+  const from = input.fromEmail.toLowerCase().trim();
+  if (input.auth.dkim !== "pass" && input.auth.dmarc !== "pass") return null;
+
+  if (from === TESTFLIGHT_SENDER) {
+    const invite = /^(.+?) has invited you to test (.+?)\.?$/i.exec(input.subject.replace(/\s+/g, " ").trim());
+    if (!invite || REAL_DEVELOPERS.test(invite[1].trim())) return null;
+    return BIG_BRAND.test(invite[2]) && AD_WORDS.test(invite[2]) ? "platform-abuse:fake-ads-app-invite" : null;
+  }
+
+  if (from === FACEBOOK_BUSINESS_SENDER && /partner request/i.test(input.subject)) {
+    const text = (input.textBody || input.htmlBody.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ");
+    // Meta writes "<account name> is not part of or affiliated with Meta".
+    const name = /\bhi\b[^,]{0,60},\s*(.{1,200}?)\s(?:is|are) not part of or affiliated with (?:meta|facebook)/i.exec(text)?.[1] || "";
+    return /\b(meta|facebook)\b/i.test(name) ? "platform-abuse:fake-meta-partner" : null;
+  }
+  return null;
+}
+
 export async function evaluateSpam(input: {
+  /** Header From address, for scams sent through real platforms. */
+  fromEmail?: string;
   rawMessage?: Buffer;
   subject: string;
   textBody: string;
@@ -90,6 +130,12 @@ export async function evaluateSpam(input: {
     result.isSpam = true;
     result.score = Number(Math.max(result.score, 10).toFixed(2));
     result.reasons.push(`clamav:${input.clamSpamSignatures[0]}`);
+  }
+  const abuse = input.fromEmail ? platformAbuseReason({ ...input, fromEmail: input.fromEmail }) : null;
+  if (abuse) {
+    result.isSpam = true;
+    result.score = Number(Math.max(result.score, 6).toFixed(2));
+    result.reasons.push(abuse);
   }
   for (const name of input.encryptedAttachments || []) {
     result.reasons.push(`encrypted-attachment:${name}`);
