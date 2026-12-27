@@ -378,7 +378,7 @@ export function BillingPanel({
                     type="button"
                     disabled={(isCurrent && cycle !== "once") || tooSmall || !available || Boolean(busy) || Boolean(paid)}
                     onClick={() => void choose(p.id)}
-                    className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--env-accent)] px-3 py-2 text-sm font-semibold text-[var(--env-text)] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--env-accent)] px-3 py-2 text-sm font-semibold text-[var(--env-on-accent)] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {busy === p.id && <Loader2 className="h-4 w-4 animate-spin" />}
                     {isCurrent && cycle !== "once"
