@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, CreditCard, ExternalLink, Loader2 } from "lucide-react";
+import { BillingEmailCard, type BillingContactInfo } from "@/components/BillingEmailCard";
 import { ExtraStorageCard, type StorageAddonInfo } from "@/components/ExtraStorageCard";
 import { SizeAddonCard, type SizeAddonInfo } from "@/components/SizeAddonCard";
 import { sendRequest } from "@/lib/client-request";
@@ -72,6 +73,7 @@ interface BillingInfo {
   canManageBilling: boolean;
   /** Only owners may buy, change or cancel; admins see this page read-only. */
   isOwner?: boolean;
+  billingContact?: BillingContactInfo | null;
   checkoutReady: boolean;
   plans: PlanOption[];
 }
@@ -310,6 +312,10 @@ export function BillingPanel({
         <div className="rounded-2xl border border-[var(--env-card-border)] bg-[var(--env-card-bg)] p-5 text-sm text-[var(--env-muted)]">
           {t("ownerOnlyBilling")}
         </div>
+      )}
+
+      {access.state !== "exempt" && info.billingContact && (
+        <BillingEmailCard contact={info.billingContact} onNotify={onNotify} />
       )}
 
       {access.state !== "exempt" && info.isOwner !== false && (

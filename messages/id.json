@@ -3069,7 +3069,13 @@
     "everyPlan3": "Kalender, kontak, dan halaman pemesanan",
     "everyPlan4": "Impor dari penyedia lama Anda",
     "everyPlan5": "Masuk dua faktor dan kunci sandi",
-    "everyPlan6": "Pemeriksaan spam, virus, dan phishing"
+    "everyPlan6": "Pemeriksaan spam, virus, dan phishing",
+    "billingEmail": "Email penagihan",
+    "billingEmailNote": "Terisi otomatis di halaman pembayaran. Tanda terima dan pemberitahuan paket dikirim ke sini. Alamat ini terpisah dari email pemulihan Anda.",
+    "useBillingAddress": "Gunakan {email}",
+    "newBillingEmail": "Email penagihan baru",
+    "billingEmailChanged": "Email penagihan berhasil diubah.",
+    "receiptsStayAtOld": "Pemberitahuan paket kini dikirim ke alamat baru, tetapi tanda terima pembayaran masih dikirim ke alamat lama. Tulis ke support@zinqmail.com dan kami akan memindahkannya."
   },
   "domains": {
     "typeDomainExample": "Ketik domain yang Anda miliki, misalnya yourcompany.com.",
@@ -4452,7 +4458,8 @@
     "fileLinkNotFoundTitle": "File tidak ditemukan",
     "fileLinkNotFoundBody": "Tautan file ini tidak valid, atau pengirim telah menghapus file tersebut.",
     "fileLinkExpiredTitle": "Tautan ini telah kedaluwarsa",
-    "fileLinkExpiredBody": "Minta pengirim untuk membagikan ulang file tersebut."
+    "fileLinkExpiredBody": "Minta pengirim untuk membagikan ulang file tersebut.",
+    "onlyOwnerCanChangeBillingEmail": "Hanya pemilik yang dapat mengubah email penagihan"
   },
   "meta": {
     "signupTitle": "Mulai Uji Coba Gratis 14 Hari Anda",

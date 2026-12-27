@@ -3069,7 +3069,13 @@
     "everyPlan3": "Calendar, contacts and booking pages",
     "everyPlan4": "Import from your old provider",
     "everyPlan5": "Two-factor sign-in and passkeys",
-    "everyPlan6": "Spam, virus and phishing checks"
+    "everyPlan6": "Spam, virus and phishing checks",
+    "billingEmail": "Billing email",
+    "billingEmailNote": "Filled in on the payment page. Receipts and plan notices go here. This is separate from your recovery email.",
+    "useBillingAddress": "Use {email}",
+    "newBillingEmail": "New billing email",
+    "billingEmailChanged": "Billing email changed.",
+    "receiptsStayAtOld": "Plan notices now go to the new address, but payment receipts still go to the old one. Write to support@zinqmail.com and we can move them."
   },
   "domains": {
     "typeDomainExample": "Type the domain you own, for example yourcompany.com.",
@@ -4452,7 +4458,8 @@
     "fileLinkNotFoundTitle": "File not found",
     "fileLinkNotFoundBody": "This file link is not valid, or the sender removed the file.",
     "fileLinkExpiredTitle": "This link has expired",
-    "fileLinkExpiredBody": "Ask the sender to share the file again."
+    "fileLinkExpiredBody": "Ask the sender to share the file again.",
+    "onlyOwnerCanChangeBillingEmail": "Only an owner can change the billing email"
   },
   "meta": {
     "signupTitle": "Start Your 14-Day Free Trial",

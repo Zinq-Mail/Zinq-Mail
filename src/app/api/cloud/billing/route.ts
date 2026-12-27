@@ -3,6 +3,7 @@ import { getSessionUser, isAdminRole } from "@/lib/auth";
 import { canManageBilling } from "@/lib/roles";
 import { getDb } from "@/lib/db";
 import { getOrgBillingAccess } from "@/lib/cloud/billing-access";
+import { billingContactFor } from "@/lib/cloud/billing-contact";
 import { getCreemProductId } from "@/lib/cloud/creem";
 import { canBuySizeAddon, extraSize, getSizeAddon, getSizeAddonProductId, SIZE_ADDON_KINDS, SIZE_ADDONS } from "@/lib/cloud/size-addons";
 import {
@@ -56,6 +57,7 @@ export async function GET() {
     hasSubscription: Boolean(org?.creem_subscription_id),
     canManageBilling: Boolean(org?.creem_customer_id && process.env.CREEM_API_KEY) && canManageBilling(user.role),
     isOwner: canManageBilling(user.role),
+    billingContact: canManageBilling(user.role) ? billingContactFor(db, orgId, user) : null,
     checkoutReady: Boolean(process.env.CREEM_API_KEY),
     storageAddon: {
       available: Boolean(getStorageProductId() && process.env.CREEM_API_KEY) && canBuyStorage(db, orgId),

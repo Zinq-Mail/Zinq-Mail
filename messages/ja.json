@@ -3069,7 +3069,13 @@
     "everyPlan3": "カレンダー、連絡先、予約ページ",
     "everyPlan4": "以前のプロバイダーからのインポート",
     "everyPlan5": "二要素サインインとパスキー",
-    "everyPlan6": "迷惑メール、ウイルス、フィッシング検査"
+    "everyPlan6": "迷惑メール、ウイルス、フィッシング検査",
+    "billingEmail": "請求先メールアドレス",
+    "billingEmailNote": "お支払いページに自動で入力されます。領収書とプランに関するお知らせはここに届きます。再設定用メールアドレスとは別のものです。",
+    "useBillingAddress": "{email} を使用",
+    "newBillingEmail": "新しい請求先メールアドレス",
+    "billingEmailChanged": "請求先メールアドレスを変更しました。",
+    "receiptsStayAtOld": "プランに関するお知らせは新しいアドレスに届きますが、お支払いの領収書は引き続き以前のアドレスに届きます。support@zinqmail.com までご連絡いただければ変更いたします。"
   },
   "domains": {
     "typeDomainExample": "所有しているドメインを入力してください（例: yourcompany.com）。",
@@ -4452,7 +4458,8 @@
     "fileLinkNotFoundTitle": "ファイルが見つかりません",
     "fileLinkNotFoundBody": "このファイルリンクは無効であるか、差出人によって削除されています。",
     "fileLinkExpiredTitle": "このリンクは有効期限切れです",
-    "fileLinkExpiredBody": "差出人に再度共有をご依頼ください。"
+    "fileLinkExpiredBody": "差出人に再度共有をご依頼ください。",
+    "onlyOwnerCanChangeBillingEmail": "請求先メールアドレスを変更できるのはオーナーのみです"
   },
   "meta": {
     "signupTitle": "14日間の無料トライアルを始める",

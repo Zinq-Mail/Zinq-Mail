@@ -3069,7 +3069,13 @@
     "everyPlan3": "Takvim, kişiler ve rezervasyon sayfaları",
     "everyPlan4": "Eski sağlayıcınızdan içe aktarma",
     "everyPlan5": "İki faktörlü oturum açma ve geçiş anahtarları",
-    "everyPlan6": "Spam, virüs ve kimlik avı kontrolleri"
+    "everyPlan6": "Spam, virüs ve kimlik avı kontrolleri",
+    "billingEmail": "Fatura e-postası",
+    "billingEmailNote": "Ödeme sayfasında otomatik doldurulur. Makbuzlar ve plan bildirimleri buraya gelir. Kurtarma e-postanızdan ayrıdır.",
+    "useBillingAddress": "{email} adresini kullan",
+    "newBillingEmail": "Yeni fatura e-postası",
+    "billingEmailChanged": "Fatura e-postası değiştirildi.",
+    "receiptsStayAtOld": "Plan bildirimleri artık yeni adrese gidiyor, ancak ödeme makbuzları hâlâ eski adrese gidiyor. support@zinqmail.com adresine yazın, değiştirelim."
   },
   "domains": {
     "typeDomainExample": "Sahip olduğunuz alan adını yazın, örneğin yourcompany.com.",
@@ -4452,7 +4458,8 @@
     "fileLinkNotFoundTitle": "Dosya bulunamadı",
     "fileLinkNotFoundBody": "Bu dosya bağlantısı geçerli değil veya gönderen dosyayı kaldırdı.",
     "fileLinkExpiredTitle": "Bu bağlantının süresi doldu",
-    "fileLinkExpiredBody": "Gönderenden dosyayı tekrar paylaşmasını isteyin."
+    "fileLinkExpiredBody": "Gönderenden dosyayı tekrar paylaşmasını isteyin.",
+    "onlyOwnerCanChangeBillingEmail": "Fatura e-postasını yalnızca bir sahip değiştirebilir"
   },
   "meta": {
     "signupTitle": "14 Günlük Ücretsiz Denemenizi Başlatın",

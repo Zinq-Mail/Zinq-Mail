@@ -3069,7 +3069,13 @@
     "everyPlan3": "Agenda, contacts et pages de réservation",
     "everyPlan4": "Importation depuis votre ancien fournisseur",
     "everyPlan5": "Connexion à deux facteurs et clés d'accès",
-    "everyPlan6": "Vérifications anti-spam, antivirus et anti-hameçonnage"
+    "everyPlan6": "Vérifications anti-spam, antivirus et anti-hameçonnage",
+    "billingEmail": "E-mail de facturation",
+    "billingEmailNote": "Prérempli sur la page de paiement. Les reçus et les avis concernant le forfait arrivent ici. Il est distinct de votre e-mail de récupération.",
+    "useBillingAddress": "Utiliser {email}",
+    "newBillingEmail": "Nouvel e-mail de facturation",
+    "billingEmailChanged": "E-mail de facturation modifié.",
+    "receiptsStayAtOld": "Les avis concernant le forfait arrivent maintenant à la nouvelle adresse, mais les reçus de paiement arrivent encore à l’ancienne. Écrivez à support@zinqmail.com et nous les transférerons."
   },
   "domains": {
     "typeDomainExample": "Saisissez le domaine que vous possédez, par exemple votreentreprise.com.",
@@ -4452,7 +4458,8 @@
     "fileLinkNotFoundTitle": "Fichier introuvable",
     "fileLinkNotFoundBody": "Ce lien de fichier n'est pas valide ou l'expéditeur a supprimé le fichier.",
     "fileLinkExpiredTitle": "Ce lien a expiré",
-    "fileLinkExpiredBody": "Demandez à l'expéditeur de partager à nouveau le fichier."
+    "fileLinkExpiredBody": "Demandez à l'expéditeur de partager à nouveau le fichier.",
+    "onlyOwnerCanChangeBillingEmail": "Seul un propriétaire peut modifier l’e-mail de facturation"
   },
   "meta": {
     "signupTitle": "Commencez votre essai gratuit de 14 jours",

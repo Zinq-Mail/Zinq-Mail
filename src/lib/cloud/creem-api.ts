@@ -11,11 +11,11 @@ export function getCreemApiBase(): string {
   return (process.env.CREEM_API_BASE || "https://api.creem.io").replace(/\/+$/, "");
 }
 
-export async function creemPost<T>(path: string, body: unknown): Promise<T> {
+async function creemSend<T>(method: "POST" | "PATCH", path: string, body: unknown): Promise<T> {
   const apiKey = process.env.CREEM_API_KEY?.trim();
   if (!apiKey) throw new Error("CREEM_API_KEY is not configured");
   const res = await fetch(`${getCreemApiBase()}${path}`, {
-    method: "POST",
+    method,
     headers: { "Content-Type": "application/json", "x-api-key": apiKey },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(15_000),
@@ -25,6 +25,14 @@ export async function creemPost<T>(path: string, body: unknown): Promise<T> {
     throw new Error(`Creem ${path} failed (${res.status}): ${text.slice(0, 160)}`);
   }
   return (await res.json()) as T;
+}
+
+export function creemPost<T>(path: string, body: unknown): Promise<T> {
+  return creemSend<T>("POST", path, body);
+}
+
+export function creemPatch<T>(path: string, body: unknown): Promise<T> {
+  return creemSend<T>("PATCH", path, body);
 }
 
 export async function creemGet<T>(path: string): Promise<T> {

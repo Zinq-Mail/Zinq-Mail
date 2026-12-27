@@ -3069,7 +3069,13 @@
     "everyPlan3": "Kalendarz, kontakty i strony rezerwacji",
     "everyPlan4": "Import od poprzedniego dostawcy",
     "everyPlan5": "Logowanie dwuskładnikowe i klucze dostępu",
-    "everyPlan6": "Ochrona przed spamem, wirusami i phishingiem"
+    "everyPlan6": "Ochrona przed spamem, wirusami i phishingiem",
+    "billingEmail": "E-mail do rozliczeń",
+    "billingEmailNote": "Uzupełniany automatycznie na stronie płatności. Tu trafiają potwierdzenia płatności i powiadomienia o planie. Jest niezależny od e-maila pomocniczego.",
+    "useBillingAddress": "Użyj {email}",
+    "newBillingEmail": "Nowy e-mail do rozliczeń",
+    "billingEmailChanged": "Zmieniono e-mail do rozliczeń.",
+    "receiptsStayAtOld": "Powiadomienia o planie trafiają teraz na nowy adres, ale potwierdzenia płatności nadal trafiają na stary. Napisz na support@zinqmail.com, a to zmienimy."
   },
   "domains": {
     "typeDomainExample": "Proszę wpisać posiadaną domenę, na przykład yourcompany.com.",
@@ -4452,7 +4458,8 @@
     "fileLinkNotFoundTitle": "Nie znaleziono pliku",
     "fileLinkNotFoundBody": "Ten link do pliku jest nieprawidłowy lub nadawca usunął plik.",
     "fileLinkExpiredTitle": "Ten link wygasł",
-    "fileLinkExpiredBody": "Poproś nadawcę o ponowne udostępnienie pliku."
+    "fileLinkExpiredBody": "Poproś nadawcę o ponowne udostępnienie pliku.",
+    "onlyOwnerCanChangeBillingEmail": "Tylko właściciel może zmienić e-mail do rozliczeń"
   },
   "meta": {
     "signupTitle": "14-dniowy bezpłatny okres próbny",

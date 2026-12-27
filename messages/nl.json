@@ -3069,7 +3069,13 @@
     "everyPlan3": "Agenda, contacten en boekingspagina's",
     "everyPlan4": "Importeren vanaf je oude provider",
     "everyPlan5": "Tweestapsverificatie en passkeys",
-    "everyPlan6": "Spam-, virus- en phishingcontroles"
+    "everyPlan6": "Spam-, virus- en phishingcontroles",
+    "billingEmail": "E-mailadres voor facturen",
+    "billingEmailNote": "Wordt ingevuld op de betaalpagina. Betaalbewijzen en berichten over je abonnement komen hier binnen. Dit staat los van je herstel-e-mailadres.",
+    "useBillingAddress": "{email} gebruiken",
+    "newBillingEmail": "Nieuw e-mailadres voor facturen",
+    "billingEmailChanged": "E-mailadres voor facturen gewijzigd.",
+    "receiptsStayAtOld": "Berichten over je abonnement gaan nu naar het nieuwe adres, maar betaalbewijzen gaan nog naar het oude. Schrijf naar support@zinqmail.com, dan passen we dat aan."
   },
   "domains": {
     "typeDomainExample": "Typ het domein dat je bezit, bijvoorbeeld jouwbedrijf.nl.",
@@ -4452,7 +4458,8 @@
     "fileLinkNotFoundTitle": "Bestand niet gevonden",
     "fileLinkNotFoundBody": "Deze bestandslink is niet geldig, of de afzender heeft het bestand verwijderd.",
     "fileLinkExpiredTitle": "Deze link is verlopen",
-    "fileLinkExpiredBody": "Vraag de afzender om het bestand opnieuw te delen."
+    "fileLinkExpiredBody": "Vraag de afzender om het bestand opnieuw te delen.",
+    "onlyOwnerCanChangeBillingEmail": "Alleen een eigenaar kan het e-mailadres voor facturen wijzigen"
   },
   "meta": {
     "signupTitle": "Start je gratis proefperiode van 14 dagen",

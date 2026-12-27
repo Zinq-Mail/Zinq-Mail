@@ -3069,7 +3069,13 @@
     "everyPlan3": "Kalender, Kontakte und Buchungsseiten",
     "everyPlan4": "Import von deinem bisherigen Anbieter",
     "everyPlan5": "Zwei-Faktor-Anmeldung und Passkeys",
-    "everyPlan6": "Spam-, Viren- und Phishing-Prüfungen"
+    "everyPlan6": "Spam-, Viren- und Phishing-Prüfungen",
+    "billingEmail": "Rechnungs-E-Mail",
+    "billingEmailNote": "Wird auf der Zahlungsseite automatisch eingetragen. Belege und Hinweise zum Tarif gehen an diese Adresse. Sie ist unabhängig von deiner Wiederherstellungs-E-Mail.",
+    "useBillingAddress": "{email} verwenden",
+    "newBillingEmail": "Neue Rechnungs-E-Mail",
+    "billingEmailChanged": "Rechnungs-E-Mail geändert.",
+    "receiptsStayAtOld": "Hinweise zum Tarif gehen jetzt an die neue Adresse, Zahlungsbelege aber noch an die alte. Schreib an support@zinqmail.com, dann stellen wir das um."
   },
   "domains": {
     "typeDomainExample": "Gib die Domain ein, die dir gehört, zum Beispiel deinefirma.com.",
@@ -4452,7 +4458,8 @@
     "fileLinkNotFoundTitle": "Datei nicht gefunden",
     "fileLinkNotFoundBody": "Dieser Dateilink ist nicht gültig oder der Absender hat die Datei entfernt.",
     "fileLinkExpiredTitle": "Dieser Link ist abgelaufen",
-    "fileLinkExpiredBody": "Bitte den Absender, die Datei erneut zu teilen."
+    "fileLinkExpiredBody": "Bitte den Absender, die Datei erneut zu teilen.",
+    "onlyOwnerCanChangeBillingEmail": "Nur ein Inhaber kann die Rechnungs-E-Mail ändern"
   },
   "meta": {
     "signupTitle": "Starte deine 14-tägige kostenlose Testphase",

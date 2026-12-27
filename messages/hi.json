@@ -3069,7 +3069,13 @@
     "everyPlan3": "कैलेंडर, संपर्क और बुकिंग पेज",
     "everyPlan4": "आपके पुराने प्रदाता से आयात",
     "everyPlan5": "दो-चरण साइन-इन और पासकी",
-    "everyPlan6": "स्पैम, वायरस और फ़िशिंग जाँच"
+    "everyPlan6": "स्पैम, वायरस और फ़िशिंग जाँच",
+    "billingEmail": "बिलिंग ईमेल",
+    "billingEmailNote": "यह भुगतान पेज पर अपने आप भरा जाता है। रसीदें और प्लान की सूचनाएँ यहीं आती हैं। यह आपके रिकवरी ईमेल से अलग है।",
+    "useBillingAddress": "{email} इस्तेमाल करें",
+    "newBillingEmail": "नया बिलिंग ईमेल",
+    "billingEmailChanged": "बिलिंग ईमेल बदल दिया गया।",
+    "receiptsStayAtOld": "प्लान की सूचनाएँ अब नए पते पर जाती हैं, लेकिन भुगतान की रसीदें अभी भी पुराने पते पर जाती हैं। support@zinqmail.com पर लिखें और हम उन्हें बदल देंगे।"
   },
   "domains": {
     "typeDomainExample": "वह डोमेन लिखें जो आपका है, उदाहरण के लिए yourcompany.com।",
@@ -4452,7 +4458,8 @@
     "fileLinkNotFoundTitle": "फ़ाइल नहीं मिली",
     "fileLinkNotFoundBody": "यह फ़ाइल लिंक मान्य नहीं है, या प्रेषक ने फ़ाइल हटा दी है।",
     "fileLinkExpiredTitle": "यह लिंक समाप्त हो गया है",
-    "fileLinkExpiredBody": "प्रेषक से फ़ाइल को फिर से साझा करने के लिए कहें।"
+    "fileLinkExpiredBody": "प्रेषक से फ़ाइल को फिर से साझा करने के लिए कहें।",
+    "onlyOwnerCanChangeBillingEmail": "केवल स्वामी ही बिलिंग ईमेल बदल सकता है"
   },
   "meta": {
     "signupTitle": "अपना 14-दिन का मुफ़्त ट्रायल शुरू करें",

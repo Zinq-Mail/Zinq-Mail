@@ -3069,7 +3069,13 @@
     "everyPlan3": "Calendario, contactos y páginas de reservas",
     "everyPlan4": "Importación desde tu proveedor anterior",
     "everyPlan5": "Inicio de sesión en dos pasos y llaves de acceso",
-    "everyPlan6": "Comprobaciones de spam, virus y suplantación"
+    "everyPlan6": "Comprobaciones de spam, virus y suplantación",
+    "billingEmail": "Correo de facturación",
+    "billingEmailNote": "Aparece ya rellenado en la página de pago. Aquí llegan los recibos y los avisos del plan. Es independiente de tu correo de recuperación.",
+    "useBillingAddress": "Usar {email}",
+    "newBillingEmail": "Nuevo correo de facturación",
+    "billingEmailChanged": "Correo de facturación cambiado.",
+    "receiptsStayAtOld": "Los avisos del plan ya llegan a la nueva dirección, pero los recibos de pago siguen llegando a la anterior. Escribe a support@zinqmail.com y los cambiaremos."
   },
   "domains": {
     "typeDomainExample": "Escribe el dominio que posees, por ejemplo tuempresa.com.",
@@ -4452,7 +4458,8 @@
     "fileLinkNotFoundTitle": "Archivo no encontrado",
     "fileLinkNotFoundBody": "Este enlace de archivo no es válido o el remitente eliminó el archivo.",
     "fileLinkExpiredTitle": "Este enlace ha caducado",
-    "fileLinkExpiredBody": "Pide al remitente que vuelva a compartir el archivo."
+    "fileLinkExpiredBody": "Pide al remitente que vuelva a compartir el archivo.",
+    "onlyOwnerCanChangeBillingEmail": "Solo un propietario puede cambiar el correo de facturación"
   },
   "meta": {
     "signupTitle": "Empieza tu prueba gratuita de 14 días",

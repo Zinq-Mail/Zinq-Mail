@@ -486,6 +486,11 @@
   },
   {
     "namespace": "billing",
+    "component": "BillingEmailCard",
+    "file": "src/components/BillingEmailCard.tsx"
+  },
+  {
+    "namespace": "billing",
     "component": "ExtraStorageCard",
     "file": "src/components/ExtraStorageCard.tsx"
   },

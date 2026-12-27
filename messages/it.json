@@ -3069,7 +3069,13 @@
     "everyPlan3": "Calendario, contatti e pagine di prenotazione",
     "everyPlan4": "Importazione dal tuo vecchio provider",
     "everyPlan5": "Accesso a due fattori e passkey",
-    "everyPlan6": "Controlli contro spam, virus e phishing"
+    "everyPlan6": "Controlli contro spam, virus e phishing",
+    "billingEmail": "Email di fatturazione",
+    "billingEmailNote": "Viene già inserita nella pagina di pagamento. Qui arrivano le ricevute e gli avvisi sul piano. È separata dalla tua email di recupero.",
+    "useBillingAddress": "Usa {email}",
+    "newBillingEmail": "Nuova email di fatturazione",
+    "billingEmailChanged": "Email di fatturazione modificata.",
+    "receiptsStayAtOld": "Gli avvisi sul piano arrivano ora al nuovo indirizzo, ma le ricevute di pagamento arrivano ancora a quello vecchio. Scrivi a support@zinqmail.com e le sposteremo."
   },
   "domains": {
     "typeDomainExample": "Inserisci il dominio che possiedi, ad esempio yourcompany.com.",
@@ -4452,7 +4458,8 @@
     "fileLinkNotFoundTitle": "File non trovato",
     "fileLinkNotFoundBody": "Questo link al file non è valido oppure il mittente ha rimosso il file.",
     "fileLinkExpiredTitle": "Questo link è scaduto",
-    "fileLinkExpiredBody": "Chiedi al mittente di condividere di nuovo il file."
+    "fileLinkExpiredBody": "Chiedi al mittente di condividere di nuovo il file.",
+    "onlyOwnerCanChangeBillingEmail": "Solo un proprietario può cambiare l’email di fatturazione"
   },
   "meta": {
     "signupTitle": "Inizia la tua prova gratuita di 14 giorni",

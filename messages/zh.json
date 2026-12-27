@@ -3069,7 +3069,13 @@
     "everyPlan3": "日历、联系人和预约页面",
     "everyPlan4": "从您原来的服务商导入邮件",
     "everyPlan5": "两步验证登录和通行密钥",
-    "everyPlan6": "垃圾邮件、病毒和钓鱼邮件检测"
+    "everyPlan6": "垃圾邮件、病毒和钓鱼邮件检测",
+    "billingEmail": "账单邮箱",
+    "billingEmailNote": "会自动填入付款页面。收据和套餐通知会发送到这里。它与您的恢复邮箱相互独立。",
+    "useBillingAddress": "使用 {email}",
+    "newBillingEmail": "新的账单邮箱",
+    "billingEmailChanged": "账单邮箱已更改。",
+    "receiptsStayAtOld": "套餐通知现在会发送到新地址，但付款收据仍会发送到旧地址。请写信至 support@zinqmail.com，我们可以为您更改。"
   },
   "domains": {
     "typeDomainExample": "请输入您拥有的域名，例如 yourcompany.com。",
@@ -4452,7 +4458,8 @@
     "fileLinkNotFoundTitle": "未找到文件",
     "fileLinkNotFoundBody": "此文件链接无效，或发件人已移除该文件。",
     "fileLinkExpiredTitle": "此链接已过期",
-    "fileLinkExpiredBody": "请联系发件人重新分享该文件。"
+    "fileLinkExpiredBody": "请联系发件人重新分享该文件。",
+    "onlyOwnerCanChangeBillingEmail": "只有所有者可以更改账单邮箱"
   },
   "meta": {
     "signupTitle": "开启您的 14 天免费试用",

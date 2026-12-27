@@ -3069,7 +3069,13 @@
     "everyPlan3": "Calendário, contatos e páginas de agendamento",
     "everyPlan4": "Importação do seu provedor anterior",
     "everyPlan5": "Entrada em dois fatores e chaves de acesso",
-    "everyPlan6": "Verificações de spam, vírus e phishing"
+    "everyPlan6": "Verificações de spam, vírus e phishing",
+    "billingEmail": "E-mail de cobrança",
+    "billingEmailNote": "Já vem preenchido na página de pagamento. Os recibos e avisos do plano chegam aqui. É separado do seu e-mail de recuperação.",
+    "useBillingAddress": "Usar {email}",
+    "newBillingEmail": "Novo e-mail de cobrança",
+    "billingEmailChanged": "E-mail de cobrança alterado.",
+    "receiptsStayAtOld": "Os avisos do plano agora vão para o novo endereço, mas os recibos de pagamento ainda vão para o antigo. Escreva para support@zinqmail.com e faremos a mudança."
   },
   "domains": {
     "typeDomainExample": "Digite o domínio que você possui, por exemplo suaempresa.com.",
@@ -4452,7 +4458,8 @@
     "fileLinkNotFoundTitle": "Arquivo não encontrado",
     "fileLinkNotFoundBody": "Este link de arquivo não é válido ou o remetente excluiu o arquivo.",
     "fileLinkExpiredTitle": "Este link expirou",
-    "fileLinkExpiredBody": "Peça ao remetente para compartilhar o arquivo novamente."
+    "fileLinkExpiredBody": "Peça ao remetente para compartilhar o arquivo novamente.",
+    "onlyOwnerCanChangeBillingEmail": "Somente um proprietário pode alterar o e-mail de cobrança"
   },
   "meta": {
     "signupTitle": "Comece seu teste gratuito de 14 dias",

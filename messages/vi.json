@@ -3069,7 +3069,13 @@
     "everyPlan3": "Lịch, danh bạ và trang đặt lịch",
     "everyPlan4": "Nhập từ nhà cung cấp cũ của bạn",
     "everyPlan5": "Đăng nhập hai yếu tố và khóa truy cập",
-    "everyPlan6": "Kiểm tra thư rác, vi-rút và lừa đảo"
+    "everyPlan6": "Kiểm tra thư rác, vi-rút và lừa đảo",
+    "billingEmail": "Email thanh toán",
+    "billingEmailNote": "Được điền sẵn trên trang thanh toán. Biên nhận và thông báo về gói được gửi đến đây. Địa chỉ này tách biệt với email khôi phục của bạn.",
+    "useBillingAddress": "Dùng {email}",
+    "newBillingEmail": "Email thanh toán mới",
+    "billingEmailChanged": "Đã thay đổi email thanh toán.",
+    "receiptsStayAtOld": "Thông báo về gói giờ được gửi đến địa chỉ mới, nhưng biên nhận thanh toán vẫn được gửi đến địa chỉ cũ. Hãy viết thư đến support@zinqmail.com để chúng tôi chuyển."
   },
   "domains": {
     "typeDomainExample": "Nhập tên miền bạn sở hữu, ví dụ yourcompany.com.",
@@ -4452,7 +4458,8 @@
     "fileLinkNotFoundTitle": "Không tìm thấy tệp",
     "fileLinkNotFoundBody": "Liên kết tệp này không hợp lệ hoặc người gửi đã xóa tệp.",
     "fileLinkExpiredTitle": "Liên kết này đã hết hạn",
-    "fileLinkExpiredBody": "Hãy nhờ người gửi chia sẻ lại tệp."
+    "fileLinkExpiredBody": "Hãy nhờ người gửi chia sẻ lại tệp.",
+    "onlyOwnerCanChangeBillingEmail": "Chỉ chủ sở hữu mới có thể thay đổi email thanh toán"
   },
   "meta": {
     "signupTitle": "Bắt đầu dùng thử miễn phí 14 ngày",

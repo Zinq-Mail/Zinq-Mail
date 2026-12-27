@@ -17,6 +17,7 @@ These scripts drive a real running instance over HTTP, SMTP and IMAP.
    - `node scripts/smoke/features.mjs http://localhost:3005` (2FA, CSV import, attachments, CalDAV/CardDAV, IMAP import, export)
    - `node scripts/smoke/calendar.mjs http://localhost:3005` (repeating events, guests and their answers, one date changed or removed, CalDAV, reminders; needs the worker)
    - `node scripts/smoke/billing.mjs http://localhost:3005` (trial, Creem checkout, webhooks, plan change, cancel, blocking)
+   - `node scripts/smoke/billing-email.mjs http://localhost:3005` (billing email: starts as the sign-up address, one click for the recovery email, a code for any other, used by checkout and at Creem)
    - `node scripts/smoke/unclaimed.mjs http://localhost:3005` (payments made on Creem without a Zinq account; old ?via= links are ignored)
    - `node scripts/smoke/storage.mjs http://localhost:3005` (extra storage: buy, change, stop, the plan stays untouched, members refused). Needs `CREEM_PRODUCT_STORAGE_MONTHLY=prod_storage`.
    - `node scripts/smoke/size-addons.mjs http://localhost:3005` (extra mailboxes and domains: buy, change, stop, what happens after they end, members refused). Needs `CREEM_PRODUCT_MAILBOXES_MONTHLY=prod_mbx` and `CREEM_PRODUCT_DOMAINS_MONTHLY=prod_dom`.
