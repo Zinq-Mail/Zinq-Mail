@@ -233,7 +233,7 @@ export default function CloudSignupPage() {
     } catch {
       // Same message as a refused checkout.
     }
-    setError("We couldn't open the payment page. You haven't been charged.");
+    setError(t("couldNotOpenPaymentPage"));
     setLoading(false);
     setBuying(false);
   }
@@ -292,7 +292,9 @@ export default function CloudSignupPage() {
   const chosenPlan = PLANS.find((p) => p.id === planId)!;
   const canPayNow = !claim && Boolean(payNow?.[billingCycle].includes(planId));
   const payNowPrice =
-    billingCycle === "yearly" ? `$${Number(chosenPlan.price.slice(1)) * 12} a year` : `${chosenPlan.monthly} a month`;
+    billingCycle === "yearly"
+      ? t("pricePerYear", { price: `$${Number(chosenPlan.price.slice(1)) * 12}` })
+      : t("pricePerMonth", { price: chosenPlan.monthly });
 
   const inputClass =
     "w-full h-9 px-3 rounded-lg border border-[var(--env-card-border)] bg-[var(--env-canvas-bg)] focus:bg-[var(--env-card-bg)] text-sm text-[var(--env-text)] placeholder:text-[var(--env-muted)] zinq-input-focus";
@@ -317,15 +319,15 @@ export default function CloudSignupPage() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <h1 className="text-[18px] leading-6 font-semibold tracking-[-0.01em]">
-                {created ? "Your account is ready" : claim ? t("setUpYourTeam") : t("startYour14DayFree")}
+                {created ? t("yourAccountIsReady") : claim ? t("setUpYourTeam") : t("startYour14DayFree")}
               </h1>
               <p className="text-[13px] text-[var(--env-muted)] mt-1">
                 {created
-                  ? `Pay for ${chosenPlan.name} now, or use your 14-day free trial first.`
+                  ? t("payForPlanNowOrTrial", { plan: chosenPlan.name })
                   : claim
                   ? t("claimPaymentWaiting", { plan: claimPlan || "Zinq Mail" })
                   : payNow?.yearly.length || payNow?.monthly.length
-                    ? "One flat price per company. No card needed for the trial, or pay at the last step to skip it."
+                    ? t("oneFlatPriceOrPayNow")
                     : t("oneFlatPricePerCompany")}
               </p>
             </div>
@@ -350,7 +352,7 @@ export default function CloudSignupPage() {
                   onClick={() => void openCheckout()}
                   className="w-full h-9 rounded-full sl-btn-primary font-medium text-sm flex items-center justify-center cursor-pointer disabled:opacity-50"
                 >
-                  {loading ? "Opening payment page..." : `Pay for ${chosenPlan.name}, ${payNowPrice}`}
+                  {loading ? t("openingPaymentPage") : t("payForPlanPrice", { plan: chosenPlan.name, price: payNowPrice })}
                 </button>
                 <button
                   type="button"
@@ -358,7 +360,7 @@ export default function CloudSignupPage() {
                   onClick={() => window.location.assign("/admin")}
                   className="w-full h-9 rounded-full border border-[var(--env-card-border)] bg-[var(--env-card-bg)] text-sm font-medium text-[var(--env-text)] hover:bg-[var(--env-row-hover)] cursor-pointer disabled:opacity-50"
                 >
-                  Use the free trial for now
+                  {t("useFreeTrialForNow")}
                 </button>
               </div>
             </div>
@@ -642,7 +644,7 @@ export default function CloudSignupPage() {
                   disabled={loading}
                   className="flex-1 h-9 rounded-full sl-btn-primary font-medium text-sm flex items-center justify-center cursor-pointer disabled:opacity-50"
                 >
-                  {loading && !buying ? t("creatingWorkspace") : claim ? "Create my team" : t("startFreeTrial")}
+                  {loading && !buying ? t("creatingWorkspace") : claim ? t("createMyTeam") : t("startFreeTrial")}
                 </button>
               </div>
               {canPayNow && (
@@ -653,12 +655,17 @@ export default function CloudSignupPage() {
                     disabled={loading}
                     className="w-full h-9 rounded-full border border-[var(--env-card-border)] bg-[var(--env-card-bg)] text-sm font-medium text-[var(--env-text)] hover:bg-[var(--env-row-hover)] cursor-pointer disabled:opacity-50"
                   >
-                    {loading && buying ? "Opening payment page..." : `Skip the trial and pay ${payNowPrice}`}
+                    {loading && buying ? t("openingPaymentPage") : t("skipTrialAndPay", { price: payNowPrice })}
                   </button>
                   <p className="text-center text-xs text-[var(--env-muted)]">
-                    {chosenPlan.name} plan for the whole team. Renews every {billingCycle === "yearly" ? "year" : "month"} until
-                    you cancel. Tax may be added. Payments are not refunded, see the{" "}
-                    <a href="/refund" target="_blank" rel="noopener noreferrer" className="underline">Refund Policy</a>.
+                    {t.rich(billingCycle === "yearly" ? "payNowRenewYearlyNote" : "payNowRenewMonthlyNote", {
+                      plan: chosenPlan.name,
+                      link: (chunks) => (
+                        <a href="/refund" target="_blank" rel="noopener noreferrer" className="underline">
+                          {chunks}
+                        </a>
+                      ),
+                    })}
                   </p>
                 </div>
               )}

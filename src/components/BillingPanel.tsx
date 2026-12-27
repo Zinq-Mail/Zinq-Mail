@@ -399,7 +399,7 @@ export function BillingPanel({
             })}
           </div>
           <div className="mt-5">
-            <h3 className="text-sm font-semibold">In every plan</h3>
+            <h3 className="text-sm font-semibold">{t("inEveryPlan")}</h3>
             <ul className="mt-2 grid gap-x-6 gap-y-1 text-xs text-[var(--env-muted)] sm:grid-cols-2 xl:grid-cols-3">
               {EVERY_PLAN.map((f) => (
                 <li key={f} className="flex gap-1.5"><Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" />{f}</li>
@@ -416,9 +416,9 @@ export function BillingPanel({
       {hasAddons && usage && (
         <section className="space-y-3">
           <div>
-            <h2 className="text-sm font-bold">Add-ons</h2>
+            <h2 className="text-sm font-bold">{t("addOnsHeading")}</h2>
             <p className="mt-1 text-xs text-[var(--env-muted)]">
-              Billed monthly by Creem, apart from your plan. Changes charge or credit the difference right away. Tax may be added.
+              {t("addOnsNote")}
             </p>
           </div>
           {sizeAddons.map((a) => {

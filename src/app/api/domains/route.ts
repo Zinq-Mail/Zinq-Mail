@@ -27,7 +27,7 @@ import { isCloudEdition, isFreeEdition } from "@/lib/edition";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { normalizeDomainInput } from "@/lib/mail/domain-setup";
 import { isPlatformUser } from "@/lib/superadmin-auth";
-import { getErrorT } from "@/lib/i18n-errors";
+import { getErrorT, translateErrorText } from "@/lib/i18n-errors";
 
 export async function GET() {
   const tErr = await getErrorT();
@@ -115,7 +115,7 @@ export async function POST(req: NextRequest) {
   const tidy = normalizeDomainInput(typeof body?.name === "string" ? body.name : "");
   if (tidy.error || !tidy.domain) {
     return NextResponse.json(
-      { error: tidy.error || "Type the domain you own, for example yourcompany.com." },
+      { error: translateErrorText(tErr, tidy.error || "Type the domain you own, for example yourcompany.com.") },
       { status: 400 }
     );
   }

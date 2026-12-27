@@ -2,26 +2,8 @@
 
 import { useContext, useState } from "react";
 import { getAvatarColor, getInitials } from "@/lib/avatar";
+import { isPersonalMailDomain } from "@/lib/mail/personal-domains";
 import { OwnAvatarContext, UserAvatar } from "./UserAvatar";
-
-const CONSUMER_DOMAINS = new Set([
-  "gmail.com",
-  "googlemail.com",
-  "yahoo.com",
-  "ymail.com",
-  "outlook.com",
-  "hotmail.com",
-  "live.com",
-  "icloud.com",
-  "me.com",
-  "mac.com",
-  "proton.me",
-  "protonmail.com",
-  "aol.com",
-  "zoho.com",
-  "zinqmail.app",
-  "zinq.im",
-]);
 
 function extractDomain(email: string): string {
   const clean = (email || "").trim().toLowerCase();
@@ -31,7 +13,7 @@ function extractDomain(email: string): string {
 
 /**
  * Round sender picture: the sender domain's logo when we can trust it,
- * otherwise coloured initials.
+ * otherwise coloured initials. People at public mail providers get initials too.
  *
  * `verified` must be true only when the message passed DMARC (the From domain
  * is proven by aligned SPF or DKIM), or for mail we sent ourselves. Without
@@ -51,7 +33,7 @@ export function SenderAvatar({
   const [imgFailed, setImgFailed] = useState(false);
   const domain = extractDomain(email);
   const showDomainLogo =
-    verified && Boolean(domain) && !CONSUMER_DOMAINS.has(domain) && !imgFailed;
+    verified && Boolean(domain) && !isPersonalMailDomain(domain) && !imgFailed;
   const own = useContext(OwnAvatarContext);
   // Only proven mail: a forged copy of our own address must not carry our photo.
   const mine = verified && own !== null && own.email === email.trim().toLowerCase() ? own : null;

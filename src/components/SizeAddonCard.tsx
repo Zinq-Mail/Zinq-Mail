@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Globe, Loader2, Minus, Plus, Users } from "lucide-react";
 import { sendRequest } from "@/lib/client-request";
 import type { SizeAddonKind } from "@/lib/cloud/size-addons";
@@ -22,10 +23,6 @@ export interface BiggerPlan {
   size: number;
 }
 
-function count(kind: SizeAddonKind, n: number) {
-  return `${n} ${n === 1 ? (kind === "mailboxes" ? "mailbox" : "domain") : kind}`;
-}
-
 /** Extra mailboxes or extra domains, sold on top of the plan. */
 export function SizeAddonCard({
   addon,
@@ -44,7 +41,9 @@ export function SizeAddonCard({
   onNotify: (msg: string) => void;
   onChanged: () => void;
 }) {
+  const t = useTranslations("billing");
   const { kind, step, priceUsd, current } = addon;
+  const isMailboxes = kind === "mailboxes";
   const [units, setUnits] = useState(current?.units || 1);
   const [busy, setBusy] = useState(false);
   const [confirmStop, setConfirmStop] = useState(false);
@@ -59,7 +58,7 @@ export function SizeAddonCard({
   const tooFew = units < paid && used > nextLimit;
   const planIsCheaper =
     biggerPlan && planPriceUsd + units * priceUsd >= biggerPlan.priceUsd && (biggerPlan.size < 0 || biggerPlan.size >= nextLimit);
-  const Icon = kind === "mailboxes" ? Users : Globe;
+  const Icon = isMailboxes ? Users : Globe;
 
   async function save(next: number) {
     setBusy(true);
@@ -71,16 +70,24 @@ export function SizeAddonCard({
         body: JSON.stringify({ kind, units: next }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Could not change your add-on");
+      if (!res.ok) throw new Error(data.error || t("couldNotChangeAddon"));
       if (data.checkoutUrl) {
         window.location.assign(data.checkoutUrl);
         return;
       }
-      onNotify(next === 0 ? `Extra ${kind} won't renew.` : `You now have room for ${count(kind, planLimit + next * step)}.`);
+      onNotify(
+        next === 0
+          ? isMailboxes
+            ? t("extraMailboxesWontRenew")
+            : t("extraDomainsWontRenew")
+          : isMailboxes
+            ? t("roomForMailboxes", { count: planLimit + next * step })
+            : t("roomForDomains", { count: planLimit + next * step })
+      );
       setConfirmStop(false);
       onChanged();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong");
+      setError(e instanceof Error ? e.message : t("somethingWentWrong"));
     } finally {
       setBusy(false);
     }
@@ -90,37 +97,63 @@ export function SizeAddonCard({
     "grid h-9 w-9 place-items-center rounded-full border border-[var(--env-card-border)] hover:bg-[var(--env-row-hover)] disabled:opacity-40";
   const overWarning =
     overAfterEnd > 0
-      ? ` You have ${count(kind, overAfterEnd)} more than your plan includes. Remove ${overAfterEnd === 1 ? "it" : "them"} before then, or the newest ${kind} can only receive mail from outside, not send it.`
+      ? isMailboxes
+        ? t("overAfterEndMailboxes", { count: overAfterEnd })
+        : t("overAfterEndDomains", { count: overAfterEnd })
       : "";
 
   return (
     <div className="rounded-2xl border border-[var(--env-card-border)] bg-[var(--env-card-bg)] p-5">
       <h2 className="flex items-center gap-2 text-sm font-bold">
-        <Icon className="h-4 w-4" strokeWidth={1.75} /> Extra {kind}
+        <Icon className="h-4 w-4" strokeWidth={1.75} />{" "}
+        {isMailboxes ? t("extraMailboxesTitle") : t("extraDomainsTitle")}
       </h2>
       <p className="mt-1 text-sm text-[var(--env-muted)]">
-        Your team uses {used} of {count(kind, limit)}.{" "}
+        {isMailboxes ? t("teamUsesMailboxes", { used, limit }) : t("teamUsesDomains", { used, limit })}{" "}
         {paid > 0
-          ? `That includes ${paid * step} extra for $${paid * priceUsd} a month.`
+          ? t("includesExtraSizeMonthly", { extra: paid * step, price: paid * priceUsd })
           : step === 1
-            ? `Add one for $${priceUsd} a month, without changing your plan.`
-            : `Add ${step} for $${priceUsd} a month, without changing your plan.`}
+            ? t("addOneSizeMonthly", { price: priceUsd })
+            : t("addManySizeMonthly", { count: step, price: priceUsd })}
       </p>
 
       {ending ? (
         <p className="mt-3 text-sm">
-          Extra {kind} end{current?.periodEnd ? ` on ${current.periodEnd.slice(0, 10)}` : " when the paid month is over"}.{overWarning}
+          {current?.periodEnd
+            ? isMailboxes
+              ? t("extraMailboxesEndOn", { date: current.periodEnd.slice(0, 10) })
+              : t("extraDomainsEndOn", { date: current.periodEnd.slice(0, 10) })
+            : isMailboxes
+              ? t("extraMailboxesEndWhenOver")
+              : t("extraDomainsEndWhenOver")}
+          {overWarning ? ` ${overWarning}` : ""}
         </p>
       ) : (
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button type="button" className={stepButton} aria-label={`Fewer ${kind}`} disabled={busy || units <= 1} onClick={() => setUnits(units - 1)}>
+          <button
+            type="button"
+            className={stepButton}
+            aria-label={isMailboxes ? t("fewerMailboxes") : t("fewerDomains")}
+            disabled={busy || units <= 1}
+            onClick={() => setUnits(units - 1)}
+          >
             <Minus className="h-4 w-4" />
           </button>
           <div className="min-w-24 text-center" aria-live="polite">
-            <div className="text-sm font-semibold tabular-nums">+{count(kind, units * step)}</div>
-            <div className="text-xs tabular-nums text-[var(--env-muted)]">${units * priceUsd}/mo</div>
+            <div className="text-sm font-semibold tabular-nums">
+              {isMailboxes ? t("plusMailboxesCount", { count: units * step }) : t("plusDomainsCount", { count: units * step })}
+            </div>
+            <div className="text-xs tabular-nums text-[var(--env-muted)]">
+              {t("sizeAddonPricePerMo", { price: units * priceUsd })}
+            </div>
           </div>
-          <button type="button" className={stepButton} aria-label={`More ${kind}`} disabled={busy || units >= addon.maxUnits} onClick={() => setUnits(units + 1)}>
+          <button
+            type="button"
+            className={stepButton}
+            aria-label={isMailboxes ? t("moreMailboxes") : t("moreDomains")}
+            disabled={busy || units >= addon.maxUnits}
+            onClick={() => setUnits(units + 1)}
+          >
             <Plus className="h-4 w-4" />
           </button>
           <button
@@ -130,11 +163,17 @@ export function SizeAddonCard({
             className="inline-flex items-center gap-2 rounded-xl bg-[var(--env-accent)] px-4 py-2 text-sm font-semibold text-[var(--env-on-accent)] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-            {paid ? `Change ${kind}` : `Add ${kind}`}
+            {paid
+              ? isMailboxes
+                ? t("changeMailboxes")
+                : t("changeDomains")
+              : isMailboxes
+                ? t("addMailboxes")
+                : t("addDomains")}
           </button>
           {paid > 0 && !confirmStop && (
             <button type="button" disabled={busy} onClick={() => setConfirmStop(true)} className="text-sm underline text-[var(--env-muted)]">
-              Stop extra {kind}
+              {isMailboxes ? t("stopExtraMailboxes") : t("stopExtraDomains")}
             </button>
           )}
         </div>
@@ -142,29 +181,41 @@ export function SizeAddonCard({
 
       {!ending && planIsCheaper && (
         <p className="mt-3 text-sm">
-          {biggerPlan.name} is the better deal: ${biggerPlan.priceUsd} a month
-          {biggerPlan.size < 0 ? ` with unlimited ${kind}` : ` for up to ${count(kind, biggerPlan.size)}`}.
+          {biggerPlan.size < 0
+            ? isMailboxes
+              ? t("betterDealUnlimitedMailboxes", { name: biggerPlan.name, price: biggerPlan.priceUsd })
+              : t("betterDealUnlimitedDomains", { name: biggerPlan.name, price: biggerPlan.priceUsd })
+            : isMailboxes
+              ? t("betterDealMailboxes", { name: biggerPlan.name, price: biggerPlan.priceUsd, count: biggerPlan.size })
+              : t("betterDealDomains", { name: biggerPlan.name, price: biggerPlan.priceUsd, count: biggerPlan.size })}
         </p>
       )}
       {!ending && tooFew && (
         <p className="mt-3 text-sm font-medium text-red-600">
-          You have {count(kind, used)}. Remove {used - nextLimit} before choosing this.
+          {isMailboxes
+            ? t("tooFewMailboxes", { count: used, remove: used - nextLimit })
+            : t("tooFewDomains", { count: used, remove: used - nextLimit })}
         </p>
       )}
       {confirmStop && !ending && (
         <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-          <span>You keep them until the paid month ends.{overWarning}</span>
+          <span>
+            {t("keepAddonUntilEnd")}
+            {overWarning ? ` ${overWarning}` : ""}
+          </span>
           <button type="button" disabled={busy} onClick={() => void save(0)} className="font-semibold text-red-600 underline">
-            Stop
+            {t("stopShort")}
           </button>
           <button type="button" onClick={() => setConfirmStop(false)} className="underline">
-            Keep
+            {t("keepShort")}
           </button>
         </div>
       )}
       {limit > 0 && used > limit && (
         <p className="mt-3 text-sm font-medium text-red-600">
-          You are {used - limit} over your limit. Add {kind}, remove some or pick a bigger plan.
+          {isMailboxes
+            ? t("overLimitMailboxes", { over: used - limit })
+            : t("overLimitDomains", { over: used - limit })}
         </p>
       )}
       {error && <p className="mt-3 text-sm font-medium text-red-600">{error}</p>}

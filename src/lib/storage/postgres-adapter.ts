@@ -112,6 +112,9 @@ const { parentPort, workerData } = require("worker_threads");
 const { Pool, types } = require("pg");
 // Return BIGINT/COUNT(*) as JS numbers (matches SQLite behaviour; values stay below 2^53).
 types.setTypeParser(20, (v) => (v === null ? null : Number(v)));
+// SUM() of a BIGINT comes back as NUMERIC, which pg gives as text by default. Adding
+// to that text joins the digits instead ("67" + 5 = "675"), so make it a number too.
+types.setTypeParser(1700, (v) => (v === null ? null : Number(v)));
 
 const pool = new Pool({
   connectionString: workerData.connectionString,
@@ -321,6 +324,7 @@ export class PostgresSyncDb {
   ): Promise<{ rows: Record<string, unknown>[]; rowCount: number }> {
     if (!this.asyncPool) {
       types.setTypeParser(20, (v) => (v === null ? null : Number(v)));
+      types.setTypeParser(1700, (v) => (v === null ? null : Number(v)));
       this.asyncPool = new Pool({
         connectionString: this.connectionString,
         max: Number(process.env.ZINQ_PG_POOL_MAX || 10),

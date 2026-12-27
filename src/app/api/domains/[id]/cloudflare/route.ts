@@ -5,7 +5,7 @@ import { getSessionUser, isAdminRole } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { applyCloudflareDns, CloudflareReadError } from "@/lib/mail/cloudflare-dns";
 import { buildRecommendedDnsRecords } from "@/lib/mail/dkim";
-import { getErrorT } from "@/lib/i18n-errors";
+import { getErrorT, translateErrorText } from "@/lib/i18n-errors";
 
 const cfSchema = z.object({
   zoneId: z.string().trim().min(10).max(64),
@@ -69,10 +69,13 @@ export async function POST(
     });
   } catch (err) {
     if (!(err instanceof CloudflareReadError)) throw err;
-    return NextResponse.json({ error: err.message }, { status: 502 });
+    return NextResponse.json({ error: translateErrorText(tErr, err.message) }, { status: 502 });
   }
 
-  const { results, oldMail, removed } = applied;
+  const { results: rawResults, oldMail, removed } = applied;
+  const results = rawResults.map((r) =>
+    r.detail ? { ...r, detail: translateErrorText(tErr, r.detail) } : r
+  );
   const allOk = results.every((r) => r.ok);
   auditAdminAction(db, user, req.headers, "domain.cloudflare_dns", domain.name, {
     added: results.filter((r) => r.ok).length,

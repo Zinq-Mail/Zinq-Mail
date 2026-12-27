@@ -341,6 +341,7 @@ function OAuthAuthorizeInner() {
 }
 
 export default function OAuthAuthorizePage() {
+  const t = useTranslations("auth");
   return (
     <Suspense
       fallback={
@@ -348,7 +349,7 @@ export default function OAuthAuthorizePage() {
           style={{ backgroundColor: "var(--env-canvas-bg)" }}
           className="min-h-screen flex items-center justify-center text-sm text-[var(--env-muted)]"
         >
-          Loading...
+          {t("loading")}
         </div>
       }
     >

@@ -118,3 +118,21 @@ test("A plan smaller than what the team uses is refused with the reason", () => 
   assert.equal(planTooSmallReason({ ...use, pooledUsedBytes: 20 * GB }, solo, STORAGE_BLOCK_BYTES), null, "extra storage counts");
   assert.equal(planTooSmallReason({ ...use, domainCount: 40 }, ZINQ_PLANS.business, 0), null, "unlimited domains");
 });
+
+test("space in use is added up even when the database returns the total as text", () => {
+  // Postgres returns SUM() as text by default: "67271932" + 5000 became 672719325000, "full".
+  const pooled = 15 * GB;
+  const fake = (used: number) =>
+    ({
+      prepare: (sql: string) => ({
+        get: () =>
+          sql.includes("SUM(")
+            ? { total: String(used) }
+            : sql.includes("FROM organisations")
+              ? { pooled_quota_bytes: pooled }
+              : { org_id: "org-a", storage_used_bytes: used, storage_quota_bytes: 0 },
+      }),
+    }) as unknown as DatabaseSync;
+  assert.deepEqual(hasStorageCapacity(fake(67271932), "owner", 5000), { ok: true });
+  assert.equal(hasStorageCapacity(fake(pooled - 1000), "owner", 5000).ok, false);
+});

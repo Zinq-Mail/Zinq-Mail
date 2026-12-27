@@ -37,9 +37,10 @@ export async function GET(req: NextRequest) {
     const name = check.trim().toLowerCase();
     const mine = getBookingPage(db, user.id)?.slug === name;
     const problem = mine ? "" : slugProblem(db, user.id, name);
-    return NextResponse.json({ available: !problem, problem });
+    return NextResponse.json({ available: !problem, problem: problem ? translateErrorText(tErr, problem) : "" });
   }
-  const reason = bookingBlockedReason(db, user.id);
+  const rawReason = bookingBlockedReason(db, user.id);
+  const reason = rawReason ? translateErrorText(tErr, rawReason) : "";
   return NextResponse.json({
     allowed: !reason,
     reason,

@@ -86,6 +86,45 @@ const EXACT_ERROR_KEYS: Partial<Record<string, ErrorKey>> = {
   "Organisation not found": "organisationNotFound",
   "That password is not right.": "passwordNotRight",
   "Security policies are for business organisations.": "securityPoliciesForBusinessOrgs",
+  "Kept the record that was already there": "cfKeptExistingRecord",
+  "Your domain has more than one SPF record. Join them into one in Cloudflare, then try again.": "cfMultipleSpfRecords",
+  "Kept your own DMARC record": "cfKeptOwnDmarc",
+  "Cloudflare did not answer. Please try again.": "cfDidNotAnswer",
+  "We couldn't read your DNS records in Cloudflare, so nothing was changed.": "cfCouldNotReadRecords",
+  "Cloudflare refused this record.": "cfRefusedRecord",
+  "A booking page comes with Zinq Personal.": "bookingPageComesWithPersonal",
+  "Use 3 to 40 lowercase letters, numbers or dashes, like \"sam-lee\".": "bookingSlugInvalid",
+  "That link name is reserved. Please pick another.": "bookingSlugReserved",
+  "Someone already uses that link name. Please pick another.": "bookingSlugTaken",
+  "Give the booking page a name, like \"Intro call\".": "bookingPageNameRequired",
+  "Pick a meeting length from the list.": "bookingPickDuration",
+  "Pick at least one day of the week.": "bookingPickWeekday",
+  "Those hours aren't valid.": "bookingHoursInvalid",
+  "The hours are too short for one meeting.": "bookingHoursTooShort",
+  "That time zone isn't valid.": "bookingTimezoneInvalid",
+  "Notice must be between 0 and 168 hours.": "bookingNoticeRange",
+  "Pick a break length from the list.": "bookingPickBuffer",
+  "Please enter your name.": "bookingEnterName",
+  "Please enter just your name, without links.": "bookingNameNoLinks",
+  "Please enter a valid email address.": "bookingEnterValidEmail",
+  "Please enter a phone number we can call.": "bookingEnterPhone",
+  "Set up your booking page first.": "bookingSetupPageFirst",
+  "Give the meeting type a name, like \"Intro call\".": "bookingTypeNameRequired",
+  "Your booking hours are too short for a meeting this long.": "bookingHoursTooShortForType",
+  "Use 3 to 40 lowercase letters, numbers or dashes for the link.": "bookingTypeSlugInvalid",
+  "Another meeting type already uses that link.": "bookingTypeSlugTaken",
+  "Pick where you meet from the list.": "bookingPickLocation",
+  "The video link must start with https://": "bookingVideoLinkHttps",
+  "Say where you meet.": "bookingSayWhereYouMeet",
+  "Keep at least one meeting type on.": "bookingKeepOneTypeOn",
+  "That date isn't valid.": "taskDateInvalid",
+  "We couldn't cancel the subscription, so nothing was deleted. Try again in a few minutes.": "orgDeleteCancelSubFailed",
+  "We couldn't cancel your add-ons, so nothing was deleted. Try again in a few minutes.": "orgDeleteCancelAddonsFailed",
+  "This organisation can't be deleted": "orgCannotBeDeleted",
+  "That doesn't look like a domain. Use only letters, numbers, dots and hyphens, like yourcompany.com.": "domainLooksInvalid",
+  "That's your own mailbox.": "ownMailboxDelegation",
+  "No active teammate with that email in your organisation.": "noActiveTeammateInOrg",
+  "You cannot share a calendar with yourself.": "cannotShareCalendarWithSelf",
 };
 
 /**
@@ -135,6 +174,45 @@ export function translateErrorText(tErr: ErrorT, message: string): string {
   }
   if ((m = message.match(/^Too many attempts\. Try again in (\d+)s\.$/))) {
     return tErr("tooManyAttemptsTryAgainIn", { seconds: Number(m[1]) });
+  }
+  if ((m = message.match(/^Another record already uses the name (.+)\. Check who needs it before you change it\.$/))) {
+    return tErr("cfDkimNameInUse", { host: m[1] });
+  }
+  if ((m = message.match(/^We couldn't read your DNS records in Cloudflare, so nothing was changed\. (.+)$/))) {
+    return `${tErr("cfCouldNotReadRecords")} ${m[1]}`;
+  }
+  if ((m = message.match(/^Kept the old record (.+), because not all new records could be added\.$/))) {
+    return tErr("cfKeptOldRecord", { value: m[1] });
+  }
+  if ((m = message.match(/^Delete the old record (.+) in Cloudflare yourself\. Cloudflare said: (.+)$/))) {
+    return tErr("cfDeleteOldRecordWithReason", { value: m[1], reason: m[2] });
+  }
+  if ((m = message.match(/^Delete the old record (.+) in Cloudflare yourself\.$/))) {
+    return tErr("cfDeleteOldRecord", { value: m[1] });
+  }
+  if ((m = message.match(/^People can book between 1 and (\d+) days ahead\.$/))) {
+    return tErr("bookingDaysAheadRange", { max: Number(m[1]) });
+  }
+  if ((m = message.match(/^Please answer: (.+)$/))) {
+    return tErr("bookingAnswerRequired", { question: m[1] });
+  }
+  if ((m = message.match(/^Your plan has up to (\d+) meeting types\. Business and up have more\.$/))) {
+    return tErr("bookingMaxTypesPlan", { max: Number(m[1]) });
+  }
+  if ((m = message.match(/^You can have up to (\d+) meeting types\.$/))) {
+    return tErr("bookingMaxTypesLimit", { max: Number(m[1]) });
+  }
+  if ((m = message.match(/^Connect (.+) first\.$/))) {
+    return tErr("bookingConnectMeetingAppFirst", { app: m[1] });
+  }
+  if ((m = message.match(/^Ask up to (\d+) questions\.$/))) {
+    return tErr("bookingMaxQuestions", { max: Number(m[1]) });
+  }
+  if ((m = message.match(/^The daily limit must be between 0 and (\d+)\.$/))) {
+    return tErr("bookingDailyLimitRange", { max: Number(m[1]) });
+  }
+  if ((m = message.match(/^Pick one of: (.+)\.$/))) {
+    return tErr("pickOneOfDomains", { domains: m[1] });
   }
   return message;
 }

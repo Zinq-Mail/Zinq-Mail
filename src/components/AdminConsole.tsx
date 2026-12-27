@@ -1333,7 +1333,7 @@ export function AdminConsole() {
                         ) : isCloud && sending === "ready" ? (
                           <span className="text-[var(--env-success)] font-medium">{tr("sendingReady")}</span>
                         ) : (
-                          <span className="text-[var(--env-muted)]">Sending: setting up</span>
+                          <span className="text-[var(--env-muted)]">{tr("sendingSettingUp")}</span>
                         )}
                       </td>
                     </tr>

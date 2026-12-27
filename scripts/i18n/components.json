@@ -491,6 +491,11 @@
   },
   {
     "namespace": "billing",
+    "component": "SizeAddonCard",
+    "file": "src/components/SizeAddonCard.tsx"
+  },
+  {
+    "namespace": "billing",
     "component": "AddStorageButton",
     "file": "src/components/AddStorageButton.tsx"
   },
