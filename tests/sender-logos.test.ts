@@ -9,7 +9,9 @@ import {
   organisationalDomain,
   parseBimiRecord,
 } from "../src/lib/mail/bimi";
+import { bundledLogoSvg } from "../src/lib/mail/brand-logos";
 import { iconPixelSize, isIconSharpEnough } from "../src/lib/mail/icon-size";
+import { iconLinksFromHtml, logoSiteFor } from "../src/lib/mail/site-icon";
 import { dedupeThreadMessages } from "../src/lib/mail/thread-dedupe";
 
 test("BIMI record: reads the https logo URL only", () => {
@@ -115,4 +117,41 @@ test("thread: the same email saved twice shows once", () => {
   assert.deepEqual(dedupeThreadMessages(thread).map((m) => m.id), ["a", "b", "d", "f"]);
   // The copy the person opened is the one kept.
   assert.deepEqual(dedupeThreadMessages(thread, "c").map((m) => m.id), ["a", "c", "d", "f"]);
+});
+
+test("home page icons: touch icons first, then large ones; tiny and non-https ones are skipped", () => {
+  const html = `<head>
+    <link rel="stylesheet" href="/a.css">
+    <link rel="shortcut icon" href="/plain.ico">
+    <link rel="icon" sizes="16x16" href="/16.png">
+    <link rel=icon sizes=192x192 href=/192.png>
+    <link rel="icon" type="image/svg+xml" href="/logo.svg">
+    <link href='//cdn.brand.example/touch.png?a=1&amp;b=2' rel='apple-touch-icon' sizes='180x180'>
+    <link rel="icon" href="http://brand.example/insecure.png">
+    <link rel="icon" href="data:image/png;base64,AAAA">
+    <link rel="mask-icon" href="/mask.svg">
+  </head>`;
+  assert.deepEqual(iconLinksFromHtml(html, "https://www.brand.example/en/"), [
+    "https://cdn.brand.example/touch.png?a=1&b=2",
+    "https://www.brand.example/192.png",
+    "https://www.brand.example/logo.svg",
+    "https://www.brand.example/plain.ico",
+  ]);
+  assert.deepEqual(iconLinksFromHtml("<html></html>", "https://brand.example/"), []);
+  // A hostile page must not tie up the server.
+  const started = Date.now();
+  iconLinksFromHtml("<link ".repeat(80_000), "https://brand.example/");
+  assert.ok(Date.now() - started < 2000);
+});
+
+test("bundled logos are safe SVGs, and only for the exact company domain", () => {
+  for (const domain of ["github.com", "google.com", "etsy.com", "medium.com", "stackoverflow.email"]) {
+    const svg = bundledLogoSvg(domain);
+    assert.ok(svg && cleanExternalSvg(svg) === svg, domain);
+  }
+  for (const domain of ["github.io", "g00gle.com", "etsy.com.example", "constructor", ""]) {
+    assert.equal(bundledLogoSvg(domain), null, domain);
+  }
+  assert.equal(logoSiteFor("facebookmail.com"), "facebook.com");
+  assert.equal(logoSiteFor("brand.example"), "brand.example");
 });

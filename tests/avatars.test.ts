@@ -34,6 +34,24 @@ test("my own mail carries my look, but a forged copy of my address never does", 
   assert.doesNotMatch(render("other@gmail.com", true), /<img/);
 });
 
+test("a person at a public mail provider gets initials, a company keeps its logo", () => {
+  const render = (email: string) => renderToStaticMarkup(createElement(SenderAvatar, { name: email, email, verified: true }));
+  for (const domain of [
+    "gmail.com", "yandex.com", "Yandex.ru", "yandex.com.tr", "ya.ru", "mail.ru", "yahoo.co.uk", "yahoo.co.jp",
+    "hotmail.fr", "outlook.de", "msn.com", "gmx.net", "gmx.de", "web.de", "pm.me", "qq.com", "163.com", "naver.com", "zinq.im",
+  ]) {
+    const html = render(`mrrifat1@${domain}`);
+    assert.doesNotMatch(html, /<img/, domain);
+    assert.match(html, />MR</, domain);
+  }
+  for (const domain of [
+    "id.yandex.ru", "yandex-team.ru", "accounts.google.com", "google.com", "notify.proton.me", "github.com",
+    "yahoo.example.com", "notyandex.com", "yandex.company.com",
+  ]) {
+    assert.match(render(`noreply@${domain}`), /<img src="\/api\/avatar\/domain/, domain);
+  }
+});
+
 test("photo addresses exist only for people with a photo and change with a new upload", async () => {
   const { getDb } = await import("../src/lib/db");
   const { getUserAvatarUrls, setUserAvatar, userAvatarUrl } = await import("../src/lib/branding");
