@@ -3,18 +3,19 @@ import { getSessionUser, isAdminRole } from "@/lib/auth";
 import { getUserAvatar } from "@/lib/branding";
 import { getDb } from "@/lib/db";
 import { ACCOUNTS_COOKIE, parseAccountsCookie, resolveExtraAccounts } from "@/lib/security/account-switch";
+import { getErrorT } from "@/lib/i18n-errors";
 
 export const dynamic = "force-dynamic";
-
-const notFound = () => NextResponse.json({ error: "Not found" }, { status: 404 });
 
 /**
  * A person's uploaded photo as an image. Only for the person themselves, an
  * admin of their organisation, or a browser that is also signed in as them.
  */
 export async function GET(req: NextRequest) {
+  const tErr = await getErrorT();
+  const notFound = () => NextResponse.json({ error: tErr("notFound") }, { status: 404 });
   const user = await getSessionUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: tErr("unauthorized") }, { status: 401 });
   const id = req.nextUrl.searchParams.get("id") || "";
   const db = getDb();
 

@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   }
   const result = await summarizeConversation(user, parsed.data.messageId);
   if (result.status === "not_found") {
-    return NextResponse.json({ error: "Conversation not found" }, { status: 404 });
+    return NextResponse.json({ error: tErr("conversationNotFound") }, { status: 404 });
   }
   return NextResponse.json(result);
 }

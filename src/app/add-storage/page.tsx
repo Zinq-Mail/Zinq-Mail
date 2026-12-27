@@ -10,7 +10,10 @@ import { canBuyStorage, getStorageAddon } from "@/lib/cloud/storage-addon";
 import { peekUnclaimedStorage } from "@/lib/cloud/unclaimed-storage";
 import { AddStorageButton } from "@/components/AddStorageButton";
 
-export const metadata: Metadata = privatePageMetadata("Add storage");
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("billing");
+  return privatePageMetadata(t("addStorage"));
+}
 
 export const dynamic = "force-dynamic";
 

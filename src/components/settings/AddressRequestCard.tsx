@@ -13,10 +13,10 @@ interface Req {
   created_at: string;
 }
 
-const STATUS_LABEL: Record<Req["status"], string> = {
-  pending: "Waiting for your admin",
-  approved: "Approved",
-  declined: "Declined",
+const STATUS_LABEL_KEYS: Record<Req["status"], "addrReqPending" | "addrReqApproved" | "addrReqDeclined"> = {
+  pending: "addrReqPending",
+  approved: "addrReqApproved",
+  declined: "addrReqDeclined",
 };
 
 /** Settings > Addresses: a member asks their admin for an extra address. */
@@ -126,7 +126,7 @@ export function AddressRequestCard() {
         <div key={r.id} className="py-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="truncate text-sm font-medium">{r.address}</div>
-            <div className="text-xs text-[var(--env-muted)]">{STATUS_LABEL[r.status]}</div>
+            <div className="text-xs text-[var(--env-muted)]">{t(STATUS_LABEL_KEYS[r.status])}</div>
           </div>
           {r.status === "pending" && (
             <ActionButton variant="ghost" size="sm" onClick={() => void cancel(r.id)}>{t("withdraw")}</ActionButton>

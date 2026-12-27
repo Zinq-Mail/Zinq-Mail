@@ -59,41 +59,29 @@ const PRESETS = [
     label: "Google Workspace",
     host: "imap.gmail.com",
     port: 993,
-    hint: "Enable IMAP in Gmail and use a 16-character App Password.",
   },
   {
     id: "m365" as const,
     label: "Microsoft 365",
     host: "outlook.office365.com",
     port: 993,
-    hint: "Enter the old address, then sign in with Microsoft. Zinq gets read-only access and never sees the password.",
   },
   {
     id: "zoho" as const,
     label: "Zoho Mail",
     host: "imap.zoho.com",
     port: 993,
-    hint: "Enable IMAP in Zoho Mail Settings and use an App Password if 2FA is enabled.",
   },
   {
     id: "cpanel" as const,
     label: "cPanel / IMAP",
     host: "",
     port: 993,
-    hint: "Enter your existing IMAP hostname (e.g. mail.yourdomain.com).",
   },
 ];
 
-/** What to say when Microsoft sends the admin back to /admin?import=<result>. */
-const MICROSOFT_RESULTS: Record<string, string> = {
-  started: "Signed in with Microsoft. The import has started.",
-  denied:
-    "Microsoft did not get approval. If it asked for an admin, have your Microsoft 365 admin sign in here once and approve Zinq Mail.",
-  refused: "Microsoft did not accept the sign-in. Please try again.",
-  expired: "The Microsoft sign-in took too long or was opened in another browser. Please try again.",
-  invalid: "Choose a mailbox and enter the full old email address, then try again.",
-  not_ready: "Microsoft 365 import is not set up on this server yet.",
-};
+/** Known Microsoft import return codes for /admin?import=<result>. */
+const MICROSOFT_RESULTS = new Set(["started", "denied", "refused", "expired", "invalid", "not_ready"]);
 
 export function MigrationPanel({
   users,
@@ -187,7 +175,7 @@ export function MigrationPanel({
       return;
     }
     if (!password) {
-      onNotify("Enter the source IMAP password or App Password first.");
+      onNotify(tr("enterSourceImapPassword"));
       return;
     }
     setStarting(true);
@@ -220,10 +208,10 @@ export function MigrationPanel({
       });
       const data = await res.json();
       if (!res.ok) {
-        onNotify(data.error || "Failed to start migration");
+        onNotify(data.error || tr("failedToStartMigration"));
         return;
       }
-      onNotify(resumeJob ? "Resumed IMAP migration" : "Started IMAP migration");
+      onNotify(resumeJob ? tr("resumedImapMigration") : tr("startedImapMigration"));
       await loadJobs();
     } finally {
       setStarting(false);
@@ -236,7 +224,7 @@ export function MigrationPanel({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, action: "pause" }),
     });
-    if (await requestFailed(res, "Could not pause the import. Please try again.")) return;
+    if (await requestFailed(res, tr("couldNotPauseImport"))) return;
     await loadJobs();
   }
 
@@ -244,7 +232,7 @@ export function MigrationPanel({
     const res = await sendRequest(`/api/admin/migrations?id=${encodeURIComponent(id)}`, {
       method: "DELETE",
     });
-    if (await requestFailed(res, "Could not delete the import. Please try again.")) return;
+    if (await requestFailed(res, tr("couldNotDeleteImport"))) return;
     await loadJobs();
   }
 
@@ -263,11 +251,14 @@ export function MigrationPanel({
       });
       const data = await res.json();
       if (!res.ok) {
-        onNotify(data.error || "Import failed");
+        onNotify(data.error || tr("importFailed"));
         return;
       }
       onNotify(
-        `Imported ${data.stats.imported} message(s), skipped ${data.stats.skipped} duplicate(s).`
+        tr("importedMessagesSkippedDuplicates", {
+          imported: data.stats.imported,
+          skipped: data.stats.skipped,
+        })
       );
       setUploadFile(null);
       await loadJobs();
@@ -324,7 +315,7 @@ export function MigrationPanel({
         <p className="text-xs text-[var(--env-muted)]">
           {provider === "m365" && !microsoftReady ? tr("msResult_not_ready") : tr(`presetHint_${activePreset.id}`)}
         </p>
-        {MICROSOFT_RESULTS[microsoftResult] && (
+        {MICROSOFT_RESULTS.has(microsoftResult) && (
           <p role="status" className="text-xs font-semibold text-[var(--env-text)]">
             {tr(`msResult_${microsoftResult}`)}
           </p>

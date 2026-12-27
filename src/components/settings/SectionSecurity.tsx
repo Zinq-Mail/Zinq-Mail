@@ -213,7 +213,7 @@ export function SectionSecurity({
               onChange={setCurrentPassword}
               minLength={1}
               placeholder={t("enterCurrentPassword")}
-              ariaLabel="Current password"
+              ariaLabel={t("ariaCurrentPassword")}
               showStrength={false}
               allowGenerate={false}
             />
@@ -228,7 +228,7 @@ export function SectionSecurity({
               onGenerated={(pw) => setConfirmPassword(pw)}
               minLength={8}
               placeholder={t("min8Characters")}
-              ariaLabel="New password"
+              ariaLabel={t("ariaNewPassword")}
               showStrength
               allowGenerate
             />
@@ -243,7 +243,7 @@ export function SectionSecurity({
               onChange={setConfirmPassword}
               minLength={8}
               placeholder={t("reEnterNewPassword")}
-              ariaLabel="Confirm new password"
+              ariaLabel={t("ariaConfirmNewPassword")}
               showStrength={false}
               allowGenerate={false}
             />
@@ -371,7 +371,7 @@ export function SectionSecurity({
                     onClick={() => {
                       const blob = new Blob(
                         [
-                          `Zinq Mail 12-Word Account Recovery Phrase\n\n${generatedPhrase}\n\nKeep this phrase offline and private. Anyone with it can reset your password.\n`,
+                          t("recoveryPhraseFileText", { phrase: generatedPhrase }),
                         ],
                         { type: "text/plain" }
                       );
@@ -576,7 +576,7 @@ function PgpWkdCard() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "settings", ...patch }),
     });
-    if (await requestFailed(r, "The change was not saved. Please try again.")) setState(before);
+    if (await requestFailed(r, t("changeNotSaved"))) setState(before);
   }
 
   async function exportKey(e: React.FormEvent) {

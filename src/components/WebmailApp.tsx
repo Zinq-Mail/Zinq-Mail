@@ -6139,12 +6139,16 @@ export function WebmailApp({
               </button>
             </div>
             <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-              {(["Move around", "Act on mail", "Go to"] as const).map((group) => (
+              {([
+                ["Move around", "shortcutGroupMoveAround"],
+                ["Act on mail", "shortcutGroupActOnMail"],
+                ["Go to", "shortcutGroupGoTo"],
+              ] as const).map(([group, groupKey]) => (
                 <div key={group}>
-                  <div className="mb-1 text-[12px] font-medium text-[var(--env-muted)]">{group}</div>
+                  <div className="mb-1 text-[12px] font-medium text-[var(--env-muted)]">{t(groupKey)}</div>
                   {SHORTCUTS.filter((sc) => sc.group === group).map((sc) => (
                     <div key={sc.keys} className="flex items-center justify-between gap-3 py-1 text-[13px]">
-                      <span>{sc.desc}</span>
+                      <span>{t(sc.id as Parameters<typeof t>[0])}</span>
                       <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-[var(--env-card-border)] border-b-2 px-1.5 text-[12px] font-semibold whitespace-nowrap">
                         {sc.keys}
                       </kbd>

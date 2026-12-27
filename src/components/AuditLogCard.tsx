@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import React, { useState } from "react";
 import { Download } from "lucide-react";
 import { formatEventTime } from "./settings/SecurityExtras";
@@ -17,6 +17,7 @@ export interface AuditRow {
 /** The whole audit log on Scale: page back through all of it, or download it. */
 export function AuditLogCard({ first, total, onNotify }: { first: AuditRow[]; total: number; onNotify: (msg: string) => void }) {
   const t = useTranslations("admin");
+  const locale = useLocale();
   const [rows, setRows] = useState(first);
   const [done, setDone] = useState(first.length >= total);
   const [loading, setLoading] = useState(false);
@@ -66,7 +67,7 @@ export function AuditLogCard({ first, total, onNotify }: { first: AuditRow[]; to
                 {log.actor_email || t("system")} → {log.target || "-"}
               </span>
             </div>
-            <span className="text-[12px] text-[var(--env-muted)] shrink-0">{formatEventTime(log.created_at)}</span>
+            <span className="text-[12px] text-[var(--env-muted)] shrink-0">{formatEventTime(log.created_at, locale)}</span>
           </div>
         ))}
         {rows.length === 0 && <div className="p-6 text-center text-[var(--env-muted)]">{t("noAuditEventsRecordedYet")}</div>}

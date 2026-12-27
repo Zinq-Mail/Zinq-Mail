@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { privatePageMetadata } from "@/lib/marketing/seo";
 
 // Not a public page: keep it out of search results.
-export const metadata: Metadata = privatePageMetadata("Reset your password");
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return privatePageMetadata(t("forgotPasswordTitle"));
+}
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

@@ -190,7 +190,7 @@ export function SectionNotifications({
         navigator.serviceWorker.ready,
         new Promise<never>((_, reject) =>
           setTimeout(
-            () => reject(new Error("Service worker activation timed out.")),
+            () => reject(new Error(t("serviceWorkerActivationTimedOut"))),
             8000
           )
         ),
@@ -482,7 +482,7 @@ export function SectionNotifications({
           description={t("allNewInboxMailOnly")}
         >
           <SegmentedControl
-            ariaLabel="Notification scope"
+            ariaLabel={t("ariaNotificationScope")}
             value={prefs.notifyScope}
             onChange={(val) => onChange({ notifyScope: val })}
             options={[

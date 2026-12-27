@@ -8,6 +8,7 @@ import {
 } from "@/lib/jobs/worker-queue";
 import { getPlatformActor } from "@/lib/superadmin-auth";
 import { recordPlatformAudit } from "@/lib/platform-audit";
+import { getErrorT } from "@/lib/i18n-errors";
 
 export async function GET(req: NextRequest) {
   const { actor, error, status } = await getPlatformActor(req, "ops:read");
@@ -27,6 +28,7 @@ const postSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const tErr = await getErrorT();
   const { actor, error, status } = await getPlatformActor(req, "ops:write");
   if (!actor) {
     return NextResponse.json({ error }, { status: status || 403 });
@@ -35,7 +37,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const parsed = postSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    return NextResponse.json({ error: tErr("invalidRequest") }, { status: 400 });
   }
 
   if (parsed.data.action === "retry") {

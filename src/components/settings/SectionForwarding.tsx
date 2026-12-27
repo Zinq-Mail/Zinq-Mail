@@ -142,7 +142,7 @@ export function SectionForwarding({
           description={t("chooseWhatHappensToThe")}
         >
           <SegmentedControl
-            ariaLabel="Action after forwarding"
+            ariaLabel={t("ariaActionAfterForwarding")}
             value={prefs.forwardMode}
             onChange={(val) => onPrefsChange({ forwardMode: val })}
             options={[

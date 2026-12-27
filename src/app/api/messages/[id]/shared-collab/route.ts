@@ -47,7 +47,7 @@ export async function GET(
   const { id } = await context.params;
   const auth = loadAuthorizedMessage(id, user.id);
   if (!auth.msg) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status });
+    return NextResponse.json({ error: translateErrorText(tErr, auth.error) }, { status: auth.status });
   }
 
   const viewers = touchSharedThreadPresence(auth.db, {
@@ -85,7 +85,7 @@ export async function PATCH(
   const { id } = await context.params;
   const auth = loadAuthorizedMessage(id, user.id, true);
   if (!auth.msg) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status });
+    return NextResponse.json({ error: translateErrorText(tErr, auth.error) }, { status: auth.status });
   }
 
   const body = await req.json().catch(() => ({}));
@@ -124,7 +124,7 @@ export async function POST(
   const { id } = await context.params;
   const auth = loadAuthorizedMessage(id, user.id, true);
   if (!auth.msg) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status });
+    return NextResponse.json({ error: translateErrorText(tErr, auth.error) }, { status: auth.status });
   }
 
   const body = await req.json().catch(() => ({}));
@@ -156,7 +156,7 @@ export async function DELETE(
   const { id } = await context.params;
   const auth = loadAuthorizedMessage(id, user.id, true);
   if (!auth.msg) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status });
+    return NextResponse.json({ error: translateErrorText(tErr, auth.error) }, { status: auth.status });
   }
 
   const noteId = req.nextUrl.searchParams.get("noteId") || "";
@@ -191,7 +191,7 @@ export async function PUT(
   const { id } = await context.params;
   const auth = loadAuthorizedMessage(id, user.id);
   if (!auth.msg) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status });
+    return NextResponse.json({ error: translateErrorText(tErr, auth.error) }, { status: auth.status });
   }
 
   const body = await req.json().catch(() => ({}));

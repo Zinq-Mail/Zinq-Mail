@@ -271,9 +271,6 @@ function EmptyState({ icon: Icon, title, text, action }: { icon: React.ElementTy
 
 /* ---------- console ---------- */
 
-const SHARED_REPLY_SUBJECT = "We received your message";
-const SHARED_REPLY_BODY = "Thanks for reaching out. Someone from our team will reply soon.";
-
 export function AdminConsole() {
   const tr = useTranslations("admin");
   const [tab, setTab] = useState<Tab>(() =>
@@ -659,7 +656,7 @@ export function AdminConsole() {
   }
 
   async function handleResetPassword(u: MemberRow) {
-    const pwd = window.prompt(`New password for ${u.email} (at least 8 characters):`);
+    const pwd = window.prompt(tr("promptNewPasswordFor", { email: u.email }));
     if (!pwd) return;
     const res = await sendRequest(`/api/admin/users/${u.id}/reset-password`, {
       method: "POST",
@@ -815,7 +812,7 @@ export function AdminConsole() {
 
   async function handleChangeQuota(u: MemberRow) {
     const current = Math.round(Number(u.storage_quota_bytes) / 1024 ** 3);
-    const input = window.prompt(`Storage for ${u.email}, in GB:`, String(current || 1));
+    const input = window.prompt(tr("promptStorageForGb", { email: u.email }), String(current || 1));
     if (!input) return;
     const gb = Number(input);
     if (!Number.isFinite(gb) || gb <= 0) return notify(tr("enterNumberOfGbExample"));
@@ -863,7 +860,7 @@ export function AdminConsole() {
   async function handleDeleteAlias(a: AliasRow) {
     if (!window.confirm(tr("removeAddressMailSentTo", { address: a.address }))) return;
     const res = await sendRequest(`/api/admin/aliases/${a.id}`, { method: "DELETE" });
-    if (await requestFailed(res, "Could not remove the address. Please try again.")) return;
+    if (await requestFailed(res, tr("couldNotRemoveAddress"))) return;
     if (res.ok) {
       if (editingAliasId === a.id) setEditingAliasId(null);
       notify(tr("removedAddress", { address: a.address }));
@@ -977,7 +974,7 @@ export function AdminConsole() {
       body: JSON.stringify({ name }),
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) return data.error || "Could not add the domain";
+    if (!res.ok) return data.error || tr("couldNotAddDomain");
     setOpenDomainId(data.domain.id);
     notify(tr("addedDomainNextDns", { name: data.domain.name }));
     await loadAll();
@@ -990,7 +987,7 @@ export function AdminConsole() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ catchAllUserId: userId || null }),
     });
-    if (await requestFailed(res, "Could not change the catch-all. Please try again.")) return;
+    if (await requestFailed(res, tr("couldNotChangeCatchAll"))) return;
     if (res.ok) {
       notify(userId ? tr("catchAllTurnedOn") : tr("catchAllTurnedOff"));
       void loadAll();
@@ -1131,16 +1128,16 @@ export function AdminConsole() {
   const trialDays =
     billingState === "trialing" ? billing?.trialDaysLeft ?? daysUntil(usage?.trialEndsAt) : billingState === "trial_expired" ? 0 : null;
   const billingLabel: Record<string, string> = {
-    exempt: "Platform account",
-    trialing: "Free trial",
-    trial_expired: "Trial ended",
-    active: "Active",
-    past_due: "Payment failed",
-    canceled: "Canceled",
+    exempt: tr("billingLabelExempt"),
+    trialing: tr("billingLabelTrialing"),
+    trial_expired: tr("billingLabelTrialExpired"),
+    active: tr("billingLabelActive"),
+    past_due: tr("billingLabelPastDue"),
+    canceled: tr("billingLabelCanceled"),
   };
   const billingTone: "success" | "info" | "warning" | "danger" | "neutral" =
     billingState === "active" ? "success" : billingState === "trialing" ? "info" : billingState === "exempt" ? "neutral" : billingState === "past_due" || billingState === "canceled" || billingState === "trial_expired" ? "danger" : "warning";
-  const orgDisplayName = org?.name && org.name !== DEFAULT_ORG_NAME ? org.name : primaryDomain || "Your organisation";
+  const orgDisplayName = org?.name && org.name !== DEFAULT_ORG_NAME ? org.name : primaryDomain || tr("yourOrganisation");
 
   const navGroups: Array<{ label?: string; items: Array<[Tab, string, React.ElementType, string?]> }> = [
     { items: [["overview", tr("overview"), LayoutDashboard]] },
@@ -2087,9 +2084,9 @@ export function AdminConsole() {
         {domains.length === 0 && (
           <ul className="mt-4 pt-4 border-t border-[var(--env-border-subtle)] grid sm:grid-cols-3 gap-4">
             {[
-              [Globe, tr("addYourDomain"), "Type it above. Your website keeps working as it is."],
-              [ShieldCheck, tr("connectIt"), "A few DNS records. At most providers we add them for you in one click."],
-              [Mail, tr("createMailboxes"), "As soon as the records are in, you@yourcompany.com is ready to use."],
+              [Globe, tr("addYourDomain"), tr("addYourDomainDesc")],
+              [ShieldCheck, tr("connectIt"), tr("connectItDesc")],
+              [Mail, tr("createMailboxes"), tr("createMailboxesDesc")],
             ].map(([Icon, title, text]) => {
               const I = Icon as React.ElementType;
               return (
@@ -2447,10 +2444,10 @@ export function AdminConsole() {
                                       autoReplyEnabled: e.target.checked,
                                       // Start from real text: an empty message sends nothing.
                                       ...(e.target.checked && !prev.autoReplySubject.trim()
-                                        ? { autoReplySubject: SHARED_REPLY_SUBJECT }
+                                        ? { autoReplySubject: tr("sharedReplyDefaultSubject") }
                                         : {}),
                                       ...(e.target.checked && !prev.autoReplyBody.trim()
-                                        ? { autoReplyBody: SHARED_REPLY_BODY }
+                                        ? { autoReplyBody: tr("sharedReplyDefaultBody") }
                                         : {}),
                                     }))
                                   }
@@ -2473,7 +2470,7 @@ export function AdminConsole() {
                                       autoReplySubject: e.target.value,
                                     }))
                                   }
-                                  placeholder={SHARED_REPLY_SUBJECT}
+                                  placeholder={tr("sharedReplyDefaultSubject")}
                                   className={inputCls}
                                 />
                               </div>
@@ -2488,7 +2485,7 @@ export function AdminConsole() {
                                       autoReplyBody: e.target.value,
                                     }))
                                   }
-                                  placeholder={SHARED_REPLY_BODY}
+                                  placeholder={tr("sharedReplyDefaultBody")}
                                   className={`${inputCls} !h-auto py-2`}
                                 />
                                 {!editSharedSettings.autoReplyBody.trim() && (

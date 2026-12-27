@@ -158,10 +158,10 @@ export function EnterprisePanel({
     }
     setDeleteCount(null);
     if (!res.ok) {
-      onNotify(out.error || "Failed to save retention policy");
+      onNotify(out.error || t("failedToSaveRetentionPolicy"));
       return;
     }
-    onNotify("Retention & legal hold policy saved");
+    onNotify(t("retentionPolicySaved"));
   }
 
   async function exportMailbox() {
@@ -175,7 +175,7 @@ export function EnterprisePanel({
       });
       if (!res.ok) {
         const out = await res.json().catch(() => ({}));
-        onNotify(out.error || "Export failed");
+        onNotify(out.error || t("exportFailed"));
         return;
       }
       const { url, count } = (await res.json()) as { url: string; count: number };
@@ -185,9 +185,7 @@ export function EnterprisePanel({
       a.click();
       setExportOpen(false);
       setExportReason("");
-      onNotify(
-        `Downloading ${Number(count).toLocaleString()} emails. The export is recorded in the audit log and the person's security log.`
-      );
+      onNotify(t("downloadingExportEmails", { count: Number(count).toLocaleString() }));
     } finally {
       setExporting(false);
     }
@@ -197,11 +195,11 @@ export function EnterprisePanel({
     const res = await sendRequest(what === "sso" ? "/api/ee/sso" : "/api/ee/retention", { method: "DELETE" });
     if (!res.ok) {
       const out = await res.json().catch(() => ({}));
-      onNotify(out.error || "Could not turn it off");
+      onNotify(out.error || t("couldNotTurnItOff"));
       return;
     }
     setData((d) => (d?.stillOn ? { ...d, stillOn: { ...d.stillOn, [what]: false } } : d));
-    onNotify(what === "sso" ? "Company sign-in is off. Everyone uses their Zinq Mail password again." : "Legal hold lifted");
+    onNotify(what === "sso" ? t("companySignInTurnedOff") : t("legalHoldLifted"));
   }
 
   async function saveSso(e: React.FormEvent) {
@@ -222,10 +220,10 @@ export function EnterprisePanel({
     });
     const out = await res.json();
     if (!res.ok) {
-      onNotify(out.error || "Failed to save SSO config");
+      onNotify(out.error || t("failedToSaveSsoConfig"));
       return;
     }
-    onNotify("SSO configuration saved");
+    onNotify(t("ssoConfigSaved"));
   }
 
   if (loading) {
@@ -236,10 +234,10 @@ export function EnterprisePanel({
 
   if (!data?.status.active) {
     const features = [
-      ["Single sign-on", "People sign in with your company login, for example Okta or Microsoft Entra (SAML or OIDC)."],
-      ["Full audit log", "Every admin change, who did it and when, all the way back and as a CSV download."],
-      ["Retention and legal hold", "Keep mail for a set time, and stop it from being deleted during a dispute."],
-      ["Security reports", "2FA coverage, risky sign-ins and storage per mailbox."],
+      [t("eeFeatureSsoTitle"), t("eeFeatureSsoDesc")],
+      [t("eeFeatureAuditTitle"), t("eeFeatureAuditDesc")],
+      [t("eeFeatureRetentionTitle"), t("eeFeatureRetentionDesc")],
+      [t("eeFeatureSecurityTitle"), t("eeFeatureSecurityDesc")],
     ];
     const ended = Boolean(data?.status.planEnded);
     const stillOn = data?.stillOn;
@@ -248,13 +246,13 @@ export function EnterprisePanel({
         what: "legalHold" as const,
         title: t("legalHoldIsStillOn"),
         text: t("heldMailAndMailboxesCan"),
-        button: "Lift legal hold",
+        button: t("liftLegalHold"),
       },
       stillOn?.sso && {
         what: "sso" as const,
         title: t("companySignInIsStill"),
         text: t("itKeepsWorkingSoPeople"),
-        button: stillOn.canTurnOffSso ? "Turn off" : "",
+        button: stillOn.canTurnOffSso ? t("turnOff") : "",
       },
     ].filter((x) => !!x);
     return (
@@ -423,12 +421,12 @@ export function EnterprisePanel({
             <p className="text-[12px] text-[var(--env-muted)]">{t("copy")}{" "}{ssoProvider === "saml" ? t("these") : t("this")}{" "}{t("intoYourLoginProviderOkta")}</p>
             {(ssoProvider === "saml"
               ? [
-                  ["Reply URL (ACS)", data.ssoAddresses.saml],
-                  ["Entity ID and metadata", data.ssoAddresses.saml],
+                  [t("ssoReplyUrlAcs"), data.ssoAddresses.saml],
+                  [t("ssoEntityIdMetadata"), data.ssoAddresses.saml],
                 ]
-              : [["Redirect URL", data.ssoAddresses.oidcRedirect]]
+              : [[t("ssoRedirectUrl"), data.ssoAddresses.oidcRedirect]]
             ).map(([label, value]) => (
-              <CopyRow key={label} label={label} value={value} onCopied={() => onNotify("Copied")} />
+              <CopyRow key={label} label={label} value={value} onCopied={() => onNotify(t("copied"))} />
             ))}
           </div>
         )}

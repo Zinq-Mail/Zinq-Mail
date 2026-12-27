@@ -589,7 +589,7 @@ export function ComposeModal({
         body: JSON.stringify({ filename: file.name, size: file.size, contentType: file.type }),
       });
       const started = await start.json().catch(() => ({}));
-      if (!start.ok) return fail(started.error || `Could not upload "${file.name}"`);
+      if (!start.ok) return fail(started.error || t("couldNotUploadFile", { name: file.name }));
       update({ id: started.id });
       for (let part = 0; part < started.parts; part++) {
         if (cancelled()) {
@@ -608,22 +608,22 @@ export function ComposeModal({
         }
         if (!ok) {
           void fetch(`/api/big-files/${started.id}`, { method: "DELETE" });
-          return fail(`Upload of "${file.name}" stopped. Check your connection and try again.`);
+          return fail(t("uploadStoppedCheckConnection", { name: file.name }));
         }
         update({ progress: Math.round(((part + 1) / started.parts) * 100) });
       }
       const done = await fetch(`/api/big-files/${started.id}`, { method: "POST" });
       const link = await done.json().catch(() => ({}));
-      if (!done.ok || !link.url) return fail(link.error || `Could not finish "${file.name}"`);
+      if (!done.ok || !link.url) return fail(link.error || t("couldNotFinishUpload", { name: file.name }));
       setBigUploads((prev) => prev.filter((u) => u.key !== key));
       const until = showDay(new Date(link.expiresAt), { month: "short", day: "numeric" });
-      const line = `${link.filename} (${formatFileSize(link.size)}): ${link.url}\nDownload link, works until ${until}.`;
+      const line = `${link.filename} (${formatFileSize(link.size)}): ${link.url}\n${t("downloadLinkWorksUntil", { date: until })}`;
       setBody((prev) => {
         const { own, tail } = splitComposeBody(prev);
         return `${own.replace(/\s+$/, "")}${own.trim() ? "\n\n" : ""}${line}${tail}`;
       });
     } catch {
-      fail(`Could not upload "${file.name}"`);
+      fail(t("couldNotUploadFile", { name: file.name }));
     }
   }
 

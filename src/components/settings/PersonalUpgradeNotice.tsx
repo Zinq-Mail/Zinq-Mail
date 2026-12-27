@@ -1,25 +1,25 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { ArrowRight, Check, LoaderCircle, X } from "lucide-react";
 import { ActionButton } from "./SettingsUi";
 
-const INCLUDED = [
-  "Both zinqmail.app and zinq.im addresses in one inbox",
-  "Up to 5 extra aliases, plus tagged addresses",
-  "20 throwaway addresses you can switch off",
-  "A public booking page for your calendar",
-  "10 GB of storage and 25 MB attachments",
-  "No Zinq footer on your mail, plus priority support",
-];
+const INCLUDED_KEYS = [
+  "personalIncluded1",
+  "personalIncluded2",
+  "personalIncluded3",
+  "personalIncluded4",
+  "personalIncluded5",
+  "personalIncluded6",
+] as const;
 
-function renewalDate(value: string | null): string | null {
+function renewalDate(value: string | null, locale: string): string | null {
   if (!value) return null;
   const normalized = value.includes("T") ? value : `${value.replace(" ", "T")}Z`;
   const date = new Date(normalized);
   if (!Number.isFinite(date.getTime())) return null;
-  return date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  return date.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
 /** Shown only on the return from a successful Personal checkout. */
@@ -41,6 +41,7 @@ export function PersonalUpgradeNotice({
   onAddAlias: () => void;
 }) {
   const t = useTranslations("settings");
+  const locale = useLocale();
   if (!active) {
     return (
       <section
@@ -75,7 +76,7 @@ export function PersonalUpgradeNotice({
     );
   }
 
-  const renews = renewalDate(periodEnd);
+  const renews = renewalDate(periodEnd, locale);
   return (
     <section
       aria-label={t("welcomeToZinqPersonal")}
@@ -100,9 +101,9 @@ export function PersonalUpgradeNotice({
 
       <div className="mt-5 grid gap-2 sm:grid-cols-3">
         {[
-          ["10 GB", "storage, up from 1 GB"],
-          ["25 MB", "attachments, up from 10 MB"],
-          ["5", "extra aliases, on either free domain"],
+          ["10 GB", t("personalStatStorage")],
+          ["25 MB", t("personalStatAttachments")],
+          ["5", t("personalStatAliases")],
         ].map(([value, label]) => (
           <div key={label} className="rounded-2xl bg-[var(--env-card-bg)] p-3.5 shadow-[var(--sl-shadow-soft)]">
             <div className="text-lg font-semibold tracking-tight text-[var(--env-text)]">{value}</div>
@@ -114,10 +115,10 @@ export function PersonalUpgradeNotice({
       <div className="mt-5">
         <h4 className="text-sm font-semibold text-[var(--env-text)]">{t("includedNow")}</h4>
         <ul className="mt-2 grid gap-x-5 gap-y-2 sm:grid-cols-2">
-          {INCLUDED.map((item) => (
-            <li key={item} className="flex items-start gap-2 text-[13px] leading-5 text-[var(--sl-ink-secondary,var(--env-muted))]">
+          {INCLUDED_KEYS.map((k) => (
+            <li key={k} className="flex items-start gap-2 text-[13px] leading-5 text-[var(--sl-ink-secondary,var(--env-muted))]">
               <Check className="mt-0.5 size-3.5 shrink-0 text-[var(--sl-success)]" />
-              <span>{item}</span>
+              <span>{t(k)}</span>
             </li>
           ))}
         </ul>

@@ -258,6 +258,7 @@ return new SMTPServer({
         }
 
         const spam = await evaluateSpam({
+          fromEmail,
           rawMessage: rawBuffer,
           subject,
           textBody,

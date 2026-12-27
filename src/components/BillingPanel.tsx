@@ -38,13 +38,13 @@ const PLAN_EXTRA_KEYS: Partial<Record<PlanOption["id"], Array<Parameters<Billing
   scale: ["extraScale1", "extraScale2", "extraScale3", "extraScale4", "extraScale5"],
 };
 
-const EVERY_PLAN = [
-  "Webmail, plus any mail app over IMAP and SMTP",
-  "Shared inboxes and aliases that never count as mailboxes",
-  "Calendar, contacts and booking pages",
-  "Import from your old provider",
-  "Two-factor sign-in and passkeys",
-  "Spam, virus and phishing checks",
+const EVERY_PLAN_KEYS: Array<Parameters<BillingT>[0]> = [
+  "everyPlan1",
+  "everyPlan2",
+  "everyPlan3",
+  "everyPlan4",
+  "everyPlan5",
+  "everyPlan6",
 ];
 
 interface BillingInfo {
@@ -401,8 +401,8 @@ export function BillingPanel({
           <div className="mt-5">
             <h3 className="text-sm font-semibold">{t("inEveryPlan")}</h3>
             <ul className="mt-2 grid gap-x-6 gap-y-1 text-xs text-[var(--env-muted)] sm:grid-cols-2 xl:grid-cols-3">
-              {EVERY_PLAN.map((f) => (
-                <li key={f} className="flex gap-1.5"><Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" />{f}</li>
+              {EVERY_PLAN_KEYS.map((k) => (
+                <li key={k} className="flex gap-1.5"><Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" />{t(k)}</li>
               ))}
             </ul>
           </div>

@@ -5,8 +5,9 @@ import path from "node:path";
 import test from "node:test";
 
 import { classifySignature, scanRawMessage, type ClamAvScanResult } from "../src/lib/mail/clamav";
-import { decideFromRspamd, rspamdHeaders } from "../src/lib/mail/spam";
+import { decideFromRspamd, platformAbuseReason, rspamdHeaders } from "../src/lib/mail/spam";
 import { learnFromMove, learnKindForMove, rspamdControllerUrl } from "../src/lib/mail/spam-learn";
+import { isFromPlatformSender } from "../src/lib/mail/platform-senders";
 import { getBlobStorage } from "../src/lib/storage/blob";
 import { assessMessageRisk } from "../src/lib/mail/phishing";
 
@@ -124,4 +125,44 @@ test("password-protected attachment shows a warning", () => {
   });
   assert.equal(r.level, "caution");
   assert.match(r.reasons[0], /invoice\.zip is password-protected/);
+});
+
+test("scams sent through Apple TestFlight and Facebook Business are caught, real ones pass", () => {
+  const ok = { dkim: "pass", dmarc: "pass" } as const;
+  const flight = (subject: string, auth: { dkim: "pass" | "none"; dmarc: "pass" | "none" } = ok) =>
+    platformAbuseReason({ fromEmail: "testflight_no_reply@email.apple.com", subject, textBody: "", htmlBody: "", auth });
+  for (const s of [
+    "Growth Frontier has invited you to test Meta AI Ads.",
+    "Ads Business Services Network has invited you to test Meta Ads Intelligence.",
+    "AdsGPT AdPerformance OpCo, LLC has invited you to test OpenAI AdsGPT Manager.",
+    "GPTAds Advertising Platform OpCo, LLC has invited you to test OpenAI OpenAds Optimizer.",
+  ]) assert.equal(flight(s), "platform-abuse:fake-ads-app-invite", s);
+  for (const s of [
+    "Acme Studio has invited you to test Acme Notes.",
+    "Acme Studio has invited you to test Ad Blocker Pro.",
+    "Acme Studio has invited you to test Meta Quest Companion.",
+    "OpenAI OpCo, LLC has invited you to test ChatGPT Ads.",
+    "Meta Platforms, Inc. has invited you to test Meta Ads Manager.",
+    "Acme Notes 1.2 for iOS is now available to test.",
+  ]) assert.equal(flight(s), null, s);
+  assert.equal(flight("Growth Frontier has invited you to test Meta AI Ads.", { dkim: "none", dmarc: "none" }), null);
+
+  const partner = (name: string) =>
+    platformAbuseReason({
+      fromEmail: "noreply@business.facebook.com",
+      subject: "You've received a Business Manager partner request",
+      textBody: `Meta\nHi,\n\n${name} is not part of or affiliated with Meta. Only approve requests and invitations from people and businesses you know and trust. Meta will never ask for passwords.`,
+      htmlBody: "",
+      auth: ok,
+    });
+  assert.equal(partner("Agency Partner Program is Meta's partner network, any other Program"), "platform-abuse:fake-meta-partner");
+  assert.equal(partner("Meta Affiliate Partner Program for Ad Credit Rewards, any other Program"), "platform-abuse:fake-meta-partner");
+  assert.equal(partner("Bright Side Agency"), null);
+});
+
+test("Spam button never teaches the filter mail from shared platform senders", () => {
+  const raw = (from: string) => Buffer.from(`Subject: Hi\r\nFrom: ${from}\r\nTo: a@example.com\r\n\r\nFrom: testflight_no_reply@email.apple.com`);
+  assert.equal(isFromPlatformSender(raw('"Growth Frontier via TestFlight"\r\n <testflight_no_reply@email.apple.com>')), true);
+  assert.equal(isFromPlatformSender(raw("noreply@business.facebook.com")), true);
+  assert.equal(isFromPlatformSender(raw("Apple <no_reply@email.apple.com>")), false);
 });

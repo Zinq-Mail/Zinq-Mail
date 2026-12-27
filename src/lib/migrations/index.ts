@@ -1059,6 +1059,18 @@ export const MIGRATIONS: Migration[] = [
       addColumnIfMissing(db, "retention_policies", "auto_delete", "INTEGER NOT NULL DEFAULT 0");
     },
   },
+  {
+    version: 23,
+    name: "023_stored_mail_auth",
+    up(db) {
+      // Imported mail is checked for a real sender after the fact; 3 = finished.
+      addColumnIfMissing(db, "messages", "auth_rechecks", "INTEGER NOT NULL DEFAULT 0");
+      db.execRaw(`
+        CREATE INDEX IF NOT EXISTS idx_messages_auth_pending ON messages(created_at)
+        WHERE auth_rechecks < 3 AND auth_spf = 'none' AND auth_dkim = 'none' AND auth_dmarc = 'none';
+      `);
+    },
+  },
 ];
 
 export function runMigrations(db: DbAdapter): number[] {

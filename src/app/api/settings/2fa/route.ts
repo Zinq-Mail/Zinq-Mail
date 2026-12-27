@@ -57,7 +57,7 @@ export async function PUT(req: NextRequest) {
   const parsed = enableSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: parsed.error.issues[0]?.message || "Invalid code" },
+      { error: tErr("enterSixDigitCode") },
       { status: 400 }
     );
   }
@@ -76,7 +76,7 @@ export async function PUT(req: NextRequest) {
 
   if (!verifyTotpCode(row.totp_secret, parsed.data.code)) {
     return NextResponse.json(
-      { error: "Invalid authenticator code" },
+      { error: tErr("invalidAuthenticatorCode"), code: "invalid_code" },
       { status: 400 }
     );
   }
@@ -141,7 +141,7 @@ export async function DELETE(req: NextRequest) {
       (code.length >= 8 && verifyAndConsumeRecoveryCode(db, user.id, code));
     if (!ok) {
       return NextResponse.json(
-        { error: code ? "That code isn't right. Use the 6-digit code from your authenticator app, or a backup code." : "Enter the 6-digit code from your authenticator app." },
+        { error: code ? tErr("totpCodeWrongOrBackup") : tErr("enterAuthenticatorCode") },
         { status: 401 }
       );
     }

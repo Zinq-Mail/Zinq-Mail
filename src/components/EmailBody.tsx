@@ -183,16 +183,38 @@ function humanizeImageFilename(rawUrl: string): { label: string; hadButtonWord: 
   };
 }
 
-function deriveActionFromHref(href: string): string {
+export interface FallbackLinkLabels {
+  verifyEmail: string;
+  verify: string;
+  confirm: string;
+  activateAccount: string;
+  resetPassword: string;
+  unsubscribe: string;
+  acceptInvitation: string;
+  openLink: string;
+}
+
+const DEFAULT_FALLBACK_LABELS: FallbackLinkLabels = {
+  verifyEmail: "Verify email",
+  verify: "Verify",
+  confirm: "Confirm",
+  activateAccount: "Activate account",
+  resetPassword: "Reset password",
+  unsubscribe: "Unsubscribe",
+  acceptInvitation: "Accept invitation",
+  openLink: "Open link",
+};
+
+function deriveActionFromHref(href: string, labels: FallbackLinkLabels = DEFAULT_FALLBACK_LABELS): string {
   const lower = href.toLowerCase();
-  if (/verify[_-]?email/.test(lower)) return "Verify email";
-  if (/\bverify\b/.test(lower)) return "Verify";
-  if (/\bconfirm/.test(lower)) return "Confirm";
-  if (/\bactivate/.test(lower)) return "Activate account";
-  if (/\breset/.test(lower)) return "Reset password";
-  if (/\bunsubscribe/.test(lower)) return "Unsubscribe";
-  if (/\binvite|\baccept/.test(lower)) return "Accept invitation";
-  return "Open link";
+  if (/verify[_-]?email/.test(lower)) return labels.verifyEmail;
+  if (/\bverify\b/.test(lower)) return labels.verify;
+  if (/\bconfirm/.test(lower)) return labels.confirm;
+  if (/\bactivate/.test(lower)) return labels.activateAccount;
+  if (/\breset/.test(lower)) return labels.resetPassword;
+  if (/\bunsubscribe/.test(lower)) return labels.unsubscribe;
+  if (/\binvite|\baccept/.test(lower)) return labels.acceptInvitation;
+  return labels.openLink;
 }
 
 /**
@@ -235,7 +257,7 @@ export function unwrapEmailDocument(html: string): string {
  * (such as Oracle Cloud's `<a href="..."><img src=".../verify-email-button.png"></a>`) so
  * hiding external images or encountering a broken image never hides a primary CTA button.
  */
-export function ensureLinkedImagesVisible(html: string): string {
+export function ensureLinkedImagesVisible(html: string, labels?: FallbackLinkLabels): string {
   if (!html || !/<a\b/i.test(html) || !/<img\b/i.test(html)) return html;
 
   return html.replace(/<a(\b[^>]*)>([\s\S]*?)<\/a>/gi, (full, attrs: string, inner: string) => {
@@ -292,7 +314,7 @@ export function ensureLinkedImagesVisible(html: string): string {
       label = readTagAttr(openTag, "aria-label") || readTagAttr(openTag, "title");
     }
     if (!label) {
-      label = deriveActionFromHref(href);
+      label = deriveActionFromHref(href, labels);
     }
 
     const isCta =
@@ -323,7 +345,8 @@ export function buildEmailSrcDoc(
   rawBodyHtml: string,
   isDark: boolean,
   showRemote: boolean,
-  themeId?: ThemeId
+  themeId?: ThemeId,
+  labels?: FallbackLinkLabels
 ): string {
   const isSystem = isZinqSystemEmail(rawBodyHtml);
   const bodyHtml = rawBodyHtml.includes('<div class="zq-sys"')
@@ -344,7 +367,7 @@ export function buildEmailSrcDoc(
   const ctaBg = useDarkSurface ? "#e2e8f0" : "#1f2937";
   const ctaFg = useDarkSurface ? "#0f172a" : "#ffffff";
 
-  const preparedHtml = ensureLinkedImagesVisible(unwrapEmailDocument(bodyHtml));
+  const preparedHtml = ensureLinkedImagesVisible(unwrapEmailDocument(bodyHtml), labels);
 
   return `<!doctype html>
 <html>
@@ -622,7 +645,16 @@ export function EmailBody({
   const remote = hasRemoteContent(bodyHtml);
   // In Spam the notice above the email turns images on together with links.
   const offerImages = remote && !showRemote && !inSpam;
-  const builtDoc = buildEmailSrcDoc(bodyHtml, isDark, showRemote, themeId);
+  const builtDoc = buildEmailSrcDoc(bodyHtml, isDark, showRemote, themeId, {
+    verifyEmail: t("linkVerifyEmail"),
+    verify: t("linkVerify"),
+    confirm: t("linkConfirm"),
+    activateAccount: t("linkActivateAccount"),
+    resetPassword: t("linkResetPassword"),
+    unsubscribe: t("linkUnsubscribe"),
+    acceptInvitation: t("linkAcceptInvitation"),
+    openLink: t("linkOpenLink"),
+  });
   const srcDoc = linksOff ? withoutLinks(builtDoc) : builtDoc;
   // The frame reloads only for another email or look; a new body for the same email is swapped in.
   const frameKey = [messageId, Boolean(htmlBody), isDark, showRemote, linksOff, themeId, companyLinkColour(isDark)].join("|");

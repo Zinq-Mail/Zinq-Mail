@@ -28,9 +28,9 @@ const card = "rounded-2xl bg-[var(--env-card-bg)] border border-[var(--env-card-
 /** Many failures, or from many places, with no sign-in after: someone may be guessing the password. */
 const isRisky = (r: SignInRiskRow) => !r.succeededSince && (r.failures >= 5 || r.addresses >= 3);
 
-function size(bytes: number): string {
+function size(bytes: number, underOneMb: string): string {
   const mb = bytes / 1024 ** 2;
-  if (mb < 1) return bytes > 0 ? "Under 1 MB" : "0 MB";
+  if (mb < 1) return bytes > 0 ? underOneMb : "0 MB";
   return mb < 1024 ? `${Math.round(mb)} MB` : `${(mb / 1024).toFixed(1)} GB`;
 }
 
@@ -45,12 +45,12 @@ export function SecurityReportCard({ report, risks }: { report: SecurityReport; 
     <div className="space-y-3">
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {[
-          ["Active mailboxes", `${report.activeMailboxes} of ${report.totalMailboxes}`],
-          ["2FA coverage", `${report.with2faPct}% (${report.with2faCount})`],
-          ["Risky sign-ins (7 days)", String(risks.filter(isRisky).length)],
-          ["Storage used", size(report.totalStorageUsedBytes)],
-          ["Emails stored", report.totalMessages.toLocaleString()],
-          ["Emails sent (7 days)", report.outboundLast7Days.toLocaleString()],
+          [t("secReportActiveMailboxes"), t("secReportXOfY", { x: report.activeMailboxes, y: report.totalMailboxes })],
+          [t("secReport2faCoverage"), `${report.with2faPct}% (${report.with2faCount})`],
+          [t("secReportRiskySignIns"), String(risks.filter(isRisky).length)],
+          [t("secReportStorageUsed"), size(report.totalStorageUsedBytes, t("under1Mb"))],
+          [t("secReportEmailsStored"), report.totalMessages.toLocaleString()],
+          [t("secReportEmailsSent"), report.outboundLast7Days.toLocaleString()],
         ].map(([label, value]) => (
           <div key={label} className={`${card} p-4`}>
             <div className="text-[12px] text-[var(--env-muted)] flex items-center gap-1.5">
@@ -90,10 +90,10 @@ export function SecurityReportCard({ report, risks }: { report: SecurityReport; 
                       {risk ? `${risk.failures}${isRisky(risk) ? ", worth a look" : ""}` : t("none")}
                     </td>
                     <td className="py-2 whitespace-nowrap">
-                      {size(m.usedBytes)}
+                      {size(m.usedBytes, t("under1Mb"))}
                       {m.quotaBytes > 0 && (
                         <span className="text-[var(--env-muted)]">
-                          {" "}{t("ofSize", { size: size(m.quotaBytes) })}{Math.round((m.usedBytes / m.quotaBytes) * 100)}%)
+                          {" "}{t("ofSize", { size: size(m.quotaBytes, t("under1Mb")) })}{Math.round((m.usedBytes / m.quotaBytes) * 100)}%)
                         </span>
                       )}
                     </td>

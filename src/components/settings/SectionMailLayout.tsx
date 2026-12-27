@@ -35,7 +35,7 @@ export function SectionMailLayout({
           description={t("showTheOpenMessageBeside")}
         >
           <SegmentedControl
-            ariaLabel="Reading pane position"
+            ariaLabel={t("ariaReadingPanePosition")}
             value={prefs.readingPane}
             onChange={(val) => onChange({ readingPane: val })}
             options={[
@@ -63,7 +63,7 @@ export function SectionMailLayout({
           description={t("compactFitsMoreOnScreen")}
         >
           <SegmentedControl
-            ariaLabel="Density"
+            ariaLabel={t("ariaDensity")}
             value={prefs.density}
             onChange={(val) => onChange({ density: val })}
             options={[
@@ -78,7 +78,7 @@ export function SectionMailLayout({
           description={t("linesOfMessageTextShown")}
         >
           <SegmentedControl
-            ariaLabel="Message preview lines"
+            ariaLabel={t("ariaMessagePreviewLines")}
             value={prefs.previewLines}
             onChange={(val) => onChange({ previewLines: val })}
             options={[
@@ -125,7 +125,7 @@ export function SectionMailLayout({
           description={t("whenAnOpenedMessageStops")}
         >
           <SegmentedControl
-            ariaLabel="Mark as read timing"
+            ariaLabel={t("ariaMarkAsReadTiming")}
             value={prefs.markAsRead}
             onChange={(val) => onChange({ markAsRead: val })}
             options={[
@@ -141,7 +141,7 @@ export function SectionMailLayout({
           description={t("whatOpensAfterYouArchive")}
         >
           <SegmentedControl
-            ariaLabel="After delete or archive"
+            ariaLabel={t("ariaAfterDeleteOrArchive")}
             value={prefs.afterDeleteArchive}
             onChange={(val) => onChange({ afterDeleteArchive: val })}
             options={[
