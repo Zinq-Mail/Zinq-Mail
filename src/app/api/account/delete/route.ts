@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
 
   const rl = checkRateLimit(`account-delete:${user.id}`, 5, 15 * 60_000);
   if (!rl.allowed) {
-    return NextResponse.json({ error: `Too many attempts. Try again in ${rl.retryAfterSec}s.` }, { status: 429 });
+    return NextResponse.json({ error: tErr("tooManyAttemptsTryAgainIn", { seconds: rl.retryAfterSec }) }, { status: 429 });
   }
 
   const db = getDb();
@@ -64,8 +64,8 @@ export async function POST(req: NextRequest) {
   if (!eligibility.allowed) {
     const error =
       eligibility.reason === "last_owner"
-        ? "You're the only owner. Delete the organisation from Admin > Settings instead."
-        : "Ask your admin to remove your mailbox.";
+        ? tErr("onlyOwnerDeleteOrgInstead")
+        : tErr("askAdminToRemoveMailbox");
     return NextResponse.json({ error, reason: eligibility.reason }, { status: 403 });
   }
 

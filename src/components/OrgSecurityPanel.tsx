@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { eventLabel, formatEventTime, isWarningEvent } from "./settings/SecurityExtras";
 import { sendRequest } from "@/lib/client-request";
@@ -29,6 +29,8 @@ const btnPrimary =
 /** Owner/admin controls: require 2FA, IP allowlist, and the organisation's security log. */
 export function OrgSecurityPanel({ onNotify }: { onNotify: (msg: string) => void }) {
   const tr = useTranslations("admin");
+  const tSettings = useTranslations("settings");
+  const locale = useLocale();
   const [data, setData] = useState<OrgSecurityData | null>(null);
   const [unavailable, setUnavailable] = useState("");
   const [allowText, setAllowText] = useState("");
@@ -42,7 +44,7 @@ export function OrgSecurityPanel({ onNotify }: { onNotify: (msg: string) => void
     const res = await fetch("/api/admin/security");
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
-      setUnavailable(json.error || "Not available");
+      setUnavailable(json.error || tr("notAvailable"));
       return;
     }
     setData(json);
@@ -74,7 +76,7 @@ export function OrgSecurityPanel({ onNotify }: { onNotify: (msg: string) => void
         setError(json.error || tr("couldNotSave"));
         return;
       }
-      onNotify("Security settings saved");
+      onNotify(tr("securitySettingsSaved"));
       await load();
     } finally {
       setSaving(false);
@@ -112,7 +114,7 @@ export function OrgSecurityPanel({ onNotify }: { onNotify: (msg: string) => void
               return (
                 <li key={r.email} className="py-2 flex flex-wrap items-baseline justify-between gap-x-3">
                   <span className="font-medium break-all">{r.email}</span>
-                  <span className="text-[12.5px] text-[var(--env-muted)]">{tr("failuresFailedFromAddresses", { failures: r.failures, addresses: r.addresses })}{" "}{r.addresses === 1 ? tr("place") : tr("places")}{" "}{tr("lastFormateventtime", { formatEventTime: formatEventTime(r.lastAt) })}{" "}
+                  <span className="text-[12.5px] text-[var(--env-muted)]">{tr("failuresFailedFromAddresses", { failures: r.failures, addresses: r.addresses })}{" "}{r.addresses === 1 ? tr("place") : tr("places")}{" "}{tr("lastFormateventtime", { formatEventTime: formatEventTime(r.lastAt, locale) })}{" "}
                     {r.succeededSince ? (
                       <span>{tr("signedInFineSince")}</span>
                     ) : (
@@ -253,10 +255,10 @@ export function OrgSecurityPanel({ onNotify }: { onNotify: (msg: string) => void
               )}
               {events.slice(0, 200).map((e) => (
                 <tr key={e.id} className="border-t border-[var(--env-card-border)] align-top">
-                  <td className="py-2 pr-4 whitespace-nowrap text-[var(--env-muted)]">{formatEventTime(e.created_at)}</td>
+                  <td className="py-2 pr-4 whitespace-nowrap text-[var(--env-muted)]">{formatEventTime(e.created_at, locale)}</td>
                   <td className="py-2 pr-4">{e.actor_email}</td>
                   <td className={`py-2 pr-4 ${isWarningEvent(e.type) ? "text-amber-700 dark:text-amber-400" : ""}`}>
-                    {eventLabel(e.type)}
+                    {eventLabel(e.type, tSettings as unknown as (key: string) => string)}
                     {e.detail ? <span className="text-[var(--env-muted)]"> · {e.detail}</span> : null}
                   </td>
                   <td className="py-2 pr-4 font-mono text-[12px]">{e.ip}</td>

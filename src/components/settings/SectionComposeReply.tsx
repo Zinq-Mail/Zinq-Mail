@@ -74,7 +74,7 @@ export function SectionComposeReply({
     const id = `sig-${Date.now()}`;
     const next: SignatureItem = {
       id,
-      name: `Signature ${prefs.signatures.length + 1}`,
+      name: t("signatureDefaultName", { number: prefs.signatures.length + 1 }),
       content: "",
     };
     const updated = [...prefs.signatures, next];
@@ -151,7 +151,7 @@ export function SectionComposeReply({
           description={t("richTextAllowsBoldLists")}
         >
           <SegmentedControl
-            ariaLabel="Compose format"
+            ariaLabel={t("ariaComposeFormat")}
             value={prefs.composeFormat}
             onChange={(val) => onChange({ composeFormat: val })}
             options={[
@@ -270,7 +270,7 @@ export function SectionComposeReply({
                 </button>
               </div>
               <SegmentedControl
-                ariaLabel="Signature type"
+                ariaLabel={t("ariaSignatureType")}
                 value={sigKind}
                 onChange={(kind) =>
                   setSignatureStyle(
@@ -309,9 +309,9 @@ export function SectionComposeReply({
                   <div className="grid gap-2 sm:grid-cols-2">
                     {(
                       [
-                        ["fullName", t("name"), "Your full name", "name"],
+                        ["fullName", t("name"), t("yourFullName"), "name"],
                         ["role", t("jobTitle"), "Founder", "organization-title"],
-                        ["company", t("company"), "Company name", "organization"],
+                        ["company", t("company"), t("companyName"), "organization"],
                         ["phone", t("phone"), "+1 555 010 0100", "tel"],
                         ["website", t("website"), "example.com", "url"],
                       ] as const
@@ -335,7 +335,7 @@ export function SectionComposeReply({
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
                     <SegmentedControl
-                      ariaLabel="Layout"
+                      ariaLabel={t("ariaLayout")}
                       value={isLayoutStyle(activeSig.design.style) ? activeSig.design.style : "modern"}
                       onChange={(style) => setSignatureStyle(activeSig, style)}
                       options={SIGNATURE_LAYOUTS.map((style) => ({
@@ -446,7 +446,7 @@ export function SectionComposeReply({
       >
         <SettingRow label={t("defaultReplyAction")}>
           <SegmentedControl
-            ariaLabel="Default reply action"
+            ariaLabel={t("ariaDefaultReplyAction")}
             value={prefs.defaultReplyMode}
             onChange={(val) => onChange({ defaultReplyMode: val })}
             options={[
@@ -490,7 +490,7 @@ export function SectionComposeReply({
           description={t("howLongYouHaveTo")}
         >
           <SegmentedControl
-            ariaLabel="Undo send delay"
+            ariaLabel={t("ariaUndoSendDelay")}
             value={prefs.undoSendSeconds}
             onChange={(val) => onChange({ undoSendSeconds: val })}
             options={[
@@ -636,7 +636,7 @@ function TemplatesCard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: name.trim(), subject, body }),
       });
-      if (await requestFailed(res, "The template was not saved. Please try again.")) return;
+      if (await requestFailed(res, tr("templateNotSaved"))) return;
       if (res.ok) {
         const d = await res.json();
         if (d.template) setTemplates((prev) => [...prev, d.template]);
@@ -651,7 +651,7 @@ function TemplatesCard() {
 
   async function removeTemplate(id: string) {
     const res = await sendRequest(`/api/templates/${id}`, { method: "DELETE" });
-    if (await requestFailed(res, "The template was not deleted. Please try again.")) return;
+    if (await requestFailed(res, tr("templateNotDeleted"))) return;
     if (res.ok) {
       setTemplates((prev) => prev.filter((t) => t.id !== id));
     }

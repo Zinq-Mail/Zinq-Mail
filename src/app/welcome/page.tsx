@@ -59,7 +59,7 @@ export default function WelcomeRecoveryPhrasePage() {
   }
 
   function download() {
-    const text = `Zinq Mail recovery phrase\n\n${phrase}\n\nKeep this somewhere safe and private. Anyone with these words can reset your password.\n`;
+    const text = t("welcomeRecoveryPhraseFileText", { phrase });
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
     const a = document.createElement("a");
     a.href = url;

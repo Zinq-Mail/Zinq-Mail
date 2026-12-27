@@ -94,11 +94,10 @@ export function CodeBoxes({
   );
 }
 
-function downloadRecoveryCodes(codes: string[]) {
+function downloadRecoveryCodes(codes: string[], heading: string, note: string) {
   const blob = new Blob(
     [
-      "Zinq Mail backup codes\n" +
-        "Keep these somewhere safe. Each code works once, if you can't use your authenticator app.\n\n" +
+      `${heading}\n${note}\n\n` +
         codes.join("\n") +
         "\n",
     ],
@@ -259,7 +258,7 @@ export function TwoStepCard({ initialTotpEnabled }: { initialTotpEnabled: boolea
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error === "Invalid authenticator code" ? t("thatCodeDidnTMatch") : data.error || t("thatCodeDidnTMatch2"));
+        setError(data.code === "invalid_code" ? t("thatCodeDidnTMatch") : data.error || t("thatCodeDidnTMatch2"));
         setResetKey((k) => k + 1);
         return;
       }
@@ -634,7 +633,7 @@ export function TwoStepCard({ initialTotpEnabled }: { initialTotpEnabled: boolea
                 className={secondaryCls}
               >
                 <Copy className="h-3.5 w-3.5" aria-hidden />{t("copy")}</button>
-              <button type="button" onClick={() => downloadRecoveryCodes(codes)} style={secondaryStyle} className={secondaryCls}>{t("download")}</button>
+              <button type="button" onClick={() => downloadRecoveryCodes(codes, t("backupCodesFileHeading"), t("backupCodesFileNote"))} style={secondaryStyle} className={secondaryCls}>{t("download")}</button>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-1.5 font-mono text-xs sm:grid-cols-5">

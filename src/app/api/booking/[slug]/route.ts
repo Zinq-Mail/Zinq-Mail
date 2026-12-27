@@ -17,8 +17,6 @@ export const dynamic = "force-dynamic";
  * bookings a day. ?type=<name> picks a meeting type; without it, the first.
  */
 
-const NOT_FOUND = () => NextResponse.json({ error: "This booking page isn't available." }, { status: 404 });
-
 export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: string }> }) {
   const tErr = await getErrorT();
   const { slug } = await ctx.params;
@@ -27,7 +25,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
   }
   const db = getDb();
   const page = findPublicBookingPage(db, slug, new URL(req.url).searchParams.get("type") || "");
-  if (!page) return NOT_FOUND();
+  if (!page) return NextResponse.json({ error: tErr("bookingPageNotAvailable") }, { status: 404 });
   return NextResponse.json({ ...publicPageInfo(db, page), slots: listFreeSlots(db, page) });
 }
 
@@ -52,7 +50,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
   if (!parsed.success) return NextResponse.json({ error: tErr("pleaseEnterYourNameAndEmail") }, { status: 400 });
   const db = getDb();
   const page = findPublicBookingPage(db, slug, parsed.data.type || "");
-  if (!page) return NOT_FOUND();
+  if (!page) return NextResponse.json({ error: tErr("bookingPageNotAvailable") }, { status: 404 });
   const calendar = ensureDefaultCalendar(page.userId);
   const res = await bookWithMeeting(db, page, calendar.id, { ...parsed.data, note: parsed.data.note || "" });
   if (!res.ok) return NextResponse.json({ error: translateErrorText(tErr, res.error) }, { status: res.status });

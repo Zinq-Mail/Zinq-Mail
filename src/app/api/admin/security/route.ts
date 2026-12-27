@@ -74,13 +74,13 @@ export async function PUT(req: NextRequest) {
   if (parsed.data.ipAllowlist !== undefined) {
     const list = parseIpAllowlist(parsed.data.ipAllowlist);
     if (!list.ok) {
-      return NextResponse.json({ error: `"${list.invalid}" isn't a valid IP address or range.` }, { status: 400 });
+      return NextResponse.json({ error: tErr("invalidIpAddressOrRange", { value: list.invalid }) }, { status: 400 });
     }
     // Never let an admin lock themselves out.
     const ip = getClientIp(req.headers);
     if (list.entries.length > 0 && !isIpAllowed(ip, list.entries)) {
       return NextResponse.json(
-        { error: `Your current IP address (${ip || "unknown"}) isn't in the list. Add it first so you don't lock yourself out.` },
+        { error: tErr("currentIpNotInAllowlist", { ip: ip || tErr("unknownIp") }) },
         { status: 400 }
       );
     }

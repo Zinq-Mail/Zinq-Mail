@@ -46,11 +46,11 @@ const CLIENTS: Client[] = [
   { id: "other", name: "Other app", kind: "config", icon: <Plug className="h-4 w-4" /> },
 ];
 
-const KIND_LABEL: Record<Kind, string> = {
-  oneclick: "One click",
-  steps: "Copy and paste",
-  command: "One command",
-  config: "Copy settings",
+const KIND_LABEL_KEYS: Record<Kind, "mcpKindOneClick" | "mcpKindSteps" | "mcpKindCommand" | "mcpKindConfig"> = {
+  oneclick: "mcpKindOneClick",
+  steps: "mcpKindSteps",
+  command: "mcpKindCommand",
+  config: "mcpKindConfig",
 };
 
 function b64(s: string): string {
@@ -203,8 +203,8 @@ export function McpConnect({
                   {c.icon}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-[13px] font-medium text-[var(--env-text)]">{c.name}</span>
-                  <span className="block truncate text-xs text-[var(--env-muted)]">{KIND_LABEL[c.kind]}</span>
+                  <span className="block truncate text-[13px] font-medium text-[var(--env-text)]">{c.id === "other" ? tr("mcpOtherApp") : c.name}</span>
+                  <span className="block truncate text-xs text-[var(--env-muted)]">{tr(KIND_LABEL_KEYS[c.kind])}</span>
                 </span>
               </button>
             );

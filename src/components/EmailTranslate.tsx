@@ -293,7 +293,7 @@ export function TranslatableEmailBody({
           break;
         }
         if (run !== runRef.current) return;
-        if (!t) throw new Error("Translation failed");
+        if (!t) throw new Error(tr("translationFailed"));
         clientTranslationCache.set(cacheKey, t);
         setResult(t);
         if (t.detectedLanguage && t.detectedLanguage !== "auto") {

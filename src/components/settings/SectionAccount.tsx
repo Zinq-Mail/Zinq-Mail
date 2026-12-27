@@ -24,7 +24,7 @@ import {
 } from "./SettingsUi";
 import { sendRequest } from "@/lib/client-request";
 
-const AVATAR_COLOR_NAMES = ["Slate", "Graphite", "Sage", "Steel blue", "Bronze", "Plum"];
+const AVATAR_COLOR_KEYS = ["colorSlate", "colorGraphite", "colorSage", "colorSteelBlue", "colorBronze", "colorPlum"] as const;
 const MAX_PHOTO_BYTES = 300 * 1024;
 
 function formatBytes(bytes: number): string {
@@ -234,8 +234,8 @@ export function SectionAccount({
                   aria-checked={selected}
                   onClick={() => onProfileChange({ avatarColor: c })}
                   style={{ backgroundColor: c }}
-                  aria-label={AVATAR_COLOR_NAMES[i] ?? c}
-                  title={AVATAR_COLOR_NAMES[i] ?? c}
+                  aria-label={AVATAR_COLOR_KEYS[i] ? t(AVATAR_COLOR_KEYS[i]) : c}
+                  title={AVATAR_COLOR_KEYS[i] ? t(AVATAR_COLOR_KEYS[i]) : c}
                   className={`flex size-8 sm:size-7 items-center justify-center rounded-full cursor-pointer transition-[box-shadow,transform] duration-150 focus-visible:outline-none ring-offset-2 ring-offset-[var(--env-card-bg)] focus-visible:ring-2 focus-visible:ring-[var(--env-accent)] ${
                     selected ? "ring-2 ring-[var(--env-text)]" : "hover:scale-105"
                   }`}
@@ -295,7 +295,7 @@ export function SectionAccount({
 
         <SettingRow label={t("timeFormat")}>
           <SegmentedControl
-            ariaLabel="Time format"
+            ariaLabel={t("ariaTimeFormat")}
             value={prefs.timeFormat}
             onChange={(val) => onPrefsChange({ timeFormat: val })}
             options={[

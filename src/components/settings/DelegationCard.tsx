@@ -18,7 +18,7 @@ interface Delegation {
   delegate: Person;
 }
 
-const ACCESS_LABEL = { read: "Can read", send: "Can read and send as you" } as const;
+const ACCESS_LABEL_KEYS = { read: "delegationCanRead", send: "delegationCanReadAndSend" } as const;
 
 /** Settings > Account > Mailbox access: let a colleague open your mailbox. */
 export function DelegationCard() {
@@ -103,7 +103,7 @@ export function DelegationCard() {
           <div className="min-w-0">
             <div className="text-[14px] font-medium truncate">{d.delegate.name || d.delegate.email}</div>
             <div className="text-[13px] text-[var(--env-muted)] truncate">
-              {d.delegate.email} · {ACCESS_LABEL[d.access]}
+              {d.delegate.email} · {t(ACCESS_LABEL_KEYS[d.access])}
             </div>
           </div>
           <button type="button" className={secondary} disabled={busy} onClick={() => remove(d.id)}>{t("remove")}</button>

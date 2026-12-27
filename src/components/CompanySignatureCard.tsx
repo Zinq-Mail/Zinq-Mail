@@ -67,8 +67,8 @@ export function CompanySignatureCard({
   const example = data.people[0];
   const preview = signatureHtml({
     style: draft.layout,
-    fullName: example?.name || "Your name",
-    role: example?.jobTitle || "Job title",
+    fullName: example?.name || t("sigPreviewYourName"),
+    role: example?.jobTitle || t("sigPreviewJobTitle"),
     company: draft.company,
     phone: example?.phone || draft.phone,
     website: draft.website,
@@ -85,10 +85,10 @@ export function CompanySignatureCard({
         body: JSON.stringify(next),
       }).catch(() => null);
       const out = await res?.json().catch(() => null);
-      if (!res?.ok) return onNotify(out?.error || "Could not save the signature. Please try again.");
+      if (!res?.ok) return onNotify(out?.error || t("couldNotSaveSignature"));
       setData((current) => (current ? { ...current, settings: out.settings } : current));
       setDraft(out.settings);
-      onNotify(out.settings.enabled ? "Company signature saved" : "Company signature is off");
+      onNotify(out.settings.enabled ? t("companySignatureSaved") : t("companySignatureOff"));
     } finally {
       setSaving(false);
     }
@@ -101,13 +101,13 @@ export function CompanySignatureCard({
       body: JSON.stringify({ userId: person.id, jobTitle: person.jobTitle, phone: person.phone }),
     }).catch(() => null);
     const out = await res?.json().catch(() => null);
-    if (!res?.ok) return onNotify(out?.error || "Could not save. Please try again.");
+    if (!res?.ok) return onNotify(out?.error || t("couldNotSaveTryAgain"));
     setData((current) =>
       current
         ? { ...current, people: current.people.map((p) => (p.id === person.id ? { ...p, jobTitle: out.jobTitle, phone: out.phone } : p)) }
         : current
     );
-    onNotify(`Saved for ${person.email}`);
+    onNotify(t("savedForEmail", { email: person.email }));
   }
 
   return (

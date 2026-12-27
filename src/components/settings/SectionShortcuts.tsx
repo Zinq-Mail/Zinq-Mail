@@ -52,7 +52,7 @@ export function SectionShortcuts({
               prefs.shortcutsEnabled ? "" : "opacity-50"
             }`}
           >
-            <span className="text-[var(--env-text)]">{s.desc}</span>
+            <span className="text-[var(--env-text)]">{t(s.id as Parameters<typeof t>[0])}</span>
             <kbd className="inline-flex h-7 min-w-7 items-center justify-center rounded-md border border-[var(--env-card-border)] border-b-2 bg-[var(--env-canvas-bg)] px-2 text-xs font-semibold text-[var(--env-text)]">
               {s.keys}
             </kbd>

@@ -1,7 +1,7 @@
 "use client";
 
 import { showDayTime } from "@/lib/date-display";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import type { UserPreferences } from "@/lib/settings/preferences";
 import { SettingCard, SettingRow, ToggleSwitch } from "./SettingsUi";
@@ -50,14 +50,50 @@ const EVENT_LABELS: Record<string, string> = {
   "mail.legal_export": "Mailbox copied by an owner for a legal hold",
 };
 
-export function eventLabel(type: string): string {
+const EVENT_LABEL_KEYS: Record<string, string> = {
+  "login.success": "eventLoginSuccess",
+  "login.passkey": "eventLoginPasskey",
+  "login.failed": "eventLoginFailed",
+  "login.new_device": "eventLoginNewDevice",
+  "login.blocked_ip": "eventLoginBlockedIp",
+  "password.changed": "eventPasswordChanged",
+  "2fa.enabled": "event2faEnabled",
+  "recovery_email.changed": "eventRecoveryEmailChanged",
+  "2fa.disabled": "event2faDisabled",
+  "passkey.added": "eventPasskeyAdded",
+  "passkey.removed": "eventPasskeyRemoved",
+  "app_password.created": "eventAppPasswordCreated",
+  "app_password.revoked": "eventAppPasswordRevoked",
+  "session.revoked": "eventSessionRevoked",
+  "org.require_2fa": "eventOrgRequire2fa",
+  "org.ip_allowlist": "eventOrgIpAllowlist",
+  "org.password_policy": "eventOrgPasswordPolicy",
+  "account.deletion_scheduled": "eventAccountDeletionScheduled",
+  "account.deletion_cancelled": "eventAccountDeletionCancelled",
+  "delegation.granted": "eventDelegationGranted",
+  "delegation.removed": "eventDelegationRemoved",
+  "support.action": "eventSupportAction",
+  "org.deletion_scheduled": "eventOrgDeletionScheduled",
+  "org.deletion_cancelled": "eventOrgDeletionCancelled",
+  "pgp.enabled": "eventPgpEnabled",
+  "zk.enabled": "eventZkEnabled",
+  "zk.key_updated": "eventZkKeyUpdated",
+  "zk.disabled": "eventZkDisabled",
+  "pgp.disabled": "eventPgpDisabled",
+  "pgp.key_exported": "eventPgpKeyExported",
+  "mail.legal_export": "eventMailLegalExport",
+};
+
+export function eventLabel(type: string, t?: (key: string) => string): string {
+  const key = EVENT_LABEL_KEYS[type];
+  if (t && key) return t(key);
   return EVENT_LABELS[type] || type;
 }
 
-export function formatEventTime(value: string): string {
+export function formatEventTime(value: string, locale?: string): string {
   const iso = value.includes("T") ? value : `${value.replace(" ", "T")}Z`;
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? value : showDayTime(d);
+  return Number.isNaN(d.getTime()) ? value : showDayTime(d, undefined, undefined, locale);
 }
 
 export function isWarningEvent(type: string): boolean {
@@ -74,6 +110,7 @@ export function SecurityExtras({
   onPrefsChange: (patch: Partial<UserPreferences>) => void;
 }) {
   const t = useTranslations("settings");
+  const locale = useLocale();
   const [events, setEvents] = useState<SecurityEventItem[]>([]);
   const [orgRequires2fa, setOrgRequires2fa] = useState(false);
   const [showAll, setShowAll] = useState(false);
@@ -107,14 +144,14 @@ export function SecurityExtras({
             >
               <div className="min-w-0">
                 <div className={`text-xs font-medium ${isWarningEvent(e.type) ? "text-amber-700 dark:text-amber-400" : ""}`}>
-                  {eventLabel(e.type)}
+                  {eventLabel(e.type, t as unknown as (key: string) => string)}
                   {e.detail ? <span className="font-normal text-[var(--env-muted)]"> · {e.detail}</span> : null}
                 </div>
                 <div className="text-xs tabular-nums text-[var(--env-muted)] truncate">
                   {e.ip || t("unknownIp")}
                 </div>
               </div>
-              <time className="text-xs text-[var(--env-muted)] shrink-0">{formatEventTime(e.created_at)}</time>
+              <time className="text-xs text-[var(--env-muted)] shrink-0">{formatEventTime(e.created_at, locale)}</time>
             </div>
           ))}
           {events.length > 6 && (

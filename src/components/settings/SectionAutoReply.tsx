@@ -102,7 +102,7 @@ export function SectionAutoReply({
 
         <SettingRow label={t("replyAudience")}>
           <SegmentedControl
-            ariaLabel="Automatic reply audience"
+            ariaLabel={t("ariaAutoReplyAudience")}
             value={prefs.autoReplyAudience}
             onChange={(val) => onPrefsChange({ autoReplyAudience: val })}
             options={[

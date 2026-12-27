@@ -15,8 +15,6 @@ export const dynamic = "force-dynamic";
  * it to another free time or cancel it. The secret in the link is the only key.
  */
 
-const NOT_FOUND = () => NextResponse.json({ error: "This booking link isn't valid." }, { status: 404 });
-
 function mailInfo(b: GuestBooking, token: string, over: Partial<BookingMailInfo> = {}): BookingMailInfo {
   return {
     userId: b.userId,
@@ -46,7 +44,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ token: stri
   }
   const db = getDb();
   const b = findBookingByToken(db, token);
-  if (!b) return NOT_FOUND();
+  if (!b) return NextResponse.json({ error: tErr("bookingLinkNotValid") }, { status: 404 });
   const future = new Date(b.startAt).getTime() > Date.now();
   return NextResponse.json({
     title: b.page?.title || b.title,
@@ -81,7 +79,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ token: str
     return NextResponse.json({ ok: true });
   }
   const current = findBookingByToken(db, token);
-  if (!current) return NOT_FOUND();
+  if (!current) return NextResponse.json({ error: tErr("bookingLinkNotValid") }, { status: 404 });
   const calendar = ensureDefaultCalendar(current.userId);
   const res = guestMoveBooking(db, token, parsed.data.startAt, calendar.id);
   if (!res.ok) return NextResponse.json({ error: translateErrorText(tErr, res.error) }, { status: res.status });

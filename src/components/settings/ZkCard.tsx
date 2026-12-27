@@ -18,14 +18,14 @@ import { sendRequest } from "@/lib/client-request";
 type Step = "idle" | "confirm" | "phrase";
 type Made = Awaited<ReturnType<typeof createZkKeys>>;
 
-const TURNS_OFF = [
-  "AI help: summaries, smart replies, priority and the writer",
-  "Translation on our servers (your browser can still translate)",
-  "Searching inside email text (sender and subject search still work)",
-  "Mail apps over IMAP and SMTP",
-  "Reading mail through AI assistants connected to Zinq",
-  "Viewing the original message source",
-];
+const TURNS_OFF_KEYS = [
+  "zkTurnsOff1",
+  "zkTurnsOff2",
+  "zkTurnsOff3",
+  "zkTurnsOff4",
+  "zkTurnsOff5",
+  "zkTurnsOff6",
+] as const;
 
 /**
  * Zero-knowledge encryption switch. The key and recovery phrase are made in
@@ -251,8 +251,8 @@ export function ZkCard() {
         <div className="space-y-3 py-3 text-[13px]">
           <p>{t("spamChecksVirusScansInbox")}</p>
           <ul className="list-disc pl-5 space-y-1 text-[var(--env-muted)]">
-            {TURNS_OFF.map((t) => (
-              <li key={t}>{t}</li>
+            {TURNS_OFF_KEYS.map((k) => (
+              <li key={k}>{t(k)}</li>
             ))}
           </ul>
           <Notice tone="warn">{t("peopleYouHaveGivenAccess")}</Notice>

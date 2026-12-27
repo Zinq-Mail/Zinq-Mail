@@ -50,6 +50,8 @@ const EXACT_ERROR_KEYS: Partial<Record<string, ErrorKey>> = {
   "No unsubscribe link found": "noUnsubscribeLinkFound",
   "Blocked unsafe URL": "blockedUnsafeUrl",
   "Message not found": "messageNotFound",
+  "Shared message not found": "sharedMessageNotFound",
+  "Forbidden": "forbidden",
   "Conversation not found": "conversationNotFound",
   "You have read-only access to this shared inbox.": "readOnlySharedInbox",
   "That time was just taken. Please pick another.": "bookingTimeTaken",

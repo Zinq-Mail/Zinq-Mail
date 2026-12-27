@@ -121,7 +121,7 @@ export function SectionBlockedSafe({
           description={t("strictLowersTheSpamScore")}
         >
           <SegmentedControl
-            ariaLabel="Spam filtering sensitivity"
+            ariaLabel={t("ariaSpamSensitivity")}
             value={prefs.spamSensitivity}
             onChange={(val) => onChange({ spamSensitivity: val })}
             options={[

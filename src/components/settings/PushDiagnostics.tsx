@@ -48,16 +48,16 @@ interface Check {
   detail: string;
 }
 
-export function pushServiceLabel(host: string): string {
-  if (host.endsWith("googleapis.com")) return "Google push service";
-  if (host.endsWith("mozilla.com")) return "Firefox push service";
-  if (host.endsWith("push.apple.com")) return "Apple push service";
-  if (host.endsWith("notify.windows.com")) return "Windows push service";
+export function pushServiceLabel(host: string, t?: (key: string) => string): string {
+  if (host.endsWith("googleapis.com")) return t ? t("pushServiceGoogle") : "Google push service";
+  if (host.endsWith("mozilla.com")) return t ? t("pushServiceFirefox") : "Firefox push service";
+  if (host.endsWith("push.apple.com")) return t ? t("pushServiceApple") : "Apple push service";
+  if (host.endsWith("notify.windows.com")) return t ? t("pushServiceWindows") : "Windows push service";
   return host;
 }
 
-function deviceName(ua: string): string {
-  if (!ua) return "Unknown browser";
+function deviceName(ua: string, t?: (key: string) => string): string {
+  if (!ua) return t ? t("unknownBrowser") : "Unknown browser";
   const browser = /Edg\//.test(ua)
     ? "Edge"
     : /OPR\//.test(ua)
@@ -187,7 +187,7 @@ export function PushDiagnostics({
           label: t("browserSubscription"),
           tone: sub ? "ok" : "err",
           detail: sub
-            ? t("subscribedThroughThePushservicelabel", { pushServiceLabel: pushServiceLabel(new URL(sub.endpoint).host) })
+            ? t("subscribedThroughThePushservicelabel", { pushServiceLabel: pushServiceLabel(new URL(sub.endpoint).host, t as unknown as (key: string) => string) })
             : t("thisBrowserHasNoPush"),
         });
 
@@ -297,7 +297,7 @@ export function PushDiagnostics({
                     <ToneIcon tone={r.ok ? "ok" : "err"} />
                     <div className="min-w-0">
                       <p className="font-medium">
-                        {pushServiceLabel(r.service)}
+                        {pushServiceLabel(r.service, t as unknown as (key: string) => string)}
                         {r.thisDevice && <span className="text-[var(--env-muted)] font-normal">{" "}{t("thisDevice")}</span>}
                       </p>
                       <p className="text-[var(--env-muted)]">
@@ -360,17 +360,17 @@ export function PushDiagnostics({
                   <li key={d.id} className="flex items-center justify-between gap-2 text-[13px]">
                     <div className="min-w-0">
                       <p className="font-medium truncate">
-                        {deviceName(d.userAgent)}
+                        {deviceName(d.userAgent, t as unknown as (key: string) => string)}
                         {d.thisDevice && <span className="text-[var(--env-muted)] font-normal">{" "}{t("thisDevice")}</span>}
                       </p>
-                      <p className="text-[var(--env-muted)] truncate">{t("pushservicelabelAddedFormatdate", { pushServiceLabel: pushServiceLabel(d.service), formatDate: formatDate(d.createdAt) })}</p>
+                      <p className="text-[var(--env-muted)] truncate">{t("pushservicelabelAddedFormatdate", { pushServiceLabel: pushServiceLabel(d.service, t as unknown as (key: string) => string), formatDate: formatDate(d.createdAt) })}</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => void removeDevice(d.id)}
                       disabled={removing === d.id}
                       className={buttonClass("ghost", "sm")}
-                      aria-label={t("removeDevicename", { deviceName: deviceName(d.userAgent) })}
+                      aria-label={t("removeDevicename", { deviceName: deviceName(d.userAgent, t as unknown as (key: string) => string) })}
                     >
                       <Trash2 strokeWidth={1.75} />{t("remove")}</button>
                   </li>

@@ -78,15 +78,15 @@ export async function PUT(req: NextRequest) {
   if (parsed.data.enabled) {
     const missing =
       parsed.data.provider === "saml"
-        ? [!parsed.data.ssoLoginUrl.trim() && "the login URL", certificates.length === 0 && "the certificate"]
+        ? [!parsed.data.ssoLoginUrl.trim() && tErr("ssoFieldLoginUrl"), certificates.length === 0 && tErr("ssoFieldCertificate")]
         : [
-            !parsed.data.issuerUrl.trim() && "the issuer URL",
-            !parsed.data.clientId.trim() && "the client ID",
-            !secretToSave && "the client secret",
+            !parsed.data.issuerUrl.trim() && tErr("ssoFieldIssuerUrl"),
+            !parsed.data.clientId.trim() && tErr("ssoFieldClientId"),
+            !secretToSave && tErr("ssoFieldClientSecret"),
           ];
-    const names = missing.filter(Boolean);
+    const names = missing.filter((v): v is string => Boolean(v));
     if (names.length) {
-      return NextResponse.json({ error: `Add ${names.join(" and ")} before you turn this on.` }, { status: 400 });
+      return NextResponse.json({ error: tErr("ssoAddFieldsBeforeEnable", { fields: names.join(", ") }) }, { status: 400 });
     }
     const verified = db.prepare("SELECT 1 AS x FROM domains WHERE org_id = ? AND verified = 1 LIMIT 1").get(orgId);
     if (!verified) {
