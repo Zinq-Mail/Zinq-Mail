@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { getPlatformActor } from "@/lib/superadmin-auth";
+import { supportEmail } from "@/lib/mail/system-email";
 import { STEP_LABEL, getOnboardingQueue, getSecurityOverview } from "@/lib/superadmin/insights";
 
 export const dynamic = "force-dynamic";
@@ -16,5 +17,5 @@ export async function GET(req: NextRequest) {
   }
   const { actor, error, status } = await getPlatformActor(req, "orgs:read");
   if (!actor) return NextResponse.json({ error }, { status: status || 403 });
-  return NextResponse.json({ steps: STEP_LABEL, rows: getOnboardingQueue(getDb()) });
+  return NextResponse.json({ steps: STEP_LABEL, rows: getOnboardingQueue(getDb()), supportEmail: supportEmail() });
 }

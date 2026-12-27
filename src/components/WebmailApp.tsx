@@ -1406,7 +1406,8 @@ export function WebmailApp({
 
   // An email link clicked elsewhere (/?mailto=mailto:...) opens a new email.
   useEffect(() => {
-    const mail = parseMailto(new URLSearchParams(window.location.search).get("mailto"));
+    const query = new URLSearchParams(window.location.search);
+    const mail = parseMailto(query.get("mailto"));
     if (!mail) return;
     window.history.replaceState(null, "", window.location.pathname);
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -1415,6 +1416,7 @@ export function WebmailApp({
       cc: mail.cc || undefined,
       bcc: mail.bcc || undefined,
       subject: mail.subject,
+      preferFrom: query.get("from") || undefined,
       ...(mail.body ? { textBody: mail.body } : {}),
     });
     setComposeOpen(true);

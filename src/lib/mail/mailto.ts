@@ -41,8 +41,12 @@ export function composeUrlForMailto(mailto: string): string {
   return `/?mailto=${encodeURIComponent(mailto)}`;
 }
 
-/** The Zinq address that opens a new email to someone. */
-export function composeUrl(to: string, subject = ""): string {
+/**
+ * The Zinq address that opens a new email to someone. `from` picks the sending
+ * address; compose ignores it when the person can't send from it.
+ */
+export function composeUrl(to: string, subject = "", from = ""): string {
   const address = encodeURIComponent(to).replace(/%40/g, "@");
-  return composeUrlForMailto(`mailto:${address}${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`);
+  const url = composeUrlForMailto(`mailto:${address}${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`);
+  return from ? `${url}&from=${encodeURIComponent(from)}` : url;
 }

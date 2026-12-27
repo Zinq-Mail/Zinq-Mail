@@ -25,3 +25,10 @@ test("anything that is not a mailto link is ignored", () => {
   assert.equal(parseMailto(null), null);
   assert.equal(parseMailto("mailto:%zz@example.test")?.to, "%zz@example.test");
 });
+
+test("a compose link can name the address to send from", () => {
+  const url = new URL(composeUrl("emma@example.test", "Hi", "support@example.test"), "https://app.example.test");
+  assert.equal(url.searchParams.get("from"), "support@example.test");
+  assert.equal(parseMailto(url.searchParams.get("mailto"))?.subject, "Hi");
+  assert.ok(!composeUrl("emma@example.test").includes("&from="));
+});
