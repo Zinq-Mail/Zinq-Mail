@@ -42,6 +42,11 @@ export default function CloudSignupPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // Plans that can be paid for right away, per billing cycle.
+  const [payNow, setPayNow] = useState<{ yearly: string[]; monthly: string[] } | null>(null);
+  const [buying, setBuying] = useState(false);
+  // The account exists, but the buyer hasn't paid (payment page failed, or they came back).
+  const [created, setCreated] = useState(false);
   // A purchase made without a Zinq account (/signup?claim=...): signing up attaches it.
   const [claim, setClaim] = useState("");
   const [claimPlan, setClaimPlan] = useState("");
@@ -114,8 +119,20 @@ export default function CloudSignupPage() {
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d?.siteKey) setSiteKey(d.siteKey);
+        if (d?.payNow) setPayNow(d.payNow);
       })
       .catch(() => {});
+  }, []);
+
+  // Back from the payment page: the browser may show this page as it was left.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      setLoading(false);
+      setBuying(false);
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
   }, []);
 
   useEffect(() => {
@@ -193,10 +210,41 @@ export default function CloudSignupPage() {
     setStep(3);
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  /** The account is made and signed in: go to the payment page. The trial runs until the payment arrives. */
+  async function openCheckout() {
     setError("");
     setLoading(true);
+    setBuying(true);
+    try {
+      const res = await fetch("/api/cloud/billing/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ planId, billing: billingCycle }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.checkoutUrl) {
+        // The browser's Back button then leads to billing, not to an empty sign-up form.
+        window.history.replaceState(window.history.state, "", "/admin?billing=open");
+        window.location.assign(data.checkoutUrl);
+        return;
+      }
+    } catch {
+      // Same message as a refused checkout.
+    }
+    setError("We couldn't open the payment page. You haven't been charged.");
+    setLoading(false);
+    setBuying(false);
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    // Enter in a field uses the first submit button, which is the free trial.
+    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    const buy = canPayNow && submitter?.value === "buy";
+    setError("");
+    setLoading(true);
+    setBuying(buy);
+    let leaving = false;
     try {
       const res = await fetch("/api/cloud/signup", {
         method: "POST",
@@ -219,16 +267,30 @@ export default function CloudSignupPage() {
         setError(data.error || "Could not create organization");
         return;
       }
+      if (buy) {
+        leaving = true;
+        setCreated(true);
+        await openCheckout();
+        return;
+      }
       // A full page load when switching from another account, so nothing of it stays in memory.
       if (signedInAs) window.location.assign("/admin");
       else router.push("/admin");
     } finally {
-      setLoading(false);
+      if (!leaving) {
+        setLoading(false);
+        setBuying(false);
+      }
     }
   }
 
   const newAddress =
     username.trim() && domainName.trim() ? `${username.trim()}@${domainName.trim()}`.toLowerCase() : "";
+
+  const chosenPlan = PLANS.find((p) => p.id === planId)!;
+  const canPayNow = !claim && Boolean(payNow?.[billingCycle].includes(planId));
+  const payNowPrice =
+    billingCycle === "yearly" ? `$${Number(chosenPlan.price.slice(1)) * 12} a year` : `${chosenPlan.monthly} a month`;
 
   const inputClass =
     "w-full h-9 px-3 rounded-lg border border-[var(--env-card-border)] bg-[var(--env-canvas-bg)] focus:bg-[var(--env-card-bg)] text-sm text-[var(--env-text)] placeholder:text-[var(--env-muted)] zinq-input-focus";
@@ -258,20 +320,52 @@ export default function CloudSignupPage() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <h1 className="text-[18px] leading-6 font-semibold tracking-[-0.01em]">
-                {claim ? "Set up your team" : "Start your 14-day free trial"}
+                {created ? "Your account is ready" : claim ? "Set up your team" : "Start your 14-day free trial"}
               </h1>
               <p className="text-[13px] text-[var(--env-muted)] mt-1">
-                {claim
+                {created
+                  ? `Pay for ${chosenPlan.name} now, or use your 14-day free trial first.`
+                  : claim
                   ? `Your ${claimPlan || "Zinq Mail"} payment is waiting. Create your team and it is added right away.`
-                  : "One flat price per company. No card required during trial."}
+                  : payNow?.yearly.length || payNow?.monthly.length
+                    ? "One flat price per company. No card needed for the trial, or pay at the last step to skip it."
+                    : "One flat price per company. No card required during trial."}
               </p>
             </div>
-            <span className="text-[13px] text-[var(--env-muted)] tabular-nums shrink-0">
-              Step {step} of 3
-            </span>
+            {!created && (
+              <span className="text-[13px] text-[var(--env-muted)] tabular-nums shrink-0">
+                Step {step} of 3
+              </span>
+            )}
           </div>
 
-          {step === 1 ? (
+          {created ? (
+            <div className="space-y-5">
+              {error && (
+                <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+                  {error}
+                </div>
+              )}
+              <div className="space-y-2.5">
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => void openCheckout()}
+                  className="w-full h-9 rounded-full sl-btn-primary font-medium text-sm flex items-center justify-center cursor-pointer disabled:opacity-50"
+                >
+                  {loading ? "Opening payment page..." : `Pay for ${chosenPlan.name}, ${payNowPrice}`}
+                </button>
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => window.location.assign("/admin")}
+                  className="w-full h-9 rounded-full border border-[var(--env-card-border)] bg-[var(--env-card-bg)] text-sm font-medium text-[var(--env-text)] hover:bg-[var(--env-row-hover)] cursor-pointer disabled:opacity-50"
+                >
+                  Use the free trial for now
+                </button>
+              </div>
+            </div>
+          ) : step === 1 ? (
             <form onSubmit={codeSent ? verifyCode : sendCode} data-form-type="register,step" className="space-y-5">
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
@@ -581,11 +675,28 @@ export default function CloudSignupPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="flex-1 h-9 rounded-full sl-btn-primary font-medium text-sm flex items-center justify-center cursor-pointer"
+                  className="flex-1 h-9 rounded-full sl-btn-primary font-medium text-sm flex items-center justify-center cursor-pointer disabled:opacity-50"
                 >
-                  {loading ? "Creating workspace..." : "Start free trial"}
+                  {loading && !buying ? "Creating workspace..." : claim ? "Create my team" : "Start free trial"}
                 </button>
               </div>
+              {canPayNow && (
+                <div className="space-y-2">
+                  <button
+                    type="submit"
+                    value="buy"
+                    disabled={loading}
+                    className="w-full h-9 rounded-full border border-[var(--env-card-border)] bg-[var(--env-card-bg)] text-sm font-medium text-[var(--env-text)] hover:bg-[var(--env-row-hover)] cursor-pointer disabled:opacity-50"
+                  >
+                    {loading && buying ? "Opening payment page..." : `Skip the trial and pay ${payNowPrice}`}
+                  </button>
+                  <p className="text-center text-xs text-[var(--env-muted)]">
+                    {chosenPlan.name} plan for the whole team. Renews every {billingCycle === "yearly" ? "year" : "month"} until
+                    you cancel. Tax may be added. Payments are not refunded, see the{" "}
+                    <a href="/refund" target="_blank" rel="noopener noreferrer" className="underline">Refund Policy</a>.
+                  </p>
+                </div>
+              )}
               <p className="text-center text-xs text-[var(--env-muted)]">
                 By continuing you agree to our{" "}
                 <Link href="/terms" className="underline">Terms</Link> and{" "}

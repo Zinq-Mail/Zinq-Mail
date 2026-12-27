@@ -12,7 +12,7 @@ import {
 import { createDefaultLabelsForUser, getDb } from "@/lib/db";
 import { isCloudEdition } from "@/lib/edition";
 import { ZINQ_PLANS, type PlanId } from "@/lib/cloud/plans";
-import { claimPurchase } from "@/lib/cloud/creem";
+import { claimPurchase, getCreemProductId } from "@/lib/cloud/creem";
 import { sendClaimedPlanNotice } from "@/lib/billing/notices";
 import { generateDkimKeyPair } from "@/lib/mail/dkim";
 import { provisionMailgunDomain } from "@/lib/mail/mailgun-domains";
@@ -22,9 +22,11 @@ import { saveOrgContact } from "@/lib/cloud/signup-verify";
 import { saveUserPreferences } from "@/lib/settings/preferences";
 import { seedWelcomeMessages } from "@/lib/seed-demo";
 
+const SIGNUP_PLANS = ["solo", "team", "business", "scale"] as const;
+
 const signupSchema = z.object({
   orgName: z.string().trim().min(2).max(80),
-  planId: z.enum(["solo", "team", "business", "scale"]).default("business"),
+  planId: z.enum(SIGNUP_PLANS).default("business"),
   billingCycle: z.enum(["yearly", "monthly"]).default("yearly"),
   domainName: z
     .string()
@@ -46,7 +48,10 @@ const signupSchema = z.object({
 
 export async function GET() {
   const siteKey = process.env.TURNSTILE_SITE_KEY?.trim() || null;
-  return NextResponse.json({ siteKey });
+  // Which plans can be paid for right away instead of starting the trial.
+  const payable = (cycle: "yearly" | "monthly") =>
+    process.env.CREEM_API_KEY?.trim() ? SIGNUP_PLANS.filter((id) => getCreemProductId(id, cycle)) : [];
+  return NextResponse.json({ siteKey, payNow: { yearly: payable("yearly"), monthly: payable("monthly") } });
 }
 
 export async function POST(req: NextRequest) {
