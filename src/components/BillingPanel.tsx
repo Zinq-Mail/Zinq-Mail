@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, CreditCard, ExternalLink, Loader2 } from "lucide-react";
 import { ExtraStorageCard, type StorageAddonInfo } from "@/components/ExtraStorageCard";
+import { SizeAddonCard, type SizeAddonInfo } from "@/components/SizeAddonCard";
 import { sendRequest } from "@/lib/client-request";
 import { PAYMENT_CHECK_MS, PAYMENT_WAIT_MS, paidItemFromUrl, paymentHasArrived, type PaidItem } from "@/lib/cloud/payment-return";
 
@@ -23,11 +24,28 @@ interface PlanOption {
   available: { yearly: boolean; monthly: boolean; once?: boolean };
 }
 
+const PAID_KEYS: Record<PaidItem, { waiting: Parameters<BillingT>[0]; done: Parameters<BillingT>[0] }> = {
+  plan: { waiting: "switchingOnPlan", done: "paymentReceivedPlan" },
+  storage: { waiting: "addingExtraStorage", done: "paymentReceivedStorage" },
+  mailboxes: { waiting: "addingExtraMailboxes", done: "paymentReceivedMailboxes" },
+  domains: { waiting: "addingExtraDomains", done: "paymentReceivedDomains" },
+};
+
 /** What a plan adds besides size. Keep in step with BRANDING_PLANS and getEnterpriseStatus. */
 const PLAN_EXTRA_KEYS: Partial<Record<PlanOption["id"], Array<Parameters<BillingT>[0]>>> = {
-  business: ["extraBusiness1", "extraBusiness2", "extraBusiness3", "extraBusiness4"],
+  team: ["everythingInSolo"],
+  business: ["everythingInTeam", "extraBusiness1", "extraBusiness2", "extraBusiness3", "extraBusiness4"],
   scale: ["extraScale1", "extraScale2", "extraScale3", "extraScale4", "extraScale5"],
 };
+
+const EVERY_PLAN = [
+  "Webmail, plus any mail app over IMAP and SMTP",
+  "Shared inboxes and aliases that never count as mailboxes",
+  "Calendar, contacts and booking pages",
+  "Import from your old provider",
+  "Two-factor sign-in and passkeys",
+  "Spam, virus and phishing checks",
+];
 
 interface BillingInfo {
   access: {
@@ -49,6 +67,7 @@ interface BillingInfo {
     pooledQuotaBytes: number;
   } | null;
   storageAddon?: StorageAddonInfo;
+  sizeAddons?: SizeAddonInfo[];
   hasSubscription: boolean;
   canManageBilling: boolean;
   /** Only owners may buy, change or cancel; admins see this page read-only. */
@@ -130,7 +149,7 @@ export function BillingPanel({
         window.history.replaceState(window.history.state, "", `${window.location.pathname}?billing=open`);
         setPaid(null);
         setSlow(false);
-        callbacks.current.onNotify(paid === "storage" ? t("paymentReceivedStorage") : t("paymentReceivedPlan"));
+        callbacks.current.onNotify(t(PAID_KEYS[paid].done));
         callbacks.current.onPlanChanged?.();
         return;
       }
@@ -193,6 +212,15 @@ export function BillingPanel({
   }
 
   const { access } = info;
+  const { usage } = info;
+  const storageAddon = info.storageAddon && (info.storageAddon.available || info.storageAddon.current) ? info.storageAddon : null;
+  const sizeAddons = (info.sizeAddons || []).filter((a) => a.available || a.current);
+  const hasAddons = access.state !== "exempt" && info.isOwner !== false && !paid && Boolean(storageAddon || sizeAddons.length);
+  // Compared with the price of the plan as this team pays for it.
+  const planIndex = info.plans.findIndex((p) => p.id === info.currentPlan);
+  const currentPlan = info.plans[planIndex];
+  const nextPlan = planIndex >= 0 ? info.plans[planIndex + 1] : undefined;
+  const planPrice = (p?: PlanOption) => (!p ? 0 : access.billingCycle === "monthly" ? p.monthlyPriceUsd : p.yearlyPriceUsd);
   const alert = access.state === "trial_expired" || access.state === "canceled" || access.state === "past_due";
   const cycleLabel = access.billingCycle === "yearly" ? t("cycleYearly") : access.billingCycle === "monthly" ? t("cycleMonthly") : access.billingCycle === "once" ? t("cycleOnce") : access.billingCycle;
 
@@ -202,7 +230,7 @@ export function BillingPanel({
         <div role="status" className="flex items-start gap-3 rounded-2xl border border-[var(--env-card-border)] bg-[var(--env-card-bg)] p-5 text-sm">
           <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" />
           <div>
-            <div className="font-semibold">{paid === "storage" ? t("addingExtraStorage") : t("switchingOnPlan")}</div>
+            <div className="font-semibold">{t(PAID_KEYS[paid].waiting)}</div>
             <p className="mt-1 text-[var(--env-muted)]">
               {slow ? t("paymentSlow") : t("waitingForPayment")}
             </p>
@@ -355,7 +383,7 @@ export function BillingPanel({
                     type="button"
                     disabled={(isCurrent && cycle !== "once") || tooSmall || !available || Boolean(busy) || Boolean(paid)}
                     onClick={() => void choose(p.id)}
-                    className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--env-accent)] px-3 py-2 text-sm font-semibold text-[var(--env-text)] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--env-accent)] px-3 py-2 text-sm font-semibold text-[var(--env-on-accent)] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {busy === p.id && <Loader2 className="h-4 w-4 animate-spin" />}
                     {isCurrent && cycle !== "once"
@@ -370,6 +398,14 @@ export function BillingPanel({
               );
             })}
           </div>
+          <div className="mt-5">
+            <h3 className="text-sm font-semibold">In every plan</h3>
+            <ul className="mt-2 grid gap-x-6 gap-y-1 text-xs text-[var(--env-muted)] sm:grid-cols-2 xl:grid-cols-3">
+              {EVERY_PLAN.map((f) => (
+                <li key={f} className="flex gap-1.5"><Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" />{f}</li>
+              ))}
+            </ul>
+          </div>
           <p className="mt-4 text-xs text-[var(--env-muted)]">
             {t("billingFooter", { note: cycle === "once" ? t("billingFooterOnce") : t("billingFooterRecurring") })}{" "}
             <a href="/refund" target="_blank" rel="noopener noreferrer" className="underline">{t("refundPolicy")}</a>
@@ -377,15 +413,43 @@ export function BillingPanel({
         </div>
       )}
 
-      {access.state !== "exempt" && info.isOwner !== false && info.storageAddon && info.usage && !paid && (
-        <ExtraStorageCard
-          key={info.storageAddon.current?.blocks ?? 0}
-          addon={info.storageAddon}
-          usedBytes={info.usage.pooledUsedBytes}
-          totalBytes={info.usage.pooledQuotaBytes}
-          onNotify={onNotify}
-          onChanged={() => void load()}
-        />
+      {hasAddons && usage && (
+        <section className="space-y-3">
+          <div>
+            <h2 className="text-sm font-bold">Add-ons</h2>
+            <p className="mt-1 text-xs text-[var(--env-muted)]">
+              Billed monthly by Creem, apart from your plan. Changes charge or credit the difference right away. Tax may be added.
+            </p>
+          </div>
+          {sizeAddons.map((a) => {
+            const size = (p: PlanOption) => (a.kind === "mailboxes" ? p.maxMailboxes : p.maxDomains);
+            return (
+              <SizeAddonCard
+                key={`${a.kind}-${a.current?.units ?? 0}`}
+                addon={a}
+                used={a.kind === "mailboxes" ? usage.mailboxCount : usage.domainCount}
+                limit={a.kind === "mailboxes" ? usage.maxMailboxes : usage.maxDomains}
+                planPriceUsd={planPrice(currentPlan)}
+                biggerPlan={nextPlan ? { name: nextPlan.name, priceUsd: planPrice(nextPlan), size: size(nextPlan) } : null}
+                onNotify={onNotify}
+                onChanged={() => {
+                  void load();
+                  onPlanChanged?.();
+                }}
+              />
+            );
+          })}
+          {storageAddon && (
+            <ExtraStorageCard
+              key={storageAddon.current?.blocks ?? 0}
+              addon={storageAddon}
+              usedBytes={usage.pooledUsedBytes}
+              totalBytes={usage.pooledQuotaBytes}
+              onNotify={onNotify}
+              onChanged={() => void load()}
+            />
+          )}
+        </section>
       )}
     </div>
   );

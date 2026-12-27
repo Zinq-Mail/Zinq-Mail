@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, CalendarClock, Check, Copy, ExternalLink, Pencil, Plus, Trash2, Video, X } from "lucide-react";
+import { composeUrl } from "@/lib/mail/mailto";
 import { applyZinqTheme, resolveActiveTheme } from "@/lib/themes";
 import { VideoApps, videoResult } from "@/components/booking/VideoApps";
 import { BookingTypeEditor, whereSummary, type BookingTypeView, type MeetingAppView } from "@/components/booking/BookingTypeEditor";
@@ -241,7 +242,7 @@ export default function BookingPage() {
             {b.email && (
               <>
                 {" · "}
-                <a href={`mailto:${b.email}`} className="hover:underline">
+                <a href={composeUrl(b.email)} target="_blank" rel="noopener noreferrer" className="hover:underline">
                   {b.email}
                 </a>
               </>

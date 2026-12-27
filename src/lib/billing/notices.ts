@@ -21,6 +21,7 @@ import { ensureBillingTables } from "../cloud/billing-access";
 import { getUserPreferences } from "../settings/preferences";
 import { renderSystemEmail, sendSystemEmail, webmailUrl, type SystemEmail } from "../mail/system-email";
 import { allocateImapUid, notifyMailboxChange } from "../mail/imap-store";
+import { limitsWithAddons } from "../cloud/size-addons";
 import { extraStorageBytes } from "../cloud/storage-addon";
 import type { PlanChange } from "../cloud/creem";
 import { formatEmailDate, getEmailTranslator, getOrgEmailLocale, getUserEmailLocale } from "../mail/email-i18n";
@@ -280,6 +281,7 @@ function planEmail(db: DatabaseSync, orgId: string, planId: PlanId, change: Plan
   const stored = !change.started || cycle === "once" ? parseTime(bill?.current_period_end) : null;
   const end = cycle === "once" ? stored : periodEnd ?? stored;
   const price = priceLabel(plan, cycle, t);
+  const limits = limitsWithAddons(db, orgId, plan);
   const facts: Array<[string, string]> = [
     [t("billing.factPlan"), plan.name],
     ...(price ? ([[t("billing.factPrice"), price]] as Array<[string, string]>) : []),
@@ -287,8 +289,8 @@ function planEmail(db: DatabaseSync, orgId: string, planId: PlanId, change: Plan
       ? ([[Number(bill?.cancel_at_period_end) === 1 ? t("billing.factEnds") : t("billing.factRenews"), niceDate(end, locale)]] as Array<[string, string]>)
       : []),
     [t("billing.factStorage"), storageLabel(plan.pooledStorageBytes + extraStorageBytes(db, orgId))],
-    [t("billing.factMailboxes"), plan.maxMailboxes < 0 ? t("billing.unlimited") : t("billing.upTo", { count: plan.maxMailboxes })],
-    [t("billing.factDomains"), plan.maxDomains < 0 ? t("billing.unlimited") : t("billing.upTo", { count: plan.maxDomains })],
+    [t("billing.factMailboxes"), plan.maxMailboxes < 0 ? t("billing.unlimited") : t("billing.upTo", { count: limits.maxMailboxes })],
+    [t("billing.factDomains"), plan.maxDomains < 0 ? t("billing.unlimited") : t("billing.upTo", { count: limits.maxDomains })],
   ];
   const samePlan = change.fromPlan === planId;
   return {

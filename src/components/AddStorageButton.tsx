@@ -36,7 +36,7 @@ export function AddStorageButton({ token, size }: { token: string; size: string 
         type="button"
         disabled={busy}
         onClick={() => void add()}
-        className="inline-flex items-center gap-2 rounded-xl bg-[var(--env-accent)] px-4 py-2 text-sm font-semibold text-[var(--env-text)] hover:brightness-95 disabled:opacity-50"
+        className="inline-flex items-center gap-2 rounded-xl bg-[var(--env-accent)] px-4 py-2 text-sm font-semibold text-[var(--env-on-accent)] hover:brightness-95 disabled:opacity-50"
       >
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
         {t("addSize", { size })}

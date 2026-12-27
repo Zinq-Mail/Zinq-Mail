@@ -244,7 +244,8 @@ export function DnsStepWizard({ domain, checks, verifying, onVerify, statuses, s
         )}
         {step.id === "dkim" && domain.sendingStatus === "error" && (
           <p className="text-[12px] text-[var(--env-muted)]">
-            {t("dkimError")}
+            Your mail is sent signed with the Zinq key above. Setting up our sending service is on our side, so
+            there is nothing more to add here for now.
           </p>
         )}
 

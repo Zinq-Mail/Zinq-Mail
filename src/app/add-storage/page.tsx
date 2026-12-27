@@ -15,7 +15,7 @@ export const metadata: Metadata = privatePageMetadata("Add storage");
 export const dynamic = "force-dynamic";
 
 const linkClass =
-  "inline-flex items-center rounded-xl bg-[var(--env-accent)] px-4 py-2 text-sm font-semibold text-[var(--env-text)] hover:brightness-95";
+  "inline-flex items-center rounded-xl bg-[var(--env-accent)] px-4 py-2 text-sm font-semibold text-[var(--env-on-accent)] hover:brightness-95";
 const BRAND_NAME = "Zinq Mail";
 
 /** Opened from the email about storage that was paid through a direct Creem link. */

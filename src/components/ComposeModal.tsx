@@ -75,6 +75,8 @@ export interface ComposeInitialData {
   cc?: string;
   bcc?: string;
   fromEmail?: string;
+  /** Send from this address when the person may; otherwise their usual one. */
+  preferFrom?: string;
   subject?: string;
   textBody?: string;
   /** A reopened draft's HTML, so its formatting comes back. */
@@ -395,10 +397,14 @@ export function ComposeModal({
           // An imported draft can carry a sender that isn't an address here.
           const canSendAs = (addr: string) =>
             d.addresses.some((a: AddressOption) => a.address.toLowerCase() === addr.toLowerCase());
-          if (initial?.draftId && !canSendAs(initialFrom)) {
+          const preferred = d.addresses.find(
+            (a: AddressOption) => a.address.toLowerCase() === initial?.preferFrom?.toLowerCase()
+          )?.address as string | undefined;
+          if (preferred) setSelectedFrom(preferred);
+          else if (initial?.draftId && !canSendAs(initialFrom)) {
             setSelectedFrom(defaultFromAddress && canSendAs(defaultFromAddress) ? defaultFromAddress : fromEmail);
           }
-          const resolved = resolveSignature(initialFrom, d.addresses);
+          const resolved = resolveSignature(preferred || initialFrom, d.addresses);
           if (!initial?.textBody && resolved && resolved !== lastAppliedSigRef.current) {
             const prev = lastAppliedSigRef.current;
             setBody((current) => swapSignature(current, prev, resolved));

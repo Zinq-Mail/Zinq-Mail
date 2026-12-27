@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { getOrgBillingAccess } from "./billing-access";
+import { endedAddonSendBlock } from "./size-addons";
 import { SITE_URL } from "../marketing/site";
 
 export type PlanId =
@@ -191,7 +192,7 @@ export function canCreateMailboxInOrg(
   if (summary.mailboxCount + additionalCount > summary.maxMailboxes) {
     return {
       allowed: false,
-      reason: `Plan limit reached (${summary.mailboxCount}/${summary.maxMailboxes} mailboxes on ${summary.plan.name}). Upgrade your plan band to add more.`,
+      reason: `Plan limit reached (${summary.mailboxCount}/${summary.maxMailboxes} mailboxes on ${summary.plan.name}). An owner can add 5 more or pick a bigger plan under Billing.`,
     };
   }
   return { allowed: true };
@@ -217,7 +218,7 @@ export function canAddDomainInOrg(
   if (summary.domainCount >= summary.maxDomains) {
     return {
       allowed: false,
-      reason: `Domain limit reached (${summary.domainCount}/${summary.maxDomains} on ${summary.plan.name}).`,
+      reason: `Domain limit reached (${summary.domainCount}/${summary.maxDomains} on ${summary.plan.name}). An owner can add another or pick a bigger plan under Billing.`,
     };
   }
   return { allowed: true };
@@ -284,6 +285,9 @@ export function checkAndRecordOutboundSend(
       limit = plan.firstWeekSendLimitPerMailbox;
     }
   }
+
+  const addonBlock = endedAddonSendBlock(db, userId);
+  if (addonBlock) return { allowed: false, limit: 0, used: 0, reason: addonBlock };
 
   const today = new Date().toISOString().slice(0, 10);
   const row = db

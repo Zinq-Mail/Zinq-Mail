@@ -94,6 +94,8 @@ export function DnsSetupCard({
   const [cfToken, setCfToken] = useState("");
   const [cfRunning, setCfRunning] = useState(false);
   const [cfStatus, setCfStatus] = useState("");
+  /** Records of the old mail provider, waiting for a yes before they are replaced. */
+  const [cfOldMail, setCfOldMail] = useState<Array<{ id: string; type: string; name: string; value: string }>>([]);
 
   const [webEmail, setWebEmail] = useState("");
   const [webNote, setWebNote] = useState("");
@@ -290,18 +292,27 @@ export function DnsSetupCard({
     );
   }
 
-  async function pushToCloudflare(e: React.FormEvent) {
-    e.preventDefault();
+  /** `replace`: old mail records the admin has just agreed to remove. */
+  async function pushToCloudflare(replace: string[] = []) {
     setCfRunning(true);
     setCfStatus("");
     try {
       const res = await sendRequest(`/api/domains/${domain.id}/cloudflare`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ zoneId: cfZoneId, apiToken: cfToken }),
+        body: JSON.stringify({ zoneId: cfZoneId, apiToken: cfToken, replace }),
       });
       const data = await res.json();
-      if (res.ok && data.ok) {
+      const oldMail = Array.isArray(data.oldMail) ? data.oldMail : [];
+      setCfOldMail(oldMail);
+      if (oldMail.length) {
+        const failed = data.results?.find((r: { ok: boolean; detail?: string }) => !r.ok)?.detail;
+        setCfStatus(failed || "");
+        // The check can confirm the domain and fold this part away; the choice below must stay in view.
+        setChosenPath("auto");
+        setShowSetup(true);
+        checkNow();
+      } else if (res.ok && data.ok) {
         setCfStatus(t("cfAllAdded"));
         setCfToken("");
         checkNow();
@@ -529,6 +540,13 @@ export function DnsSetupCard({
             )}
           </div>
 
+          {plan?.mode === "domain-connect" && mx?.state === "wrong" && (
+            <p role="status" className={`text-[12.5px] ${amber}`}>
+              Mail for {domain.name} goes to another provider today. Approving at {plan.provider} moves new mail to Zinq
+              right away, so create your mailboxes and import your old mail first.
+            </p>
+          )}
+
           {planError && (
             <p role="alert" className="text-[12.5px] text-[var(--env-danger)]">
               {planError}
@@ -567,7 +585,13 @@ export function DnsSetupCard({
           )}
 
           {showCfForm ? (
-            <form onSubmit={pushToCloudflare} className="space-y-3 pt-1">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void pushToCloudflare();
+              }}
+              className="space-y-3 pt-1"
+            >
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
                   <label htmlFor={`cf-zone-${domain.id}`} className={fieldLabel}>
@@ -600,7 +624,7 @@ export function DnsSetupCard({
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-[12px] text-[var(--env-muted)] max-w-md">
-                  {t("cfUsedOnce", { count: records.length })}{" "}
+                  We use the token only while you are on this page and never store it.{" "}
                   <a
                     href="https://dash.cloudflare.com/profile/api-tokens"
                     target="_blank"
@@ -615,6 +639,33 @@ export function DnsSetupCard({
                   {cfRunning ? t("cfAddingRecords") : t("cfAddRecords")}
                 </button>
               </div>
+              {cfOldMail.length > 0 && (
+                <div role="status" className="space-y-3 px-3.5 py-3 rounded-xl bg-[var(--env-row-hover)] text-[12.5px] text-[var(--env-text)]">
+                  <p>
+                    Mail for {domain.name} still goes to your current provider, and we have not changed that. First
+                    create your mailboxes and import your old mail. When you are ready, switch here or change the MX
+                    record yourself in Cloudflare.
+                  </p>
+                  <div>
+                    <p className="font-medium">Switching removes or replaces these old records:</p>
+                    <ul className="mt-1 space-y-0.5">
+                      {cfOldMail.map((r) => (
+                        <li key={r.id} className="font-mono text-[12px] break-all">
+                          {r.type} {r.name} {r.value}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={cfRunning || !cfToken}
+                    onClick={() => void pushToCloudflare(cfOldMail.map((r) => r.id))}
+                    className={btnQuiet}
+                  >
+                    Remove them and switch mail to Zinq
+                  </button>
+                </div>
+              )}
               {cfStatus && (
                 <p role="status" className="text-[12.5px] text-[var(--env-text)]">
                   {cfStatus}
@@ -826,8 +877,9 @@ export function DnsSetupCard({
       {sendingStatus === "error" && (
         <div className="rounded-lg border border-[var(--env-card-border)] bg-[var(--env-row-hover)] px-4 py-3 text-[13px] leading-[1.5] text-[var(--env-muted)]" role="status">
           <p>
-            <span className="font-medium text-[var(--env-text)]">{t("sendingRecordPreparingTitle")}</span>{" "}
-            {t("sendingRecordPreparingBody")}
+            <span className="font-medium text-[var(--env-text)]">Your mail is sending.</span>{" "}
+            For now it goes out signed with the Zinq key. Setting up our sending service for this domain is on our
+            side, and there is nothing for you to add. If a new record is needed, it will appear in the list.
           </p>
           {domain.sendingIssue && (
             <p className="mt-1.5 text-[12.5px]">

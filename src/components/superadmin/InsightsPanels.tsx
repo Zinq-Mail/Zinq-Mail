@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { composeUrl } from "@/lib/mail/mailto";
 import { Empty, Section, StateText, btnSecondary, cardCls, fmtDate } from "./ui";
 
 interface OnboardingRow {
@@ -46,7 +47,7 @@ function useJson<T>(url: string) {
 
 /** Superadmin > Onboarding: customers stuck in setup and the step they're on. */
 export function OnboardingPanel() {
-  const { data, failed } = useJson<{ steps: Record<string, string>; rows: OnboardingRow[] }>("/api/superadmin/insights?part=onboarding");
+  const { data, failed } = useJson<{ steps: Record<string, string>; rows: OnboardingRow[]; supportEmail?: string }>("/api/superadmin/insights?part=onboarding");
   if (failed) return <Empty>Couldn&apos;t load the onboarding list.</Empty>;
   if (!data) return <div className={`${cardCls} h-40 animate-pulse`} />;
   const stalled = data.rows.filter((r) => r.stalled).length;
@@ -83,7 +84,7 @@ export function OnboardingPanel() {
                   </div>
                 </div>
                 {r.ownerEmail && (
-                  <a className={`${btnSecondary} inline-flex items-center`} href={`mailto:${r.ownerEmail}?subject=${encodeURIComponent("Need a hand setting up Zinq Mail?")}`}>
+                  <a className={`${btnSecondary} inline-flex items-center`} href={composeUrl(r.ownerEmail, "Need a hand setting up Zinq Mail?", data.supportEmail)} target="_blank" rel="noopener noreferrer">
                     Email owner
                   </a>
                 )}

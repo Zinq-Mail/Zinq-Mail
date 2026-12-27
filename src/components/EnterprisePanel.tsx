@@ -302,7 +302,7 @@ export function EnterprisePanel({
               <button
                 type="button"
                 onClick={onSeePlans}
-                className="inline-flex items-center h-10 px-4 rounded-full bg-[var(--env-accent)] hover:bg-[var(--env-accent-hover)] text-[var(--env-text)] text-[13px] font-semibold cursor-pointer"
+                className="inline-flex items-center h-10 px-4 rounded-full bg-[var(--env-accent)] hover:bg-[var(--env-accent-hover)] text-[var(--env-on-accent)] text-[13px] font-semibold cursor-pointer"
               >{t("seePlans")}</button>
             )}
           </div>

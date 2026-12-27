@@ -154,8 +154,8 @@ export function OrgSecurityPanel({ onNotify }: { onNotify: (msg: string) => void
             }`}
           >
             <span
-              className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition ${
-                data.policy.require2fa ? "left-[22px]" : "left-0.5"
+              className={`absolute top-0.5 h-5 w-5 rounded-full shadow transition ${
+                data.policy.require2fa ? "left-[22px] bg-[var(--env-on-accent)]" : "left-0.5 bg-white"
               }`}
             />
           </button>
