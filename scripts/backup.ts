@@ -62,6 +62,7 @@ async function main() {
       console.log("[Zinq Nightly Backup] Backblaze B2 not configured; local only.");
     }
     if (res.s3Eu) console.log(`[Zinq Nightly Backup] Backblaze B2 EU copy: ${res.s3Eu.uri}`);
+    if (res.erasedBackups) console.log(`[Zinq Nightly Backup] Old backups removed: ${res.erasedBackups}`);
     return;
   }
 

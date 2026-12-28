@@ -33,6 +33,7 @@ export const KEEP_TABLES = new Set([
   "audit_logs",
   "platform_audit_log",
   "retired_addresses",
+  "deleted_files", // needed until the files are erased from storage
 ]);
 
 const ensuredDbs = new WeakSet<object>();

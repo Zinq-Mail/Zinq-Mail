@@ -10,8 +10,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { isCloudEdition } from "./edition";
 import { getDatabaseDriver, getDatabaseUrl, getDbPath } from "./db";
 import { mainS3Config, resolveS3RegionConfig, s3EncryptionParams } from "./storage/blob";
+import { eraseOldBackups } from "./storage/deleted-files";
 
 export interface BackupManifest {
   version: 1;
@@ -504,6 +506,23 @@ export async function runNightlyBackup(options?: {
     throw new Error("Backblaze B2 backup is not configured.");
   }
 
+  // A new backup is safely stored, so old ones can go (Privacy Policy: copies
+  // in backups are removed within 30 days). Only on Zinq Cloud.
+  let erasedBackups = 0;
+  if (isCloudEdition()) {
+    for (const store of [cfg, euCfg]) {
+      if (!store) continue;
+      try {
+        erasedBackups += await eraseOldBackups(
+          { region: store.region, bucket: store.bucket, client: createS3Client(store) },
+          store.prefix
+        );
+      } catch (err) {
+        console.error("[Zinq Backup] old backups not removed, next run tries again:", err instanceof Error ? err.name : err);
+      }
+    }
+  }
+
   // Prune old local backups
   const retentionDays =
     options?.retentionDays ?? Number(process.env.ZINQ_BACKUP_RETENTION_DAYS || 7);
@@ -520,5 +539,5 @@ export async function runNightlyBackup(options?: {
     }
   }
 
-  return { archivePath, manifest, s3: s3Result, s3Eu: s3EuResult };
+  return { archivePath, manifest, s3: s3Result, s3Eu: s3EuResult, erasedBackups };
 }
