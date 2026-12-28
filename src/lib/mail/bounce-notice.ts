@@ -1,5 +1,7 @@
 import crypto from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
+import type { Locale } from "../../i18n/locales";
+import { getEmailTranslator, getUserEmailLocale } from "./email-i18n";
 import { allocateImapUid, notifyMailboxChange } from "./imap-store";
 import { renderSystemEmail } from "./system-email";
 import { addStorageUsage } from "./routing";
@@ -59,11 +61,15 @@ export function explainBounce(input: {
   recipient: string;
   /** Our own reason when no remote server was involved. */
   local?: "suppressed" | "sending_blocked" | "not_sent" | "expired" | "delayed";
+  /** The language the notice is written in; English when not set. */
+  locale?: Locale;
 }): BounceExplanation {
+  const t = getEmailTranslator(input.locale);
+  const recipient = input.recipient;
   const msg = (input.message || "").toLowerCase();
   const enhanced = input.enhanced || pickEnhanced(input.message || "");
   const code = input.smtpCode || 0;
-  const domain = input.recipient.split("@")[1] || "the recipient's domain";
+  const domain = input.recipient.split("@")[1] || input.recipient;
   const temp = code >= 400 && code < 500;
   const status = enhanced || (code >= 500 ? "5.0.0" : code >= 400 ? "4.0.0" : "5.0.0");
 
@@ -79,9 +85,9 @@ export function explainBounce(input: {
   if (input.local === "delayed") {
     return make(
       "delayed",
-      "Delivery delayed",
-      `Your message to ${input.recipient} hasn't been delivered yet because the receiving server isn't accepting it right now.`,
-      "You don't need to do anything. We'll keep trying for up to 5 days and let you know if it can't be delivered.",
+      t("bounce.delayedTitle"),
+      t("bounce.delayedText", { recipient }),
+      t("bounce.delayedAdvice"),
       false,
       enhanced || "4.0.0"
     );
@@ -89,9 +95,9 @@ export function explainBounce(input: {
   if (input.local === "suppressed") {
     return make(
       "suppressed",
-      "Not sent to this address",
-      `We didn't send your message to ${input.recipient} because earlier mail to this address bounced as non-existent, or the recipient marked mail from your domain as spam.`,
-      "Check the address for typos. If you're sure it works now, an admin can remove it from the blocked list in Admin > Deliverability, then send again.",
+      t("bounce.suppressedTitle"),
+      t("bounce.suppressedText", { recipient }),
+      t("bounce.suppressedAdvice"),
       false,
       "5.7.1"
     );
@@ -99,9 +105,9 @@ export function explainBounce(input: {
   if (input.local === "not_sent") {
     return make(
       "sending_blocked",
-      "Message not sent",
-      `Your message to ${input.recipient} wasn't sent: ${input.message || "something went wrong"}.`,
-      "We put it back in your Drafts folder. Fix the problem described above (add any attachments again if needed), then send it again.",
+      t("bounce.notSentTitle"),
+      t("bounce.notSentText", { recipient, reason: input.message?.replace(/\.$/, "") || t("bounce.reasonUnknown") }),
+      t("bounce.notSentAdvice"),
       false,
       "5.7.1"
     );
@@ -109,9 +115,9 @@ export function explainBounce(input: {
   if (input.local === "sending_blocked") {
     return make(
       "sending_blocked",
-      "Message not sent",
-      `Your message to ${input.recipient} wasn't sent: ${input.message || "sending is paused for this account"}.`,
-      "Fix the problem described above, then send the message again from your Sent folder.",
+      t("bounce.notSentTitle"),
+      t("bounce.notSentText", { recipient, reason: input.message?.replace(/\.$/, "") || t("bounce.reasonPaused") }),
+      t("bounce.blockedAdvice"),
       false,
       "5.7.1"
     );
@@ -119,9 +125,9 @@ export function explainBounce(input: {
   if (input.local === "expired") {
     return make(
       "expired",
-      "Gave up after several days",
-      `We tried to deliver your message to ${input.recipient} for several days, but the receiving server kept turning it away temporarily.`,
-      "The recipient's mail server may be down or misconfigured. Try again later, or reach the person another way.",
+      t("bounce.expiredTitle"),
+      t("bounce.expiredText", { recipient }),
+      t("bounce.expiredAdvice"),
       false,
       enhanced && enhanced.startsWith("5") ? enhanced : "4.4.7"
     );
@@ -135,9 +141,9 @@ export function explainBounce(input: {
   ) {
     return make(
       "no_such_user",
-      "Address not found",
-      `Your message wasn't delivered to ${input.recipient} because the address couldn't be found, or is unable to receive mail.`,
-      "Check the address for typos or extra spaces, then try again.",
+      t("bounce.noUserTitle"),
+      t("bounce.noUserText", { recipient }),
+      t("bounce.noUserAdvice"),
       true,
       enhanced || "5.1.1"
     );
@@ -145,9 +151,9 @@ export function explainBounce(input: {
   if (enhanced === "5.1.2" || enhanced === "5.4.4" || has("no mx", "domain not found", "host not found", "enotfound", "name or service not known", "nxdomain")) {
     return make(
       "no_such_domain",
-      "Domain not found",
-      `Your message wasn't delivered because ${domain} couldn't be found or doesn't accept email.`,
-      "Check the part of the address after the @ for typos.",
+      t("bounce.noDomainTitle"),
+      t("bounce.noDomainText", { domain }),
+      t("bounce.noDomainAdvice"),
       true,
       enhanced || "5.1.2"
     );
@@ -155,9 +161,9 @@ export function explainBounce(input: {
   if (enhanced === "4.2.2" || enhanced === "5.2.2" || has("quota", "mailbox full", "mailbox is full", "over quota", "insufficient storage", "out of storage")) {
     return make(
       "mailbox_full",
-      "Recipient's mailbox is full",
-      `Your message to ${input.recipient} couldn't be delivered because their mailbox is out of space.`,
-      "Let them know another way, or try again in a day or two once they've made room.",
+      t("bounce.fullTitle"),
+      t("bounce.fullText", { recipient }),
+      t("bounce.fullAdvice"),
       false,
       enhanced || (temp ? "4.2.2" : "5.2.2")
     );
@@ -165,9 +171,9 @@ export function explainBounce(input: {
   if (enhanced === "5.2.1" || enhanced === "5.2.0" || has("disabled", "inactive", "suspended", "account closed", "deactivated")) {
     return make(
       "mailbox_disabled",
-      "Mailbox disabled",
-      `Your message wasn't delivered to ${input.recipient} because the mailbox is disabled or no longer in use.`,
-      "Reach the person another way and ask for a current email address.",
+      t("bounce.disabledTitle"),
+      t("bounce.disabledText", { recipient }),
+      t("bounce.disabledAdvice"),
       false,
       enhanced || "5.2.1"
     );
@@ -175,9 +181,9 @@ export function explainBounce(input: {
   if (enhanced === "5.3.4" || enhanced === "5.2.3" || code === 552 && has("size", "too large", "too big") || has("message too large", "message size exceeds", "size limit")) {
     return make(
       "too_large",
-      "Message too large",
-      `Your message to ${input.recipient} was larger than their mail server accepts.`,
-      "Remove or shrink large attachments, or share them with a link, then send again.",
+      t("bounce.tooLargeTitle"),
+      t("bounce.tooLargeText", { recipient }),
+      t("bounce.tooLargeAdvice"),
       false,
       enhanced || "5.3.4"
     );
@@ -185,9 +191,9 @@ export function explainBounce(input: {
   if (has("spam", "blocklist", "blacklist", "block list", "spamhaus", "reputation", "rbl", "junk", "content rejected", "bulk mail")) {
     return make(
       "rejected_spam",
-      "Rejected as possible spam",
-      `The receiving server for ${domain} turned your message away because it looked like spam to them.`,
-      "Try a plain message without lots of links or large images. If it keeps happening, contact Zinq support with this notice.",
+      t("bounce.spamTitle"),
+      t("bounce.spamText", { domain }),
+      t("bounce.spamAdvice"),
       false,
       enhanced || "5.7.1"
     );
@@ -195,18 +201,18 @@ export function explainBounce(input: {
   if (enhanced.startsWith("5.7") || enhanced.startsWith("4.7") || has("not permitted", "not allowed", "policy", "dmarc", "spf", "unauthenticated", "access denied", "relay")) {
     return make(
       "rejected_policy",
-      "Blocked by the recipient's server",
-      `The receiving server for ${domain} refused your message because of a rule on their side.`,
-      "The recipient may only accept mail from certain senders. Ask them to allow your address, or reach them another way.",
+      t("bounce.policyTitle"),
+      t("bounce.policyText", { domain }),
+      t("bounce.policyAdvice"),
       false,
       enhanced || "5.7.1"
     );
   }
   return make(
     "other",
-    temp ? "Delivery problem" : "Message not delivered",
-    `Your message couldn't be delivered to ${input.recipient}. The receiving server gave the reason below.`,
-    "Check the address and try again later. If it keeps failing, contact Zinq support with this notice.",
+    temp ? t("bounce.problemTitle") : t("bounce.otherTitle"),
+    t("bounce.otherText", { recipient }),
+    t("bounce.otherAdvice"),
     false
   );
 }
@@ -265,10 +271,14 @@ function encodeHeader(s: string): string {
 
 export function buildBounceBodies(
   input: BounceNoticeInput,
-  ex: BounceExplanation
+  ex: BounceExplanation,
+  locale?: Locale
 ): { text: string; html: string; subject: string } {
+  const t = getEmailTranslator(locale);
   const failed = ex.kind !== "delayed";
-  const subject = `${failed ? "Delivery failed" : "Delivery delayed"}: ${input.subject || "(No subject)"}`;
+  // Callers fill in the English placeholder themselves.
+  const original = input.subject && input.subject !== "(No subject)" ? input.subject : t("bounce.noSubject");
+  const subject = failed ? t("bounce.failedSubject", { subject: original }) : t("bounce.delayedSubject", { subject: original });
   const reply = (input.diagnostic || "").trim();
   const codeLine = [input.smtpCode ? String(input.smtpCode) : "", ex.status].filter(Boolean).join(" ");
 
@@ -277,17 +287,18 @@ export function buildBounceBodies(
     heading: ex.title,
     paragraphs: [ex.explanation, ex.advice],
     details: {
-      title: "Technical details",
+      title: t("bounce.detailsTitle"),
       rows: [
-        ["Recipient", input.recipient],
-        ["Original subject", input.subject || "(No subject)"],
-        ["Status", codeLine],
-        ...(input.remoteMta ? ([["Receiving server", input.remoteMta]] as Array<[string, string]>) : []),
-        ...(reply ? ([["Server reply", reply]] as Array<[string, string]>) : []),
-        ...(input.attempts && input.attempts > 1 ? ([["Attempts", String(input.attempts)]] as Array<[string, string]>) : []),
+        [t("bounce.recipientLabel"), input.recipient],
+        [t("bounce.originalSubject"), original],
+        [t("bounce.status"), codeLine],
+        ...(input.remoteMta ? ([[t("bounce.receivingServer"), input.remoteMta]] as Array<[string, string]>) : []),
+        ...(reply ? ([[t("bounce.serverReply"), reply]] as Array<[string, string]>) : []),
+        ...(input.attempts && input.attempts > 1 ? ([[t("bounce.attempts"), String(input.attempts)]] as Array<[string, string]>) : []),
       ],
     },
     noHeader: true,
+    locale,
   });
   return { text, html, subject };
 }
@@ -383,28 +394,6 @@ export async function deliverBounceNotice(
 ): Promise<string | null> {
   ensureNoticeTable(db);
   const now = input.now || new Date();
-  const ex = explainBounce({
-    smtpCode: input.smtpCode,
-    enhanced: input.enhanced,
-    message: input.diagnostic,
-    recipient: input.recipient,
-    local: input.local,
-  });
-  if (input.forwarded) {
-    const what = input.forwarded.from ? `An email from ${input.forwarded.from}` : "New email";
-    if (ex.kind === "delayed") {
-      ex.explanation = `${what} to ${input.fromEmail} hasn't been forwarded to ${input.recipient} yet because the receiving server isn't accepting it right now.`;
-    } else if (input.local === "suppressed") {
-      ex.title = "Forwarding stopped for this address";
-      ex.explanation = `${input.fromEmail} no longer forwards to ${input.recipient}, because earlier mail to that address bounced as non-existent or was marked as spam there.`;
-      ex.advice =
-        "Change the forwarding address. If you're sure it works now, an admin can remove it from the blocked list in Admin > Deliverability.";
-    } else {
-      ex.explanation = `${what} to ${input.fromEmail} couldn't be forwarded to ${input.recipient}.`;
-      ex.advice = "Check that the forwarding address is right and still accepts mail. The sender was not told, so contact them if you need the email again.";
-    }
-  }
-
   const user = db
     .prepare(
       `SELECT u.id, u.email, o.data_region FROM users u
@@ -412,6 +401,31 @@ export async function deliverBounceNotice(
     )
     .get(input.senderUserId) as { id: string; email: string; data_region?: string | null } | undefined;
   if (!user) return null;
+
+  const locale = getUserEmailLocale(db, user.id);
+  const t = getEmailTranslator(locale);
+  const ex = explainBounce({
+    smtpCode: input.smtpCode,
+    enhanced: input.enhanced,
+    message: input.diagnostic,
+    recipient: input.recipient,
+    local: input.local,
+    locale,
+  });
+  if (input.forwarded) {
+    const sender = input.forwarded.from;
+    const at = { address: input.fromEmail, recipient: input.recipient };
+    if (ex.kind === "delayed") {
+      ex.explanation = sender ? t("bounce.forwardDelayedFrom", { ...at, sender }) : t("bounce.forwardDelayed", at);
+    } else if (input.local === "suppressed") {
+      ex.title = t("bounce.forwardStoppedTitle");
+      ex.explanation = t("bounce.forwardStopped", at);
+      ex.advice = t("bounce.forwardStoppedAdvice");
+    } else {
+      ex.explanation = sender ? t("bounce.forwardFailedFrom", { ...at, sender }) : t("bounce.forwardFailed", at);
+      ex.advice = t("bounce.forwardFailedAdvice");
+    }
+  }
 
   const id = crypto.randomUUID();
   if (input.dedupeKey) {
@@ -441,7 +455,7 @@ export async function deliverBounceNotice(
   const messageIdHeader = `<bounce-${id}@${senderDomain}>`;
   const reportingMta =
     process.env.ZINQ_MAIL_HOSTNAME || `mail.${process.env.ZINQ_DEFAULT_DOMAIN || senderDomain}`;
-  const bodies = buildBounceBodies(input, ex);
+  const bodies = buildBounceBodies(input, ex, locale);
   const raw = buildRawDsn(input, ex, bodies, {
     messageId: messageIdHeader,
     date: now,

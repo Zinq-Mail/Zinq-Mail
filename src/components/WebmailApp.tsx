@@ -842,25 +842,10 @@ export function WebmailApp({
         method: "DELETE",
       });
       if (res.ok) {
-        const data = await res.json();
         // "Send & archive" also put the conversation away; bring it back.
         void target.archived?.then((previous) => (previous ? undoMove(previous) : undefined));
-        const r = data.restored;
-        if (r) {
-          setComposeInitial({
-            fromEmail: r.fromEmail,
-            to: (r.to || []).join(", "),
-            cc: (r.cc || []).join(", "),
-            bcc: (r.bcc || []).join(", "),
-            subject: r.subject,
-            textBody: r.textBody,
-            inReplyTo: r.inReplyTo,
-            threadId: r.threadId,
-            attachments: r.attachments,
-            protect: Boolean(r.protected),
-          });
-          setComposeOpen(true);
-        }
+        setComposeInitial(target.draft);
+        setComposeOpen(true);
         showToast(t("sendingCancelledYourDraftIs"));
       }
     } catch {

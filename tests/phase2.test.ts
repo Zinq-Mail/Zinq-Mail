@@ -263,6 +263,30 @@ test("Phase 2: IMAP4rev1/2 LOGIN, LIST, SELECT, FETCH, STORE, SEARCH, APPEND, MO
     const appendRes = await client.waitFor((b) => b.includes("a7 OK"));
     assert.match(appendRes, /APPENDUID/);
 
+    // A big upload in small pieces is joined once, and the end of the line may come later on its own.
+    const bigDraft = `From: bob@example.com\r\nSubject: Big Draft\r\n\r\n${`${"x".repeat(76)}\r\n`.repeat(40000)}`;
+    const realConcat = Buffer.concat;
+    let copied = 0;
+    Buffer.concat = ((list: Uint8Array[], total?: number) => {
+      const out = realConcat(list, total);
+      copied += out.length;
+      return out;
+    }) as typeof Buffer.concat;
+    try {
+      client.sendRaw(`a7b APPEND Drafts {${Buffer.byteLength(bigDraft)}+}\r\n`);
+      for (let i = 0; i < bigDraft.length; i += 16 * 1024) {
+        client.sendRaw(bigDraft.slice(i, i + 16 * 1024));
+        await new Promise((r) => setImmediate(r));
+      }
+      await new Promise((r) => setTimeout(r, 100));
+      client.sendRaw("\r\n");
+      const bigRes = await client.waitFor((b) => /a7b (OK|NO|BAD)/.test(b));
+      assert.match(bigRes, /a7b OK/);
+    } finally {
+      Buffer.concat = realConcat;
+    }
+    assert.ok(copied < bigDraft.length * 30, `copied ${Math.round(copied / bigDraft.length)} times the size of the email`);
+
     // MOVE message 1 from INBOX to Archive
     const moveRes = await client.command("a8", "MOVE 1 Archive");
     assert.match(moveRes, /EXPUNGE/);

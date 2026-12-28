@@ -14,6 +14,7 @@ process.env.MICROSOFT_CLIENT_ID = "client-1";
 process.env.MICROSOFT_CLIENT_SECRET = "secret-1";
 
 import { getDb } from "../src/lib/db";
+import { getBlobStorage } from "../src/lib/storage/blob";
 import { runImapMigration } from "../src/lib/mail/imap-migrator";
 import { markInterruptedImports } from "../src/lib/mail/interrupted-imports";
 import {
@@ -419,6 +420,68 @@ test("IMAP: folder names are kept as labels, and mail in two folders is copied o
   assert.deepEqual([job.imported_messages, job.skipped_messages], [4, 1]);
   assert.deepEqual(copied("i-filed").at(-1), "Mail 7:archive:10");
   assert.deepEqual(labelled("i-filed"), ["Mail 7:Clients", "Mail 7:Clients/Büro"]);
+});
+
+/** Sends one email in small pieces, the way a real server does, and returns what was stored. */
+async function importInPieces(id: string, raw: Buffer, piece: number) {
+  const server = net.createServer((sock) => {
+    sock.setNoDelay(true);
+    sock.on("error", () => {});
+    const pieces = async (data: Buffer) => {
+      for (let i = 0; i < data.length; i += piece) {
+        sock.write(data.subarray(i, i + piece));
+        await new Promise((r) => setImmediate(r));
+      }
+    };
+    void pieces(Buffer.from("* OK ready\r\n"));
+    sock.on("data", async (d) => {
+      const [tag, cmd, sub] = d.toString().trim().split(" ");
+      if (cmd === "LIST") await pieces(Buffer.from('* LIST () "/" INBOX\r\n'));
+      if (sub === "SEARCH") await pieces(Buffer.from("* SEARCH 1 2\r\n"));
+      if (sub === "FETCH") {
+        const uid = d.toString().split(" ")[3];
+        // The second email has the same Message-ID, so it is only read, not stored.
+        await pieces(
+          Buffer.concat([Buffer.from(`* ${uid} FETCH (FLAGS (\\Seen) UID ${uid} BODY[] {${raw.length}}\r\n`), raw, Buffer.from(")\r\n")])
+        );
+      }
+      await pieces(Buffer.from(`${tag} OK done.\r\n`));
+    });
+  });
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  addUserAndJob(id, "cpanel", (server.address() as net.AddressInfo).port);
+  await runImapMigration({ jobId: id, password: "pw", retryDelays: [5] });
+  server.close();
+  const { key } = getDb().prepare("SELECT raw_storage_key AS key FROM messages WHERE user_id = ?").get(`u-${id}`) as { key: string };
+  return { job: readJob(id), stored: await getBlobStorage().get(key) };
+}
+
+test("IMAP: an email that arrives byte by byte is stored unchanged", async () => {
+  const raw = Buffer.from("From: a@b.test\r\nSubject: Gr\u00fc\u00dfe\r\nMessage-ID: <bytes@imap.test>\r\n\r\nLine one\r\n\r\nm5 OK not a reply\r\n");
+  const { job, stored } = await importInPieces("i-bytes", raw, 1);
+  assert.equal(job.status, "completed", job.last_error);
+  assert.deepEqual([job.imported_messages, job.skipped_messages, job.failed_messages], [1, 1, 0]);
+  assert.ok(stored?.equals(raw));
+});
+
+test("IMAP: a big email is not copied again for every piece that arrives", async () => {
+  const head = "From: a@b.test\r\nMessage-ID: <big@imap.test>\r\nContent-Type: application/pdf; name=a.pdf\r\nContent-Transfer-Encoding: base64\r\n\r\n";
+  const raw = Buffer.from(head + `${"QUJD".repeat(19)}\r\n`.repeat(40000));
+  const realConcat = Buffer.concat;
+  let copied = 0;
+  Buffer.concat = ((list: Uint8Array[], total?: number) => {
+    const out = realConcat(list, total);
+    copied += out.length;
+    return out;
+  }) as typeof Buffer.concat;
+  try {
+    const { job, stored } = await importInPieces("i-big", raw, 16 * 1024);
+    assert.equal(job.status, "completed", job.last_error);
+    assert.ok(stored?.equals(raw));
+  } finally {
+    Buffer.concat = realConcat;
+  }
+  assert.ok(copied < raw.length * 20, `copied ${Math.round(copied / raw.length)} times the size of the email`);
 });
 
 /* ---------- Microsoft sign-in ---------- */

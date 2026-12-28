@@ -35,6 +35,7 @@ x-zinq-env: &zinq-env
   ZOOM_CLIENT_ID: ${ZOOM_CLIENT_ID:-}
   ZOOM_CLIENT_SECRET: ${ZOOM_CLIENT_SECRET:-}
   ZOOM_TESTERS: ${ZOOM_TESTERS:-}
+  ZOOM_WEBHOOK_SECRET: ${ZOOM_WEBHOOK_SECRET:-}
   # Email translation: our own LibreTranslate container (mail stays on our server).
   LIBRETRANSLATE_URL: ${LIBRETRANSLATE_URL:-http://libretranslate:5000}
   LIBRETRANSLATE_API_KEY: ${LIBRETRANSLATE_API_KEY:-}

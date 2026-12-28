@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { buildDnsZoneFile, summarizeDns, type SetupRecord } from "../src/lib/mail/domain-setup";
+import { buildDnsZoneFile, MAIL_ARRIVAL_LABELS, mailArrivalFor, summarizeDns, type DnsLookup, type SetupRecord } from "../src/lib/mail/domain-setup";
 
 describe("summarizeDns", () => {
   const records: SetupRecord[] = [
@@ -79,5 +79,36 @@ describe("sending-service signing records", () => {
 
   it("is ok once the service confirms", () => {
     assert.equal(dkimOf({ ...base }, "active")?.state, "ok");
+  });
+});
+
+describe("where a domain's mail goes", () => {
+  const records: SetupRecord[] = [{ type: "MX", host: "@", value: "mail.zinqmail.com" }];
+  const labelFor = (verified: boolean, mx?: DnsLookup) => {
+    const row = summarizeDns(mx && { mx }, records).find((s) => s.id === "mx");
+    return MAIL_ARRIVAL_LABELS[mailArrivalFor(verified, row?.state)];
+  };
+
+  it("never says a confirmed domain receives mail while its mail record is another provider's", () => {
+    const label = labelFor(true, { ok: true, records: ["5 mx1.hostinger.com", "10 mx2.hostinger.com"] });
+    assert.deepEqual(label, { key: "statusElsewhere", tone: "warning" });
+  });
+
+  it("says it receives mail once the record is ours, also beside a leftover one", () => {
+    assert.equal(labelFor(true, { ok: true, records: ["10 mail.zinqmail.com"] }).key, "statusReceiving");
+    assert.equal(
+      labelFor(true, { ok: true, records: ["10 mail.zinqmail.com", "20 mx1.hostinger.com"] }).key,
+      "statusReceiving"
+    );
+  });
+
+  it("makes no claim before the lookup or when it timed out", () => {
+    assert.equal(labelFor(true).key, "statusConfirmed");
+    assert.equal(labelFor(true, { ok: false, records: [], error: "queryMx ETIMEOUT" }).key, "statusConfirmed");
+  });
+
+  it("points out a missing record, and an unconfirmed domain", () => {
+    assert.equal(labelFor(true, { ok: false, records: [] }).key, "statusMxMissing");
+    assert.equal(labelFor(false, { ok: true, records: ["10 mail.zinqmail.com"] }).key, "statusNeedsDns");
   });
 });

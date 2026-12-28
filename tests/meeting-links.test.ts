@@ -1,5 +1,6 @@
 import test, { after, before, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { SqliteAdapter } from "../src/lib/storage/db-adapter";
 import { runMigrations } from "../src/lib/migrations";
@@ -24,6 +25,7 @@ import {
   meetingConnection,
   openToken,
   readMeetingState,
+  removeZoomUser,
   sealToken,
   startMeetingSignIn,
   type MeetingApp,
@@ -233,4 +235,44 @@ test("a company that doesn't allow open Meet links still gets a link", async () 
   fake.state.refuseOpen = true;
   const res = await bookWithMeeting(db, page, "c1", { ...GUEST, startAt: slots[0] });
   assert.ok(res.ok && res.location.startsWith("https://meet.google.com/"));
+});
+
+test("removing Zinq inside Zoom deletes that person's connection here, and only that one", async () => {
+  const db = setup();
+  await connect(db, "zoom");
+  await connect(db, "meet");
+  const setToken = (claims: object | null) =>
+    db.prepare("UPDATE meeting_connections SET access_token = ? WHERE app = 'zoom'").run(
+      sealToken(claims ? `e30.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.x` : "opaque")
+    );
+  setToken({ uid: "zoom-user-1" });
+  assert.equal(await removeZoomUser(db, "zoom-user-2", new Date()), 0, "someone else removed it");
+  assert.equal(await removeZoomUser(db, "zoom-user-1", new Date(Date.now() - 60_000)), 0, "connected again after that removal");
+  assert.equal(await removeZoomUser(db, "zoom-user-1", new Date()), 1);
+  assert.equal(meetingConnection(db, "u1", "zoom"), "off");
+  assert.equal(meetingConnection(db, "u1", "meet"), "on");
+
+  // A token that doesn't say whose it is: Zoom is asked.
+  await connect(db, "zoom");
+  setToken(null);
+  assert.equal(await removeZoomUser(db, "zoom-user-1", new Date()), 0, "still works at Zoom");
+  setToken(null);
+  fake.state.refuseRefresh = true;
+  assert.equal(await removeZoomUser(db, "zoom-user-1", new Date()), 1);
+});
+
+test("Zoom's messages are accepted only when signed with our secret", async () => {
+  const { POST } = await import("../src/app/api/webhooks/zoom/route");
+  const { NextRequest } = await import("next/server");
+  const hmac = (v: string) => crypto.createHmac("sha256", "zoom-secret").update(v).digest("hex");
+  const body = JSON.stringify({ event: "endpoint.url_validation", payload: { plainToken: "abc" } });
+  const send = (signature: string) =>
+    POST(new NextRequest("https://app.test/api/webhooks/zoom", { method: "POST", body, headers: { "x-zm-request-timestamp": "123", "x-zm-signature": signature } }));
+  delete process.env.ZOOM_WEBHOOK_SECRET;
+  assert.equal((await send("v0=x")).status, 503);
+  process.env.ZOOM_WEBHOOK_SECRET = "zoom-secret";
+  assert.equal((await send("v0=x")).status, 401);
+  const ok = await send(`v0=${hmac(`v0:123:${body}`)}`);
+  assert.equal(ok.status, 200);
+  assert.deepEqual(await ok.json(), { plainToken: "abc", encryptedToken: hmac("abc") });
 });

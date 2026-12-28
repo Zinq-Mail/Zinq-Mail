@@ -94,6 +94,8 @@ export interface ComposeInitialData {
   protect?: boolean;
   /** Files to start with (a reopened draft, or a send that was undone). */
   attachments?: Array<{ filename: string; contentType: string; size: number; contentBase64: string }>;
+  /** An undone send: it is no longer saved anywhere, so closing the window keeps it in Drafts. */
+  unsaved?: boolean;
 }
 
 export interface UndoPendingPayload {
@@ -101,6 +103,8 @@ export interface UndoPendingPayload {
   undoSeconds: number;
   to: string[];
   subject: string;
+  /** The email as it was written, to open again when the send is undone. */
+  draft: ComposeInitialData;
 }
 
 interface AddressOption {
@@ -726,6 +730,7 @@ export function ComposeModal({
   // Closing with the X or Escape keeps the work: anything typed is saved to Drafts.
   const [initialBody] = useState(body);
   const isDirty =
+    Boolean(initial?.unsaved) ||
     to.trim() !== (initial?.to || "").trim() ||
     cc.trim() !== (initial?.cc || "").trim() ||
     bcc.trim() !== (initial?.bcc || "").trim() ||
@@ -738,7 +743,7 @@ export function ComposeModal({
   // so a closed tab or crash loses nothing. Files are sent only when changed.
   const autosaveRef = useRef<Promise<void> | null>(null);
   const draftFiles = () => [...attachments, ...inlineImagesToDraftFiles(body, inlineImages)];
-  const savedFilesKeyRef = useRef(draftFiles().map((a) => `${a.filename}:${a.size}`).join("|"));
+  const savedFilesKeyRef = useRef(initial?.draftId ? draftFiles().map((a) => `${a.filename}:${a.size}`).join("|") : "");
   const sendingRef = useRef(false);
   useEffect(() => {
     if (!isDirty || sending) return;
@@ -924,6 +929,23 @@ export function ComposeModal({
           undoSeconds: data.undoSeconds,
           to: toList,
           subject: subject.trim() || "(No subject)",
+          draft: {
+            ...initial,
+            fromEmail: selectedFrom,
+            to,
+            cc,
+            bcc,
+            subject,
+            textBody: body,
+            htmlBody,
+            // The files are in attachments now, and the saved draft went away with the send.
+            attachments: draftFiles(),
+            forwardAttachments: undefined,
+            preferFrom: undefined,
+            draftId: undefined,
+            protect: protectOn,
+            unsaved: true,
+          },
         });
       } else {
         const failed = (data.outcomes || []).filter(

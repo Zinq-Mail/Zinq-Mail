@@ -269,6 +269,34 @@ export function nextRecordToFix(statuses: RecordStatus[]): RecordStatus | null {
   return statuses.find((s) => !s.optional && s.state !== "ok" && s.state !== "unknown") ?? null;
 }
 
+/**
+ * Where new mail for a domain goes right now.
+ * "unknown" is a confirmed domain whose mail record hasn't been looked up (or the lookup timed out).
+ */
+export type MailArrival = "setup" | "here" | "elsewhere" | "missing" | "unknown";
+
+/**
+ * A confirmed domain can still deliver to another provider: ownership is proven
+ * by its own record, before the mail record is switched. Only the mail record
+ * says whether mail arrives here.
+ */
+export function mailArrivalFor(verified: boolean | undefined, mx: RecordState | undefined): MailArrival {
+  if (!verified) return "setup";
+  if (mx === "ok" || mx === "extra") return "here";
+  if (mx === "wrong") return "elsewhere";
+  if (mx === "missing") return "missing";
+  return "unknown";
+}
+
+/** The status label for each case (a key in the "domains" texts), the same on every screen. */
+export const MAIL_ARRIVAL_LABELS = {
+  setup: { key: "statusNeedsDns", tone: "warning" },
+  here: { key: "statusReceiving", tone: "success" },
+  elsewhere: { key: "statusElsewhere", tone: "warning" },
+  missing: { key: "statusMxMissing", tone: "warning" },
+  unknown: { key: "statusConfirmed", tone: "neutral" },
+} as const satisfies Record<MailArrival, { key: string; tone: "success" | "warning" | "neutral" }>;
+
 export type SendingState = "ready" | "waiting" | "setting-up";
 
 /**

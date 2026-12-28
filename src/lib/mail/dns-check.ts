@@ -88,6 +88,30 @@ async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
+async function lookupFor(domain: string) {
+  const publics = PUBLIC_RESOLVERS.map((ip) => createResolver([ip]));
+  const authIps = await authoritativeServers(domain, publics[0]).catch(() => [] as string[]);
+  return createDnsLookup(authIps.length ? createResolver(authIps, 3000) : null, publics);
+}
+
+async function checkMxWith(lookup: ReturnType<typeof createDnsLookup>, domain: string): Promise<DnsCheckResult["mx"]> {
+  try {
+    const mxRecords = await lookup((r) => r.resolveMx(domain));
+    return {
+      ok: mxRecords.length > 0,
+      records: mxRecords.sort((a, b) => a.priority - b.priority).map((r) => `${r.priority} ${r.exchange}`),
+    };
+  } catch (err) {
+    if (NOT_FOUND_CODES.has(errorCodeOf(err))) return { ok: false, records: [] };
+    return { ok: false, records: [], error: err instanceof Error ? err.message : "MX lookup failed" };
+  }
+}
+
+/** Only the mail record: where new mail for the domain goes right now. */
+export async function checkDomainMx(domain: string): Promise<DnsCheckResult["mx"]> {
+  return checkMxWith(await lookupFor(domain), domain);
+}
+
 export async function verifyDomainDns(
   domain: string,
   dkimSelector: string,
@@ -95,9 +119,7 @@ export async function verifyDomainDns(
   /** Host names (relative, like "pdk1._domainkey") of our sending service's signing records. */
   serviceDkimHosts: string[] = []
 ): Promise<DnsCheckResult> {
-  const publics = PUBLIC_RESOLVERS.map((ip) => createResolver([ip]));
-  const authIps = await authoritativeServers(domain, publics[0]).catch(() => [] as string[]);
-  const lookup = createDnsLookup(authIps.length ? createResolver(authIps, 3000) : null, publics);
+  const lookup = await lookupFor(domain);
   const result: DnsCheckResult = {
     mx: { ok: false, records: [] },
     spf: { ok: false, records: [] },
@@ -107,17 +129,7 @@ export async function verifyDomainDns(
   };
 
   const checkMx = async () => {
-    try {
-      const mxRecords = await lookup((r) => r.resolveMx(domain));
-      result.mx.records = mxRecords
-        .sort((a, b) => a.priority - b.priority)
-        .map((r) => `${r.priority} ${r.exchange}`);
-      result.mx.ok = mxRecords.length > 0;
-    } catch (err) {
-      if (!NOT_FOUND_CODES.has(errorCodeOf(err))) {
-        result.mx.error = err instanceof Error ? err.message : "MX lookup failed";
-      }
-    }
+    result.mx = await checkMxWith(lookup, domain);
   };
 
   const checkRootTxt = async () => {

@@ -3,6 +3,7 @@ import tls from "node:tls";
 import { getDb } from "../db";
 import { getUserBlobStorage } from "../storage/blob";
 import { assertPublicHostAsync } from "../ssrf";
+import { ByteQueue } from "./byte-queue";
 import { importTargetFor, parseListFolders } from "./import-folders";
 import { importRawEmlMessage } from "./importer";
 
@@ -59,7 +60,7 @@ interface ParsedResponse {
 
 class SimpleImapClient {
   private socket!: net.Socket;
-  private rxBuffer = Buffer.alloc(0);
+  private readonly rx = new ByteQueue();
   private tagCounter = 0;
   private waiter: (() => void) | null = null;
   /** Set once the connection can no longer be used; the caller has to reconnect. */
@@ -90,7 +91,7 @@ class SimpleImapClient {
     });
 
     this.socket.on("data", (chunk: Buffer) => {
-      this.rxBuffer = Buffer.concat([this.rxBuffer, chunk]);
+      this.rx.push(chunk);
       if (this.waiter) {
         const fn = this.waiter;
         this.waiter = null;
@@ -130,27 +131,22 @@ class SimpleImapClient {
   }
 
   private async readLine(): Promise<string> {
-    while (true) {
-      const idx = this.rxBuffer.indexOf("\n");
-      if (idx !== -1) {
-        const line = this.rxBuffer
-          .subarray(0, idx + 1)
-          .toString("utf8")
-          .replace(/\r?\n$/, "");
-        this.rxBuffer = this.rxBuffer.subarray(idx + 1);
-        return line;
-      }
+    let end = this.rx.lineEnd();
+    while (end === -1) {
       await this.waitMore();
+      end = this.rx.lineEnd();
     }
+    return this.rx
+      .take(end + 1)
+      .toString("utf8")
+      .replace(/\r?\n$/, "");
   }
 
   private async readExact(bytes: number): Promise<Buffer> {
-    while (this.rxBuffer.length < bytes) {
+    while (this.rx.length < bytes) {
       await this.waitMore();
     }
-    const out = Buffer.from(this.rxBuffer.subarray(0, bytes));
-    this.rxBuffer = this.rxBuffer.subarray(bytes);
-    return out;
+    return this.rx.take(bytes);
   }
 
   private async readUntilTagged(tag: string | null): Promise<ParsedResponse> {

@@ -28,6 +28,8 @@ import {
   type DnsLookups,
   type RecordStatus,
   sendingStateFor,
+  mailArrivalFor,
+  MAIL_ARRIVAL_LABELS,
 } from "@/lib/mail/domain-setup";
 import { DnsStepWizard } from "./DnsStepWizard";
 import { sendRequest, showErrorNotice } from "@/lib/client-request";
@@ -123,7 +125,9 @@ export function DnsSetupCard({
   const checkedOnce = Boolean(verifyResult?.checks);
   const mx = statuses.find((s) => s.id === "mx");
   // A confirmed domain can still lose its mail record later, or keep the old provider's.
-  const mxBad = checkedOnce && (mx?.state === "wrong" || mx?.state === "missing");
+  const arrival = mailArrivalFor(verified, mx?.state);
+  const mxBad = arrival === "elsewhere" || arrival === "missing";
+  const label = MAIL_ARRIVAL_LABELS[arrival];
 
   // With no one-click option at this provider, start on the copy-and-paste guide.
   const path: SetupPath = chosenPath ?? (plan?.mode === "manual" ? "manual" : "auto");
@@ -342,6 +346,8 @@ export function DnsSetupCard({
       ? mx?.state === "missing"
         ? t("headlineConfirmedMissingMx", { domain: domain.name })
         : t("headlineConfirmedWrongMx", { domain: domain.name })
+      : arrival === "unknown"
+      ? t("headlineConfirmed", { domain: domain.name })
       : sending === "waiting"
       ? t("headlineReceivingNeedsSending", { domain: domain.name })
       : justVerified
@@ -360,6 +366,10 @@ export function DnsSetupCard({
       ? mx?.state === "missing"
         ? t("sublineMissingMx", { domain: domain.name })
         : mx?.detail
+      : arrival === "unknown"
+      ? checkedOnce
+        ? t("sublineMxUnknown")
+        : t("sublineMxChecking")
       : sending === "waiting"
       ? t("sublineWaitingSending", { domain: domain.name })
       : t("sublineLive", { domain: domain.name })
@@ -804,10 +814,14 @@ export function DnsSetupCard({
           <h3 className="text-[15px] font-semibold text-[var(--env-text)]">{domain.name}</h3>
           <span
             className={`inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-[12px] font-medium ${
-              verified ? `bg-[var(--env-success)]/10 ${green}` : `bg-[var(--env-warning)]/10 ${amber}`
+              label.tone === "success"
+                ? `bg-[var(--env-success)]/10 ${green}`
+                : label.tone === "warning"
+                ? `bg-[var(--env-warning)]/10 ${amber}`
+                : "bg-[var(--sl-muted)] text-[var(--env-muted)]"
             }`}
           >
-            {verified ? t("statusReceiving") : t("statusNeedsDns")}
+            {t(label.key)}
           </span>
         </div>
       )}

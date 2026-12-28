@@ -20,6 +20,7 @@ import {
   type ImapFolderDef,
   type StoredMessageRow,
 } from "../lib/mail/imap-store";
+import { ByteQueue } from "../lib/mail/byte-queue";
 import { addStorageUsage } from "../lib/mail/routing";
 import { permanentlyDeleteMessage } from "../lib/mail/message-cleanup";
 import { scanRawMessage } from "../lib/mail/clamav";
@@ -268,11 +269,12 @@ class ImapSession {
   private isTls: boolean;
 
   // Input buffering & literal state
-  private rxBuffer = Buffer.alloc(0);
+  private readonly rx = new ByteQueue();
   private pendingLiteral: {
     lineBefore: string;
     bytesNeeded: number;
-    literals: Buffer[];
+    /** The upload itself, once all of it is here; then only the end of the line is awaited. */
+    data: Buffer | null;
   } | null = null;
   private processing = false;
   private awaitingAuthPlain = false;
@@ -320,7 +322,7 @@ class ImapSession {
 
   private attachSocketListeners(sock: net.Socket) {
     sock.on("data", (chunk: Buffer) => {
-      this.rxBuffer = Buffer.concat([this.rxBuffer, chunk]);
+      this.rx.push(chunk);
       void this.processBuffer();
     });
     sock.on("timeout", () => {
@@ -341,7 +343,7 @@ class ImapSession {
 
   private disconnect() {
     this.cleanup();
-    this.rxBuffer = Buffer.alloc(0);
+    this.rx.clear();
     this.pendingLiteral = null;
     this.socket.end();
     this.socket.destroySoon?.();
@@ -378,36 +380,32 @@ class ImapSession {
   private async processBufferLoop() {
     while (this.state !== "LOGOUT") {
       if (this.pendingLiteral) {
-        if (this.rxBuffer.length < this.pendingLiteral.bytesNeeded) {
-          return;
-        }
-        const litData = this.rxBuffer.subarray(0, this.pendingLiteral.bytesNeeded);
-        this.rxBuffer = this.rxBuffer.subarray(this.pendingLiteral.bytesNeeded);
-        this.pendingLiteral.literals.push(litData);
+        const literal = this.pendingLiteral;
+        if (!literal.data && this.rx.length < literal.bytesNeeded) return;
+        const data = (literal.data ??= this.rx.take(literal.bytesNeeded));
 
-        const lineIdx = this.rxBuffer.indexOf("\n");
+        const lineIdx = this.rx.lineEnd();
         if (lineIdx === -1) {
           // Wait for trailing CRLF after literal
-          if (this.rxBuffer.length > MAX_LINE_BYTES) {
+          if (this.rx.length > MAX_LINE_BYTES) {
             this.sendLine("* BYE Command line too long");
             this.disconnect();
           }
           return;
         }
-        const restLine = this.rxBuffer.subarray(0, lineIdx + 1).toString("utf8").replace(/\r?\n$/, "");
-        this.rxBuffer = this.rxBuffer.subarray(lineIdx + 1);
+        const restLine = this.rx.take(lineIdx + 1).toString("utf8").replace(/\r?\n$/, "");
 
-        const combinedLine = `${this.pendingLiteral.lineBefore} ${restLine}`.trim();
-        const literals = this.pendingLiteral.literals;
+        const combinedLine = `${literal.lineBefore} ${restLine}`.trim();
+        const literals = [data];
         this.pendingLiteral = null;
 
         await this.handleLine(combinedLine, literals);
         continue;
       }
 
-      const nlIdx = this.rxBuffer.indexOf("\n");
+      const nlIdx = this.rx.lineEnd();
       if (nlIdx === -1) {
-        if (this.rxBuffer.length > MAX_LINE_BYTES) {
+        if (this.rx.length > MAX_LINE_BYTES) {
           this.sendLine("* BYE Command line too long");
           this.disconnect();
         }
@@ -419,8 +417,7 @@ class ImapSession {
         return;
       }
 
-      const rawLine = this.rxBuffer.subarray(0, nlIdx + 1).toString("utf8").replace(/\r?\n$/, "");
-      this.rxBuffer = this.rxBuffer.subarray(nlIdx + 1);
+      const rawLine = this.rx.take(nlIdx + 1).toString("utf8").replace(/\r?\n$/, "");
 
       // Check for IMAP literal suffix {123} or {123+}
       const litMatch = rawLine.match(/\{(\d+)(\+)?\}$/);
@@ -445,7 +442,7 @@ class ImapSession {
         this.pendingLiteral = {
           lineBefore: rawLine.slice(0, litMatch.index).trim(),
           bytesNeeded: size,
-          literals: [],
+          data: null,
         };
         continue;
       }

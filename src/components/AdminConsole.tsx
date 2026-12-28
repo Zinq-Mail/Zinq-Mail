@@ -42,7 +42,14 @@ import {
   Pencil,
 } from "lucide-react";
 import type { DomainSummary } from "@/lib/types";
-import { sendingStateFor, type DnsLookups } from "@/lib/mail/domain-setup";
+import {
+  MAIL_ARRIVAL_LABELS,
+  mailArrivalFor,
+  sendingStateFor,
+  summarizeDns,
+  type DnsLookups,
+  type RecordState,
+} from "@/lib/mail/domain-setup";
 import { applyZinqTheme, resolveActiveTheme, syncCompanyBranding } from "@/lib/themes";
 import { DnsSetupCard } from "./DnsSetupCard";
 import { DomainAddForm } from "./DomainAddForm";
@@ -273,6 +280,7 @@ function EmptyState({ icon: Icon, title, text, action }: { icon: React.ElementTy
 
 export function AdminConsole() {
   const tr = useTranslations("admin");
+  const trDomains = useTranslations("domains");
   const [tab, setTab] = useState<Tab>(() =>
     typeof window === "undefined"
       ? "overview"
@@ -381,6 +389,8 @@ export function AdminConsole() {
   const [verifyResults, setVerifyResults] = useState<
     Record<string, { verified: boolean; checks?: DnsLookups; sendingStatus?: string | null }>
   >({});
+  /** The state of each confirmed domain's mail record, looked up once when the page opens. */
+  const [mailRecords, setMailRecords] = useState<Record<string, RecordState>>({});
 
   function notify(msg: string) {
     setToast(msg);
@@ -475,6 +485,20 @@ export function AdminConsole() {
     applyZinqTheme(resolveActiveTheme());
     const t = setTimeout(() => void loadAll(), 0);
     return () => clearTimeout(t);
+  }, []);
+
+  // DNS answers can be slow, so this never holds up the page.
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/domains/mail-records")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.mx) setMailRecords(data.mx);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   /* ---------- actions ---------- */
@@ -1212,6 +1236,20 @@ export function AdminConsole() {
   ];
   const setupDone = setupSteps.filter((s) => s.done).length;
 
+  /** Where mail for a domain goes: from the newest full check, else from the lookup made when the page opened. */
+  function arrivalOf(d: DomainRow) {
+    const checks = verifyResults[d.id]?.checks;
+    const mx = checks
+      ? summarizeDns(checks, d.dnsRecords || [], d.dkim_selector || "zinq").find((s) => s.id === "mx")?.state
+      : mailRecords[d.id];
+    return mailArrivalFor(d.verified, mx);
+  }
+
+  function arrivalPill(d: DomainRow) {
+    const label = MAIL_ARRIVAL_LABELS[arrivalOf(d)];
+    return <StatusPill tone={label.tone}>{trDomains(label.key)}</StatusPill>;
+  }
+
   function sendingPill(d: DomainRow) {
     if (!isCloud) return null;
     const s = sendingStateFor(d);
@@ -1307,6 +1345,7 @@ export function AdminConsole() {
               <tbody className="divide-y divide-[var(--env-card-border)]">
                 {domains.map((d) => {
                   const sending = isCloud ? sendingStateFor(d) : "ready";
+                  const arrival = MAIL_ARRIVAL_LABELS[arrivalOf(d)];
                   const needsSending = d.verified && sending === "waiting";
                   return (
                     <tr
@@ -1318,11 +1357,17 @@ export function AdminConsole() {
                         {d.name}
                       </td>
                       <td className="px-3 py-3 text-[13px]">
-                        {d.verified ? (
-                          <span className="text-[var(--env-success)] font-medium">{tr("receiving")}</span>
-                        ) : (
-                          <span className="text-[var(--env-warning)] font-medium">{tr("dnsNeeded")}</span>
-                        )}
+                        <span
+                          className={
+                            arrival.tone === "success"
+                              ? "text-[var(--env-success)] font-medium"
+                              : arrival.tone === "warning"
+                              ? "text-[var(--env-warning)] font-medium"
+                              : "text-[var(--env-muted)]"
+                          }
+                        >
+                          {trDomains(arrival.key)}
+                        </span>
                       </td>
                       <td className="px-5 py-3 text-[13px] text-right">
                         {needsSending ? (
@@ -2119,7 +2164,7 @@ export function AdminConsole() {
                   <Globe className="h-4 w-4 text-[var(--env-muted)]" strokeWidth={1.75} />
                 </span>
                 <span className="text-[14px] font-medium flex-1 min-w-[140px]">{d.name}</span>
-                {d.verified ? <StatusPill tone="success">{tr("receivingMail")}</StatusPill> : <StatusPill tone="warning">{tr("dnsRecordsNeeded")}</StatusPill>}
+                {arrivalPill(d)}
                 {sendingPill(d)}
                 <ChevronRight className={`h-4 w-4 text-[var(--env-muted)] transition ${open ? "rotate-90" : ""}`} />
               </button>

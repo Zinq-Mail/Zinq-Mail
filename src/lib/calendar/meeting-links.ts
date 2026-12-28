@@ -8,7 +8,7 @@
  */
 import crypto from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
-import { jwtVerify, SignJWT } from "jose";
+import { decodeJwt, jwtVerify, SignJWT } from "jose";
 import { getJwtSecret } from "../auth";
 
 export const MEETING_APPS = ["meet", "zoom"] as const;
@@ -251,6 +251,42 @@ export async function disconnectMeetingApp(db: DatabaseSync, userId: string, app
   } catch {
     console.warn(`[Zinq Booking] could not end a ${MEETING_APP_NAMES[app]} connection at the provider; it is removed here`);
   }
+}
+
+/** The Zoom user a token belongs to, or "" when it can't be read (Zoom may change what its tokens hold). */
+function zoomUserOf(sealed: string): string {
+  try {
+    const claims = decodeJwt(openToken(sealed)) as { uid?: unknown };
+    return typeof claims.uid === "string" ? claims.uid : "";
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Someone removed Zinq inside their Zoom account: forget their connection.
+ * One made again after that moment stays. When a token doesn't say whose it is,
+ * Zoom is asked whether it still works. Returns how many were removed.
+ */
+export async function removeZoomUser(db: DatabaseSync, zoomUserId: string, removedAt: Date): Promise<number> {
+  ensureTable(db);
+  const rows = db
+    .prepare("SELECT user_id, access_token, broken_at FROM meeting_connections WHERE app = 'zoom' AND created_at <= ?")
+    .all(removedAt.toISOString()) as unknown as Array<{ user_id: string; access_token: string; broken_at: string }>;
+  const forget = db.prepare("DELETE FROM meeting_connections WHERE user_id = ? AND app = 'zoom' AND created_at <= ?");
+  let removed = 0;
+  for (const row of rows) {
+    const owner = zoomUserOf(row.access_token);
+    let gone = owner ? owner === zoomUserId : Boolean(row.broken_at);
+    if (!owner && !gone) {
+      gone = await accessToken(db, row.user_id, "zoom", true).then(
+        () => false,
+        (e) => e instanceof ConnectionLost
+      );
+    }
+    if (gone) removed += Number(forget.run(row.user_id, removedAt.toISOString()).changes);
+  }
+  return removed;
 }
 
 const refreshing = new Map<string, Promise<string>>();

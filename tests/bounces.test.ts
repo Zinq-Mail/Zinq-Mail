@@ -152,3 +152,30 @@ test("Mailgun events: hard bounce notifies and blocks per domain, soft bounce ne
   assert.ok(removeSuppression(db, "angry@far.test", ["bounce.test"]) >= 1);
   assert.equal(isEmailSuppressed(db, "angry@far.test", "bounce.test"), false);
 });
+
+test("delivery notices are written in the sender's language, in every language", async () => {
+  const { LOCALE_CODES } = await import("../src/i18n/locales");
+  const { getEmailTranslator } = await import("../src/lib/mail/email-i18n");
+  const { saveUserPreferences } = await import("../src/lib/settings/preferences");
+  const english = explainBounce({ smtpCode: 550, enhanced: "5.1.1", recipient: "a@b.test" });
+  for (const locale of LOCALE_CODES) {
+    const ex = explainBounce({ smtpCode: 550, enhanced: "5.1.1", recipient: "a@b.test", locale });
+    assert.ok(ex.explanation.includes("a@b.test"), locale);
+    if (locale !== "en") assert.notEqual(ex.title, english.title, locale);
+    const t = getEmailTranslator(locale);
+    const at = { recipient: "r@x.test", address: "a@x.test" };
+    for (const text of [t("bounce.forwardFailedFrom", { ...at, sender: "s@x.test" }), t("bounce.forwardStopped", at), t("bounce.failedSubject", { subject: "Hi" })]) {
+      assert.ok(!/[{}]/.test(text), `${locale}: ${text}`);
+    }
+  }
+  const db = getDb();
+  saveUserPreferences(db, "ub1", { language: "es" });
+  try {
+    const id = await deliverBounceNotice(db, { senderUserId: "ub1", fromEmail: "ann@acme.test", recipient: "nadie@far.test", subject: "Hola", smtpCode: 550, enhanced: "5.1.1", diagnostic: "no such user" });
+    const row = db.prepare("SELECT subject, text_body FROM messages WHERE id = ?").get(id!) as { subject: string; text_body: string };
+    assert.equal(row.subject, "Error de entrega: Hola");
+    assert.match(row.text_body, /Dirección no encontrada[\s\S]*Detalles técnicos[\s\S]*no such user/);
+  } finally {
+    saveUserPreferences(db, "ub1", { language: "en" });
+  }
+});
