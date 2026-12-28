@@ -120,6 +120,7 @@ export function AppearanceControls({
   onChangeTextSize: (size: "small" | "default" | "large") => void;
 }) {
   const t = useTranslations("appearance");
+  const tSettings = useTranslations("settings");
   const [company] = useState(storedCompany);
   const [companyOn, setCompanyOn] = useState(companyColourOn);
   const [black, setBlack] = useState(isPureBlack);
@@ -234,19 +235,19 @@ export function AppearanceControls({
       />
 
       <div>
-        <label htmlFor="zinq-motion" className="mb-2 block text-[13px] font-medium text-[var(--sl-muted-fg)]">{t("motion")}</label>
+        <label htmlFor="zinq-motion" className="mb-2 block text-[13px] font-medium text-[var(--sl-muted-fg)]">{tSettings("motion")}</label>
         <ZinqSelect
           id="zinq-motion"
           size="field"
           value={motion}
           onChange={(v) => onChangeMotion(v as MotionPreference)}
           options={[
-            { value: "system", label: t("motionSystem") },
-            { value: "subtle", label: t("motionSubtle") },
-            { value: "off", label: t("motionOff") },
+            { value: "system", label: tSettings("motionSystem") },
+            { value: "subtle", label: tSettings("motionSubtle") },
+            { value: "off", label: tSettings("motionOff") },
           ]}
         />
-        <p className="mt-2 text-xs leading-5 text-[var(--sl-muted-fg)]">{motion === "off" ? t("motionOffHint") : motion === "subtle" ? t("motionSubtleHint") : t("motionSystemHint")}</p>
+        <p className="mt-2 text-xs leading-5 text-[var(--sl-muted-fg)]">{motion === "off" ? tSettings("motionOffHint") : motion === "subtle" ? tSettings("motionSubtleHint") : tSettings("motionSystemHint")}</p>
       </div>
     </div>
   );

@@ -3316,6 +3316,7 @@
     "dkimSendingSettingUp": "메일은 위의 Zinq 키로 서명되어 발송됩니다. 발송 서비스 설정은 저희가 진행 중이므로 지금은 여기에 추가로 입력할 항목이 없습니다."
   },
   "admin": {
+    "copied": "복사됨",
     "couldNotSaveThatDecision": "결정을 저장할 수 없습니다.",
     "requestsFromYourTeam": "팀 요청",
     "approvingCreatesTheAddressAnd": "승인하면 주소가 생성되어 요청한 사람에게 메일이 전달됩니다.",

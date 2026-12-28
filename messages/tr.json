@@ -3316,6 +3316,7 @@
     "dkimSendingSettingUp": "E-postalarınız yukarıdaki Zinq anahtarıyla imzalanarak gönderiliyor. Gönderim hizmetimizin kurulumu bizim tarafımızda yapılıyor, şimdilik buraya eklenecek başka bir şey yok."
   },
   "admin": {
+    "copied": "Kopyalandı",
     "couldNotSaveThatDecision": "Bu karar kaydedilemedi.",
     "requestsFromYourTeam": "Ekibinizden gelen istekler",
     "approvingCreatesTheAddressAnd": "Onaylamak adresi oluşturur ve isteyen kişiye teslim eder.",

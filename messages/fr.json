@@ -3316,6 +3316,7 @@
     "dkimSendingSettingUp": "Vos e-mails sont envoyés signés avec la clé Zinq ci-dessus. La configuration de notre service d'envoi se fait de notre côté, il n'y a donc rien de plus à ajouter ici pour le moment."
   },
   "admin": {
+    "copied": "Copié",
     "couldNotSaveThatDecision": "Impossible d'enregistrer cette décision.",
     "requestsFromYourTeam": "Demandes de votre équipe",
     "approvingCreatesTheAddressAnd": "L'approbation crée l'adresse et la livre à la personne qui l'a demandée.",

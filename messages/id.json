@@ -3316,6 +3316,7 @@
     "dkimSendingSettingUp": "Email Anda dikirim dengan tanda tangan kunci Zinq di atas. Penyiapan layanan pengiriman kami berada di pihak kami, jadi tidak ada lagi yang perlu ditambahkan di sini untuk saat ini."
   },
   "admin": {
+    "copied": "Disalin",
     "couldNotSaveThatDecision": "Tidak dapat menyimpan keputusan tersebut.",
     "requestsFromYourTeam": "Permintaan dari tim Anda",
     "approvingCreatesTheAddressAnd": "Menyetujui akan membuat alamat dan mengirimkannya ke orang yang meminta.",

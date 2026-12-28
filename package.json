@@ -22,7 +22,7 @@
     "lint": "eslint",
     "i18n:extract": "node scripts/i18n/extract.mjs",
     "i18n:translate": "node scripts/i18n/translate.mjs",
-    "i18n:check": "node scripts/i18n/check.mjs"
+    "i18n:check": "node scripts/i18n/check.mjs && node scripts/i18n/check-keys.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1195.0",

@@ -3316,6 +3316,7 @@
     "dkimSendingSettingUp": "Deine E-Mails werden mit dem obigen Zinq-Schlüssel signiert gesendet. Die Einrichtung unseres Versanddienstes übernehmen wir, daher gibt es hier vorerst nichts weiter hinzuzufügen."
   },
   "admin": {
+    "copied": "Kopiert",
     "couldNotSaveThatDecision": "Diese Entscheidung konnte nicht gespeichert werden.",
     "requestsFromYourTeam": "Anfragen deines Teams",
     "approvingCreatesTheAddressAnd": "Das Genehmigen erstellt die Adresse und stellt sie der anfragenden Person zu.",

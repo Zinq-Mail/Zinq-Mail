@@ -3316,6 +3316,7 @@
     "dkimSendingSettingUp": "Your mail is sent signed with the Zinq key above. Setting up our sending service is on our side, so there is nothing more to add here for now."
   },
   "admin": {
+    "copied": "Copied",
     "couldNotSaveThatDecision": "Could not save that decision.",
     "requestsFromYourTeam": "Requests from your team",
     "approvingCreatesTheAddressAnd": "Approving creates the address and delivers it to the person who asked.",

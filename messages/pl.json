@@ -3316,6 +3316,7 @@
     "dkimSendingSettingUp": "Twoja poczta jest wysyłana z podpisem powyższego klucza Zinq. Konfiguracja usługi wysyłkowej leży po naszej stronie, więc na razie nie musisz tu nic więcej dodawać."
   },
   "admin": {
+    "copied": "Skopiowano",
     "couldNotSaveThatDecision": "Nie udało się zapisać decyzji.",
     "requestsFromYourTeam": "Prośby od zespołu",
     "approvingCreatesTheAddressAnd": "Zatwierdzenie tworzy adres i kieruje go do osoby, która wysłała prośbę.",

@@ -3316,6 +3316,7 @@
     "dkimSendingSettingUp": "您的邮件使用上方的 Zinq 密钥签名发出。发信服务配置由我们这边完成，目前此处无需再添加任何内容。"
   },
   "admin": {
+    "copied": "已复制",
     "couldNotSaveThatDecision": "无法保存该决定。",
     "requestsFromYourTeam": "团队成员的申请",
     "approvingCreatesTheAddressAnd": "批准后将创建该地址，并将邮件投递给申请人。",

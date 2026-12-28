@@ -3316,6 +3316,7 @@
     "dkimSendingSettingUp": "La tua posta viene inviata firmata con la chiave Zinq sopra. La configurazione del servizio di invio è a carico nostro, quindi per ora non c'è altro da aggiungere qui."
   },
   "admin": {
+    "copied": "Copiato",
     "couldNotSaveThatDecision": "Impossibile salvare questa decisione.",
     "requestsFromYourTeam": "Richieste dal tuo team",
     "approvingCreatesTheAddressAnd": "L'approvazione crea l'indirizzo e lo assegna a chi l'ha richiesto.",

@@ -3316,6 +3316,7 @@
     "dkimSendingSettingUp": "يُرسَل بريدك موقّعًا بمفتاح Zinq أعلاه. إعداد خدمة الإرسال لدينا يتم من جهتنا، لذا لا يوجد ما تضيفه هنا حاليًا."
   },
   "admin": {
+    "copied": "تم النسخ",
     "couldNotSaveThatDecision": "تعذر حفظ هذا القرار.",
     "requestsFromYourTeam": "طلبات من فريقك",
     "approvingCreatesTheAddressAnd": "تؤدي الموافقة إلى إنشاء العنوان وتسليمه إلى الشخص الذي طلبه.",

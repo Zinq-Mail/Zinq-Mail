@@ -3316,6 +3316,7 @@
     "dkimSendingSettingUp": "メールは上記の Zinq の鍵で署名して送信されます。送信サービスの設定は当方で進めているため、今のところここに追加するものはありません。"
   },
   "admin": {
+    "copied": "コピーしました",
     "couldNotSaveThatDecision": "判断を保存できませんでした。",
     "requestsFromYourTeam": "チームからの申請",
     "approvingCreatesTheAddressAnd": "承認するとアドレスが作成され、申請者にメールが届くようになります。",

@@ -3316,6 +3316,7 @@
     "dkimSendingSettingUp": "Je e-mail wordt verzonden ondertekend met de Zinq-sleutel hierboven. Het instellen van onze verzenddienst doen wij, dus voorlopig hoef je hier niets toe te voegen."
   },
   "admin": {
+    "copied": "Gekopieerd",
     "couldNotSaveThatDecision": "Kon dat besluit niet opslaan.",
     "requestsFromYourTeam": "Aanvragen van je team",
     "approvingCreatesTheAddressAnd": "Goedkeuren maakt het adres aan en bezorgt de mail bij degene die het aanvroeg.",
