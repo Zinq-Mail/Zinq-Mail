@@ -70,6 +70,7 @@
     "webmail.domainsDns": "Domains & DNS",
     "webmail.adminConsole": "Admin console",
     "webmail.addAnotherAccount": "Add another account",
+    "webmail.otherAccounts": "Other accounts",
     "webmail.switchAccount": "Switch account",
     "webmail.signOut": "Sign out",
     "webmail.workspace": "Workspace",
@@ -4399,8 +4400,7 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking",
-    "webmail.otherAccounts": "Other accounts"
+    "meta.yourBookingTitle": "Your booking"
   },
   "ar": {
     "webmail.newMessage": "New message",
@@ -4473,6 +4473,7 @@
     "webmail.domainsDns": "Domains & DNS",
     "webmail.adminConsole": "Admin console",
     "webmail.addAnotherAccount": "Add another account",
+    "webmail.otherAccounts": "Other accounts",
     "webmail.switchAccount": "Switch account",
     "webmail.signOut": "Sign out",
     "webmail.workspace": "Workspace",
@@ -8802,8 +8803,7 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking",
-    "webmail.otherAccounts": "Other accounts"
+    "meta.yourBookingTitle": "Your booking"
   },
   "es": {
     "webmail.newMessage": "New message",
@@ -8876,6 +8876,7 @@
     "webmail.domainsDns": "Domains & DNS",
     "webmail.adminConsole": "Admin console",
     "webmail.addAnotherAccount": "Add another account",
+    "webmail.otherAccounts": "Other accounts",
     "webmail.switchAccount": "Switch account",
     "webmail.signOut": "Sign out",
     "webmail.workspace": "Workspace",
@@ -13205,8 +13206,7 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking",
-    "webmail.otherAccounts": "Other accounts"
+    "meta.yourBookingTitle": "Your booking"
   },
   "fr": {
     "webmail.newMessage": "New message",
@@ -13279,6 +13279,7 @@
     "webmail.domainsDns": "Domains & DNS",
     "webmail.adminConsole": "Admin console",
     "webmail.addAnotherAccount": "Add another account",
+    "webmail.otherAccounts": "Other accounts",
     "webmail.switchAccount": "Switch account",
     "webmail.signOut": "Sign out",
     "webmail.workspace": "Workspace",
@@ -17608,8 +17609,7 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking",
-    "webmail.otherAccounts": "Other accounts"
+    "meta.yourBookingTitle": "Your booking"
   },
   "pt": {
     "webmail.newMessage": "New message",
@@ -17682,6 +17682,7 @@
     "webmail.domainsDns": "Domains & DNS",
     "webmail.adminConsole": "Admin console",
     "webmail.addAnotherAccount": "Add another account",
+    "webmail.otherAccounts": "Other accounts",
     "webmail.switchAccount": "Switch account",
     "webmail.signOut": "Sign out",
     "webmail.workspace": "Workspace",
@@ -22011,8 +22012,7 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking",
-    "webmail.otherAccounts": "Other accounts"
+    "meta.yourBookingTitle": "Your booking"
   },
   "de": {
     "webmail.newMessage": "New message",
@@ -22085,6 +22085,7 @@
     "webmail.domainsDns": "Domains & DNS",
     "webmail.adminConsole": "Admin console",
     "webmail.addAnotherAccount": "Add another account",
+    "webmail.otherAccounts": "Other accounts",
     "webmail.switchAccount": "Switch account",
     "webmail.signOut": "Sign out",
     "webmail.workspace": "Workspace",
@@ -26414,8 +26415,7 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking",
-    "webmail.otherAccounts": "Other accounts"
+    "meta.yourBookingTitle": "Your booking"
   },
   "_version": 2,
   "it": {
@@ -26489,6 +26489,7 @@
     "webmail.domainsDns": "Domains & DNS",
     "webmail.adminConsole": "Admin console",
     "webmail.addAnotherAccount": "Add another account",
+    "webmail.otherAccounts": "Other accounts",
     "webmail.switchAccount": "Switch account",
     "webmail.signOut": "Sign out",
     "webmail.workspace": "Workspace",
@@ -30818,8 +30819,7 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking",
-    "webmail.otherAccounts": "Other accounts"
+    "meta.yourBookingTitle": "Your booking"
   },
   "hi": {
     "webmail.newMessage": "New message",
@@ -30892,6 +30892,7 @@
     "webmail.domainsDns": "Domains & DNS",
     "webmail.adminConsole": "Admin console",
     "webmail.addAnotherAccount": "Add another account",
+    "webmail.otherAccounts": "Other accounts",
     "webmail.switchAccount": "Switch account",
     "webmail.signOut": "Sign out",
     "webmail.workspace": "Workspace",
@@ -35221,8 +35222,7 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking",
-    "webmail.otherAccounts": "Other accounts"
+    "meta.yourBookingTitle": "Your booking"
   },
   "ja": {
     "webmail.newMessage": "New message",
@@ -35295,6 +35295,7 @@
     "webmail.domainsDns": "Domains & DNS",
     "webmail.adminConsole": "Admin console",
     "webmail.addAnotherAccount": "Add another account",
+    "webmail.otherAccounts": "Other accounts",
     "webmail.switchAccount": "Switch account",
     "webmail.signOut": "Sign out",
     "webmail.workspace": "Workspace",
@@ -39624,8 +39625,7 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking",
-    "webmail.otherAccounts": "Other accounts"
+    "meta.yourBookingTitle": "Your booking"
   },
   "ko": {
     "webmail.newMessage": "New message",
@@ -39698,6 +39698,7 @@
     "webmail.domainsDns": "Domains & DNS",
     "webmail.adminConsole": "Admin console",
     "webmail.addAnotherAccount": "Add another account",
+    "webmail.otherAccounts": "Other accounts",
     "webmail.switchAccount": "Switch account",
     "webmail.signOut": "Sign out",
     "webmail.workspace": "Workspace",
@@ -44027,8 +44028,7 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking",
-    "webmail.otherAccounts": "Other accounts"
+    "meta.yourBookingTitle": "Your booking"
   },
   "ru": {
     "webmail.newMessage": "New message",
@@ -44101,6 +44101,7 @@
     "webmail.domainsDns": "Domains & DNS",
     "webmail.adminConsole": "Admin console",
     "webmail.addAnotherAccount": "Add another account",
+    "webmail.otherAccounts": "Other accounts",
     "webmail.switchAccount": "Switch account",
     "webmail.signOut": "Sign out",
     "webmail.workspace": "Workspace",
@@ -48430,8 +48431,7 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking",
-    "webmail.otherAccounts": "Other accounts"
+    "meta.yourBookingTitle": "Your booking"
   },
   "nl": {
     "webmail.newMessage": "New message",
@@ -48504,6 +48504,7 @@
     "webmail.domainsDns": "Domains & DNS",
     "webmail.adminConsole": "Admin console",
     "webmail.addAnotherAccount": "Add another account",
+    "webmail.otherAccounts": "Other accounts",
     "webmail.switchAccount": "Switch account",
     "webmail.signOut": "Sign out",
     "webmail.workspace": "Workspace",
@@ -52833,8 +52834,7 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking",
-    "webmail.otherAccounts": "Other accounts"
+    "meta.yourBookingTitle": "Your booking"
   },
   "tr": {
     "webmail.newMessage": "New message",
@@ -52907,6 +52907,7 @@
     "webmail.domainsDns": "Domains & DNS",
     "webmail.adminConsole": "Admin console",
     "webmail.addAnotherAccount": "Add another account",
+    "webmail.otherAccounts": "Other accounts",
     "webmail.switchAccount": "Switch account",
     "webmail.signOut": "Sign out",
     "webmail.workspace": "Workspace",
@@ -57236,8 +57237,7 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking",
-    "webmail.otherAccounts": "Other accounts"
+    "meta.yourBookingTitle": "Your booking"
   },
   "pl": {
     "webmail.newMessage": "New message",
@@ -57310,6 +57310,7 @@
     "webmail.domainsDns": "Domains & DNS",
     "webmail.adminConsole": "Admin console",
     "webmail.addAnotherAccount": "Add another account",
+    "webmail.otherAccounts": "Other accounts",
     "webmail.switchAccount": "Switch account",
     "webmail.signOut": "Sign out",
     "webmail.workspace": "Workspace",
@@ -61639,8 +61640,7 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking",
-    "webmail.otherAccounts": "Other accounts"
+    "meta.yourBookingTitle": "Your booking"
   },
   "vi": {
     "webmail.newMessage": "New message",
@@ -61713,6 +61713,7 @@
     "webmail.domainsDns": "Domains & DNS",
     "webmail.adminConsole": "Admin console",
     "webmail.addAnotherAccount": "Add another account",
+    "webmail.otherAccounts": "Other accounts",
     "webmail.switchAccount": "Switch account",
     "webmail.signOut": "Sign out",
     "webmail.workspace": "Workspace",
@@ -66042,8 +66043,7 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking",
-    "webmail.otherAccounts": "Other accounts"
+    "meta.yourBookingTitle": "Your booking"
   },
   "id": {
     "webmail.newMessage": "New message",
@@ -66116,6 +66116,7 @@
     "webmail.domainsDns": "Domains & DNS",
     "webmail.adminConsole": "Admin console",
     "webmail.addAnotherAccount": "Add another account",
+    "webmail.otherAccounts": "Other accounts",
     "webmail.switchAccount": "Switch account",
     "webmail.signOut": "Sign out",
     "webmail.workspace": "Workspace",
@@ -70445,7 +70446,6 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking",
-    "webmail.otherAccounts": "Other accounts"
+    "meta.yourBookingTitle": "Your booking"
   }
 }
