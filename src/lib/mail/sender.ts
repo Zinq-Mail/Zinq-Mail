@@ -9,7 +9,7 @@ import {
   TIER_LIMITS,
 } from "../free/personal";
 import { getDb } from "../db";
-import { getBlobStorage, normalizeDataRegion } from "../storage/blob";
+import { getBlobStorage, getUserBlobStorage, normalizeDataRegion } from "../storage/blob";
 import { scanAttachmentsWithClamAv } from "./clamav";
 import { evaluateOutboundDlp } from "../compliance/dlp";
 import {
@@ -464,10 +464,12 @@ async function sendEmailUnnotified(input: SendMailInput): Promise<{
         if (target.userId === plan.forwardSource?.userId) {
           forwardingCopies.push({ messageId: inboxMsgId, userId: target.userId, to: plan.externalForwards });
         }
+        // The recipient's copy belongs in the recipient's region, not the sender's.
+        const targetBlob = getUserBlobStorage(db, target.userId);
         let inboxRawKey = "";
         if (input.rawMessage) {
           inboxRawKey = `raw/${inboxMsgId}.eml`;
-          await blob.put(inboxRawKey, input.rawMessage, "message/rfc822");
+          await targetBlob.put(inboxRawKey, input.rawMessage, "message/rfc822");
         }
         // A muted conversation skips the inbox (shared inboxes are never muted).
         const inboxFolder = target.sharedAliasId ? "inbox" : folderForDelivery(db, target.userId, threadId, "inbox");
@@ -526,11 +528,6 @@ async function sendEmailUnnotified(input: SendMailInput): Promise<{
         }
 
         if (input.attachments?.length) {
-          const blob = getBlobStorage(
-    senderUserOrg?.data_region
-      ? normalizeDataRegion(senderUserOrg.data_region)
-      : undefined
-  );
           const attStmt = db.prepare(
             `INSERT INTO attachments (id, message_id, filename, content_type, size, content_base64, storage_key)
              VALUES (?, ?, ?, ?, ?, '', ?)`
@@ -538,7 +535,7 @@ async function sendEmailUnnotified(input: SendMailInput): Promise<{
           for (const att of input.attachments) {
             const attId = crypto.randomUUID();
             const key = `attachments/${inboxMsgId}/${attId}`;
-            await blob.put(
+            await targetBlob.put(
               key,
               Buffer.from(att.contentBase64, "base64"),
               att.contentType

@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser, isAdminRole } from "@/lib/auth";
 import { getDb } from "@/lib/db";
-import { getBlobStorage } from "@/lib/storage/blob";
+import { getUserBlobStorage } from "@/lib/storage/blob";
 import { importMboxBuffer, importRawEmlMessage } from "@/lib/mail/importer";
 import { getErrorT } from "@/lib/i18n-errors";
 
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
   }
 
   const rawBuffer = Buffer.from(await file.arrayBuffer());
-  const blob = getBlobStorage();
+  const blob = getUserBlobStorage(db, targetUser.id);
   const isMbox =
     file.name.toLowerCase().endsWith(".mbox") ||
     rawBuffer.subarray(0, 5).toString("utf8") === "From ";

@@ -3,7 +3,7 @@ import net from "node:net";
 import tls from "node:tls";
 import { simpleParser, type AddressObject } from "mailparser";
 import { getDb } from "../lib/db";
-import { getBlobStorage } from "../lib/storage/blob";
+import { getBlobStorage, getUserBlobStorage } from "../lib/storage/blob";
 import {
   verifyMailCredentials,
   type AuthenticatedMailUser,
@@ -919,7 +919,7 @@ class ImapSession {
       return;
     }
     const db = getDb();
-    const blob = getBlobStorage();
+    const blob = getUserBlobStorage(db, this.user.id);
 
     // A mail app saving its copy of a message it just sent through Zinq: Zinq
     // already filed it in Sent, so answer with that copy instead of a duplicate.

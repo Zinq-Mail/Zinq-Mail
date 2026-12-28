@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
-import { getBlobStorage } from "@/lib/storage/blob";
+import { getBlobStorage, getUserBlobStorage } from "@/lib/storage/blob";
 import { publicOrigin } from "@/lib/site/gate";
 import {
   completeBigFile,
@@ -36,7 +36,7 @@ export async function PUT(req: NextRequest, context: Ctx) {
   if (data.length !== expected) {
     return NextResponse.json({ error: tErr("partSizeDoesNotMatch") }, { status: 400 });
   }
-  await getBlobStorage().put(partKey(file, part), data, "application/octet-stream");
+  await getUserBlobStorage(db, user.id).put(partKey(file, part), data, "application/octet-stream");
   return NextResponse.json({ ok: true });
 }
 
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest, context: Ctx) {
   if (!file) {
     return NextResponse.json({ error: tErr("uploadNotFound") }, { status: 404 });
   }
-  const done = await completeBigFile(db, getBlobStorage(), file);
+  const done = await completeBigFile(db, getUserBlobStorage(db, user.id), file);
   if (!done.ok) {
     return NextResponse.json({ error: done.error }, { status: 400 });
   }

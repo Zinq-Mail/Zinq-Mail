@@ -1,7 +1,7 @@
 import net from "node:net";
 import tls from "node:tls";
 import { getDb } from "../db";
-import { getBlobStorage } from "../storage/blob";
+import { getUserBlobStorage } from "../storage/blob";
 import { assertPublicHostAsync } from "../ssrf";
 import { importTargetFor, parseListFolders } from "./import-folders";
 import { importRawEmlMessage } from "./importer";
@@ -226,7 +226,6 @@ export interface RunImapMigrationInput {
  */
 export async function runImapMigration(input: RunImapMigrationInput): Promise<void> {
   const db = getDb();
-  const blob = getBlobStorage();
 
   const job = db
     .prepare("SELECT * FROM migration_jobs WHERE id = ?")
@@ -246,6 +245,7 @@ export async function runImapMigration(input: RunImapMigrationInput): Promise<vo
     | undefined;
 
   if (!job) throw new Error("Migration job not found");
+  const blob = getUserBlobStorage(db, job.user_id);
 
   let cursor: Record<string, number> = {};
   try {

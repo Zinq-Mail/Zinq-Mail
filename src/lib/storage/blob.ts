@@ -6,6 +6,7 @@ import {
   GetObjectCommand,
   DeleteObjectCommand,
 } from "@aws-sdk/client-s3";
+import type { DatabaseSync } from "node:sqlite";
 import type { DbAdapter } from "./db-adapter";
 
 export interface BlobStorage {
@@ -172,18 +173,26 @@ export function normalizeDataRegion(raw?: string | null): DataRegion {
   return (raw || "").trim().toLowerCase() === "eu" ? "eu" : "us";
 }
 
+/** The region in a Backblaze address (s3.eu-central-003.backblazeb2.com), or "". */
+function b2RegionOf(endpoint?: string): string {
+  return /\bs3\.([a-z0-9-]+)\.backblazeb2\.com/i.exec(endpoint || "")?.[1]?.toLowerCase() || "";
+}
+
 export function resolveS3RegionConfig(region: DataRegion) {
   if (region === "eu") {
     const bucket = process.env.ZINQ_S3_BUCKET_EU || process.env.ZINQ_S3_BUCKET;
     if (!bucket) return null;
+    // An EU bucket never lives at Backblaze's US address, so don't inherit it.
+    const mainEndpoint = process.env.ZINQ_S3_ENDPOINT || "";
+    const inherited = process.env.ZINQ_S3_BUCKET_EU && b2RegionOf(mainEndpoint) ? "" : mainEndpoint;
+    const endpoint =
+      process.env.ZINQ_S3_ENDPOINT_EU || inherited || DATA_REGIONS.eu.defaultEndpoint;
     return {
       bucket,
-      endpoint:
-        process.env.ZINQ_S3_ENDPOINT_EU ||
-        process.env.ZINQ_S3_ENDPOINT ||
-        DATA_REGIONS.eu.defaultEndpoint,
+      endpoint,
       region:
         process.env.ZINQ_S3_REGION_EU ||
+        b2RegionOf(endpoint) ||
         process.env.ZINQ_S3_REGION ||
         DATA_REGIONS.eu.b2Region,
       accessKeyId:
@@ -266,6 +275,22 @@ export function getBlobStorage(region?: DataRegion): BlobStorage {
     return globalForBlob.__zinqBlobReader;
   }
   return getRegionalBlobStorage(region);
+}
+
+/**
+ * Storage for one person's files: writes go to their organisation's region,
+ * reads and deletes also cover the other stores (older files, moved teams).
+ */
+export function getUserBlobStorage(db: DatabaseSync, userId: string): BlobStorage {
+  const org = db
+    .prepare("SELECT o.data_region FROM users u LEFT JOIN organisations o ON o.id = u.org_id WHERE u.id = ?")
+    .get(userId) as { data_region?: string | null } | undefined;
+  if (!org?.data_region) return getBlobStorage();
+  return new FallbackBlobStorage(getBlobStorage(normalizeDataRegion(org.data_region)), () => [
+    getDefaultBlobStorage(),
+    getBlobStorage("us"),
+    getBlobStorage("eu"),
+  ]);
 }
 
 function getDefaultBlobStorage(): BlobStorage {
