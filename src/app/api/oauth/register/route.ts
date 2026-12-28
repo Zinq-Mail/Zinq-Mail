@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { isValidRedirectUri, registerOAuthClient } from "@/lib/oauth/mcp-oauth";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -10,11 +11,20 @@ const CORS_HEADERS = {
 
 const registerSchema = z.object({
   client_name: z.string().max(120).optional(),
-  redirect_uris: z.array(z.string().min(1)).min(1).max(20),
-  token_endpoint_auth_method: z.string().optional(),
+  redirect_uris: z.array(z.string().min(1).max(2000)).min(1).max(20),
+  token_endpoint_auth_method: z.string().max(60).optional(),
 });
 
 export async function POST(req: NextRequest) {
+  // Open to everyone by design. The limit is generous because an AI assistant
+  // registers for all of its users from the same few addresses.
+  const rl = checkRateLimit(`oauth-register:${getClientIp(req.headers)}`, 100, 10 * 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "temporarily_unavailable", error_description: "Too many registrations. Try again later." },
+      { status: 429, headers: { ...CORS_HEADERS, "Retry-After": String(rl.retryAfterSec) } }
+    );
+  }
   const body = await req.json().catch(() => null);
   const parsed = registerSchema.safeParse(body);
   if (!parsed.success) {

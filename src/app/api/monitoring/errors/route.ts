@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { captureException } from "@/lib/monitoring/sentry";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { getPlatformActor } from "@/lib/superadmin-auth";
 
 export async function GET(req: NextRequest) {
@@ -31,8 +32,32 @@ const reportSchema = z.object({
   context: z.record(z.string(), z.unknown()).optional(),
 });
 
+// Anyone can send a report, so its size and number are limited: every report
+// is a stored row, and without a limit they could fill the disk.
+const MAX_REPORT_CHARS = 16_000;
+
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => null);
+  const perIp = checkRateLimit(`error-report:${getClientIp(req.headers)}`, 20, 60_000);
+  const overall = perIp.allowed ? checkRateLimit("error-report:all", 600, 60 * 60_000) : perIp;
+  if (!overall.allowed) {
+    return NextResponse.json(
+      { error: "Too many reports" },
+      { status: 429, headers: { "Retry-After": String(overall.retryAfterSec) } }
+    );
+  }
+  if (Number(req.headers.get("content-length") || 0) > MAX_REPORT_CHARS) {
+    return NextResponse.json({ error: "Report too large" }, { status: 413 });
+  }
+  const raw = await req.text().catch(() => "");
+  if (raw.length > MAX_REPORT_CHARS) {
+    return NextResponse.json({ error: "Report too large" }, { status: 413 });
+  }
+  let body: unknown = null;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    // Answered below as an invalid report.
+  }
   const parsed = reportSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid error payload" }, { status: 400 });
