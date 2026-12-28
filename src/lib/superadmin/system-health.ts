@@ -71,9 +71,14 @@ async function backups(): Promise<HealthCheck> {
       listS3Backups(),
       new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timed out")), 6000)),
     ]);
-    const last = list[0]?.lastModified;
-    if (!last) return { key: "backup", label: "Backups", state: "down", detail: "No backups found" };
-    const hours = Math.round((Date.now() - Date.parse(last)) / 3600000);
+    if (!list.length) return { key: "backup", label: "Backups", state: "down", detail: "No backups found" };
+    // Each region has its own bucket, so the one that is furthest behind counts.
+    const latest = new Map<string, number>();
+    for (const b of list) {
+      const bucket = b.uri.split("/")[2];
+      latest.set(bucket, Math.max(latest.get(bucket) || 0, Date.parse(b.lastModified || "") || 0));
+    }
+    const hours = Math.round((Date.now() - Math.min(...latest.values())) / 3600000);
     return {
       key: "backup",
       label: "Backups",

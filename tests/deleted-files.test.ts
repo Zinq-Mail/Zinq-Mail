@@ -208,6 +208,21 @@ test("backups older than 29 days go, but the newest 7 always stay", async () => 
   for (let d = 100; d < 110; d++) put("backups", name(d), new Date(Date.now() - d * DAY));
   assert.equal(await eraseOldBackups(store, "backups/"), 3);
   assert.equal(Object.keys(buckets.backups).length, 7);
+
+  // Backups with every team in them go once there is a week of backups by region.
+  const at = (d: number, region = "") => {
+    const day = new Date(Date.now() - d * DAY);
+    put("backups", `backups/zinq-backup-${region}${day.toISOString().slice(0, 19).replace(/[:.]/g, "-")}.tar.gz`, day);
+  };
+  buckets.backups = {};
+  for (let d = 6; d < 20; d++) at(d);
+  for (let d = 0; d < 6; d++) at(d, "us-");
+  for (let i = 1; i < 5; i++) at(i / 1000, "us-"); // more backups on one night don't count as more nights
+  assert.equal(await eraseOldBackups(store, "backups/"), 0);
+  at(6, "us-");
+  assert.equal(await eraseOldBackups(store, "backups/"), 14);
+  assert.ok(Object.keys(buckets.backups).every((k) => k.includes("zinq-backup-us-")));
+  assert.equal(Object.keys(buckets.backups).length, 11);
 });
 
 test("self-hosted Zinq keeps its own rules: nothing is listed or erased", async () => {

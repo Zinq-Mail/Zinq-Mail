@@ -40,6 +40,18 @@ docker compose --profile postgres up -d --build
 
 Open the web app, create the first mailbox (it becomes the owner), and open **Domains & DNS** to add your DNS records. Put Caddy or Nginx in front of port 3000 for HTTPS; see the [production guide](https://zinqmail.com/docs/docker-production).
 
+### Backups on Zinq Cloud
+
+On Zinq Cloud (`ZINQ_EDITION=cloud` with PostgreSQL) every night makes two backups of the same moment: `zinq-backup-us-<time>` with the US teams in the US bucket, and `zinq-backup-eu-<time>` with the EU teams, plus Zinq's own shared records, in the EU bucket. The server also keeps the whole database for 7 days.
+
+```bash
+docker compose exec backup npx tsx scripts/backup.ts list-s3
+# Everything back: the US and EU backup of the same night, in any order
+docker compose exec backup npx tsx scripts/backup.ts restore s3://<us-bucket>/<file> s3://<eu-bucket>/<file>
+```
+
+One of them alone restores only that region's teams, so it is refused while the database still holds teams of the other region.
+
 ## Local Development
 
 Requires **Node.js 22.5+** (for the built-in `node:sqlite` used when `DATABASE_URL` is not set).

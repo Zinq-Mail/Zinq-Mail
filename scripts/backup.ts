@@ -1,8 +1,7 @@
 import {
   createBackup,
   listS3Backups,
-  restoreBackup,
-  restoreFromS3,
+  restoreAny,
   runNightlyBackup,
   uploadBackupToS3,
   verifyBackup,
@@ -14,6 +13,9 @@ function usage() {
 Usage:
   npm run backup -- [--out <archive.tar.gz>] [--no-storage] [--s3]
   npm run restore -- <archive.tar.gz | s3://bucket/key.tar.gz> [--force]
+  npm run restore -- <US backup> <EU backup> [--different-nights]
+                     Zinq Cloud: both backups of one night are the whole database.
+  npm run restore -- <US or EU backup> [--one-region-only]
   tsx scripts/backup.ts verify <archive.tar.gz>
   tsx scripts/backup.ts list-s3
   tsx scripts/backup.ts nightly [--require-s3]
@@ -73,7 +75,7 @@ async function main() {
       return;
     }
     for (const item of items) {
-      console.log(`${item.lastModified || ""}  ${item.size}B  ${item.key}`);
+      console.log(`${item.lastModified || ""}  ${item.size}B  ${item.uri}`);
     }
     return;
   }
@@ -96,15 +98,16 @@ async function main() {
   }
 
   if (cmd === "restore") {
-    const target = args[1];
-    if (!target) {
-      console.error("Missing archive path or s3:// URI");
+    const sources = args.slice(1).filter((a) => !a.startsWith("--"));
+    if (!sources.length || sources.length > 2) {
+      console.error("Give one archive or s3:// address, or the US and EU backup of the same night");
       process.exit(1);
     }
-    const force = args.includes("--force");
-    const res = target.startsWith("s3://")
-      ? await restoreFromS3(target, { force })
-      : restoreBackup(target, { force });
+    const res = await restoreAny(sources, {
+      force: args.includes("--force"),
+      oneRegionOnly: args.includes("--one-region-only"),
+      differentNights: args.includes("--different-nights"),
+    });
     console.log(`[Zinq Restore] Restored DB -> ${res.restoredDb}`);
     console.log(`[Zinq Restore] Restored storage files: ${res.restoredFiles}`);
     return;
