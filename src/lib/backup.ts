@@ -11,7 +11,7 @@ import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { getDatabaseDriver, getDatabaseUrl, getDbPath } from "./db";
-import { s3EncryptionParams } from "./storage/blob";
+import { mainS3Config, resolveS3RegionConfig, s3EncryptionParams } from "./storage/blob";
 
 export interface BackupManifest {
   version: 1;
@@ -314,13 +314,15 @@ export interface BackupS3Config {
 }
 
 export function getBackupS3Config(): BackupS3Config | null {
+  const main = mainS3Config();
   const bucket = (
+    process.env.ZINQ_BACKUP_S3_BUCKET_US ||
     process.env.ZINQ_BACKUP_S3_BUCKET ||
-    process.env.ZINQ_S3_BUCKET ||
+    main?.bucket ||
     ""
   ).trim();
-  const accessKeyId = (process.env.ZINQ_S3_ACCESS_KEY_ID || "").trim();
-  const secretAccessKey = (process.env.ZINQ_S3_SECRET_ACCESS_KEY || "").trim();
+  const accessKeyId = main?.accessKeyId || "";
+  const secretAccessKey = main?.secretAccessKey || "";
   if (!bucket || !accessKeyId || !secretAccessKey) {
     return null;
   }
@@ -328,13 +330,29 @@ export function getBackupS3Config(): BackupS3Config | null {
   const prefix = prefixRaw.endsWith("/") ? prefixRaw : `${prefixRaw}/`;
   return {
     bucket,
-    endpoint:
-      process.env.ZINQ_S3_ENDPOINT?.trim() ||
-      "https://s3.us-west-004.backblazeb2.com",
-    region: process.env.ZINQ_S3_REGION?.trim() || "us-west-004",
+    endpoint: main?.endpoint || "https://s3.us-west-004.backblazeb2.com",
+    region: main?.region || "us-west-004",
     accessKeyId,
     secretAccessKey,
     prefix,
+  };
+}
+
+/** The EU copy of the nightly backup: ZINQ_BACKUP_S3_BUCKET_EU, opened with the EU storage key. */
+export function getEuBackupS3Config(): BackupS3Config | null {
+  const bucket = (process.env.ZINQ_BACKUP_S3_BUCKET_EU || "").trim();
+  const eu = (process.env.ZINQ_S3_BUCKET_EU || "").trim() ? resolveS3RegionConfig("eu") : null;
+  if (!bucket || !eu?.accessKeyId || !eu.secretAccessKey) return null;
+  const main = getBackupS3Config();
+  if (main && main.bucket === bucket && main.endpoint === eu.endpoint) return null;
+  const prefixRaw = (process.env.ZINQ_BACKUP_S3_PREFIX || "backups/").trim();
+  return {
+    bucket,
+    endpoint: eu.endpoint,
+    region: eu.region,
+    accessKeyId: eu.accessKeyId,
+    secretAccessKey: eu.secretAccessKey,
+    prefix: prefixRaw.endsWith("/") ? prefixRaw : `${prefixRaw}/`,
   };
 }
 
@@ -352,12 +370,12 @@ function createS3Client(cfg: BackupS3Config): S3Client {
 
 export async function uploadBackupToS3(
   archivePath: string,
-  customKey?: string
+  customKey?: string,
+  cfg: BackupS3Config | null = getBackupS3Config()
 ): Promise<{ bucket: string; key: string; uri: string }> {
-  const cfg = getBackupS3Config();
   if (!cfg) {
     throw new Error(
-      "Backblaze B2 backup is not configured. Set ZINQ_S3_BUCKET, ZINQ_S3_ACCESS_KEY_ID, and ZINQ_S3_SECRET_ACCESS_KEY."
+      "Backblaze B2 backup is not configured. Set ZINQ_S3_BUCKET_US, ZINQ_S3_ACCESS_KEY_ID_US, and ZINQ_S3_SECRET_ACCESS_KEY_US."
     );
   }
   const client = createS3Client(cfg);
@@ -407,15 +425,18 @@ export async function downloadBackupFromS3(
   if (!cfg) {
     throw new Error("Backblaze B2 backup is not configured.");
   }
+  let store = cfg;
   let bucket = cfg.bucket;
   let key = s3UriOrKey;
   const s3Match = s3UriOrKey.match(/^s3:\/\/([^/]+)\/(.+)$/);
   if (s3Match) {
     bucket = s3Match[1];
     key = s3Match[2];
+    const eu = getEuBackupS3Config();
+    if (eu && bucket === eu.bucket && bucket !== cfg.bucket) store = eu;
   }
 
-  const client = createS3Client(cfg);
+  const client = createS3Client(store);
   const res = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
   if (!res.Body) {
     throw new Error(`Empty response downloading s3://${bucket}/${key}`);
@@ -452,9 +473,26 @@ export async function runNightlyBackup(options?: {
   const { archivePath, manifest } = createBackup();
   let s3Result: { bucket: string; key: string; uri: string } | null = null;
   const cfg = getBackupS3Config();
+  // One region failing must not stop the copy to the other.
+  const failures: string[] = [];
   if (cfg) {
-    s3Result = await uploadBackupToS3(archivePath);
-  } else if (options?.requireS3) {
+    try {
+      s3Result = await uploadBackupToS3(archivePath);
+    } catch (err) {
+      failures.push(`main copy: ${err instanceof Error ? err.message : err}`);
+    }
+  }
+  let s3EuResult: { bucket: string; key: string; uri: string } | null = null;
+  const euCfg = getEuBackupS3Config();
+  if (euCfg) {
+    try {
+      s3EuResult = await uploadBackupToS3(archivePath, undefined, euCfg);
+    } catch (err) {
+      failures.push(`EU copy: ${err instanceof Error ? err.message : err}`);
+    }
+  }
+  if (failures.length) throw new Error(`Backup upload failed (${failures.join("; ")})`);
+  if (!cfg && !euCfg && options?.requireS3) {
     throw new Error("Backblaze B2 backup is not configured.");
   }
 
@@ -474,5 +512,5 @@ export async function runNightlyBackup(options?: {
     }
   }
 
-  return { archivePath, manifest, s3: s3Result };
+  return { archivePath, manifest, s3: s3Result, s3Eu: s3EuResult };
 }

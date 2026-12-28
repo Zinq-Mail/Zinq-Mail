@@ -1,4 +1,5 @@
 import { removeMailbox } from "../account/remove-mailbox";
+import { getBackupS3Config } from "../backup";
 import crypto from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { recordAuditEvent } from "../../../ee/src/audit";
@@ -242,9 +243,7 @@ export function getComplianceReport(db: DatabaseSync, orgId: string) {
       activeDlpRules: dlpCount.cnt,
       activeScimTokens: scimCount.cnt,
       clamavConfigured: Boolean(process.env.ZINQ_CLAMAV_HOST?.trim()),
-      s3BackupsConfigured: Boolean(
-        process.env.ZINQ_BACKUP_S3_BUCKET || process.env.ZINQ_S3_BUCKET
-      ),
+      s3BackupsConfigured: Boolean(getBackupS3Config()),
     },
   };
 }
