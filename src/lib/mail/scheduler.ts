@@ -2,6 +2,9 @@ import { canSendAsDelegate } from "./delegation";
 import { canSendAs } from "./mail-auth";
 import crypto from "node:crypto";
 import { getDb } from "../db";
+import { replaceDraftAttachments } from "./draft-files";
+import { inlineImagesFromSent, inlineImagesToDraftFiles } from "./quote";
+import { hasStorageCapacity } from "./message-cleanup";
 import { sendEmail } from "./sender";
 import { recordContactInteraction } from "../contacts";
 
@@ -136,7 +139,7 @@ async function returnFailedSendToDrafts(
 ): Promise<void> {
   const userId = row.user_id as string;
   const draftId = crypto.randomUUID();
-  const text = (row.text_body as string) || "";
+  const { body: text, images } = inlineImagesFromSent((row.text_body as string) || "", (row.html_body as string) || "");
   db.prepare(
     `INSERT INTO messages (
       id, user_id, thread_id, folder, from_email, from_name,
@@ -158,6 +161,19 @@ async function returnFailedSendToDrafts(
     (row.html_body as string) || "",
     (row.in_reply_to as string) || ""
   );
+  try {
+    const files = [
+      ...(JSON.parse((row.attachments_json as string) || "[]") as NonNullable<ScheduleInput["attachments"]>),
+      ...inlineImagesToDraftFiles(text, images),
+    ];
+    const bytes = files.reduce((n, f) => n + Math.floor((f.contentBase64.length * 3) / 4), 0);
+    // The same limits as saving a draft. An email with a virus comes back without its files.
+    if (files.length && bytes <= 25 * 1024 * 1024 && !/malware|virus/i.test(reason) && hasStorageCapacity(db, userId, bytes).ok) {
+      await replaceDraftAttachments(db, userId, draftId, files);
+    }
+  } catch (err) {
+    console.error("[Zinq Scheduler] a failed send went back to Drafts without its files:", err);
+  }
   const to = JSON.parse((row.to_emails as string) || "[]") as string[];
   const { deliverBounceNotice } = await import("./bounce-notice");
   await deliverBounceNotice(db, {

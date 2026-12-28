@@ -402,6 +402,24 @@ export function inlineImagesToDraftFiles(
     }));
 }
 
+/**
+ * The other way round, for a queued email that goes back to Drafts: its pictures
+ * sit in the HTML, and the text only has a note where each one was.
+ */
+export function inlineImagesFromSent(text: string, html: string): { body: string; images: Map<number, InlineImage> } {
+  const images = new Map<number, InlineImage>();
+  const order: number[] = [];
+  for (const m of html.matchAll(/<img data-zinq-img="(\d+)" src="data:(image\/(?:png|jpe?g|gif|webp));base64,([^"]+)"/gi)) {
+    order.push(Number(m[1]));
+    images.set(Number(m[1]), { contentType: m[2], contentBase64: m[3] });
+  }
+  const notes = [...text.matchAll(/\[image: ([^\]\n]*)\]/g)];
+  // Without one note per picture their places aren't certain, so nothing is guessed.
+  if (!order.length || notes.length < order.length) return { body: text, images: new Map() };
+  let at = 0;
+  return { body: text.replace(/\[image: ([^\]\n]*)\]/g, (note, alt: string) => (at < order.length ? inlineImageToken(alt, order[at++]) : note)), images };
+}
+
 /** Splits a reopened draft's files into normal files and its in-text pictures. */
 export function splitDraftFiles<T extends { filename: string; contentType: string; contentBase64: string }>(
   files: T[]

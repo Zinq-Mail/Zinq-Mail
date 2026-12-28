@@ -85,18 +85,20 @@ test("send: a queued send that fails goes back to Drafts with a notice", async (
     cc: [],
     bcc: [],
     subject: "Holiday photos",
-    textBody: "See attached",
-    htmlBody: "<p>See attached</p>",
+    textBody: "See [image: cat.png] attached",
+    htmlBody: '<p>See <img data-zinq-img="2" src="data:image/png;base64,iVBORw0KGgo=" alt="cat.png" style="max-width:100%;height:auto" /> attached</p>',
     attachments: [{ filename: "run.exe", contentType: "application/octet-stream", size: 3, contentBase64: "AAAA" }],
     sendAt: new Date(Date.now() - 1000).toISOString(),
     kind: "undo",
   });
   await sched.processDueScheduledMessages(5);
   const draft = db
-    .prepare("SELECT subject, text_body FROM messages WHERE user_id = ? AND folder = 'drafts'")
-    .get(userId) as { subject: string; text_body: string } | undefined;
+    .prepare("SELECT id, subject, text_body FROM messages WHERE user_id = ? AND folder = 'drafts'")
+    .get(userId) as { id: string; subject: string; text_body: string } | undefined;
   assert.equal(draft?.subject, "Holiday photos");
-  assert.equal(draft?.text_body, "See attached");
+  assert.equal(draft?.text_body, "See ![cat.png](zinq-img:2) attached", "the picture is back in its place");
+  const files = db.prepare("SELECT filename FROM attachments WHERE message_id = ? ORDER BY filename").all(draft!.id) as Array<{ filename: string }>;
+  assert.deepEqual(files.map((f) => f.filename), ["run.exe", "zinq-inline-2.png"]);
   const notice = db
     .prepare("SELECT subject FROM messages WHERE user_id = ? AND folder = 'inbox'")
     .get(userId) as { subject: string } | undefined;
