@@ -76,6 +76,12 @@ export function s3EncryptionParams(endpoint?: string): { ServerSideEncryption?: 
   return {};
 }
 
+/** Told about every file deleted from S3 storage (see deleted-files.ts). */
+const globalForDeletes = globalThis as unknown as { __zinqDeleteRecorder?: (key: string) => void };
+export function setBlobDeleteRecorder(recorder: ((key: string) => void) | undefined) {
+  globalForDeletes.__zinqDeleteRecorder = recorder;
+}
+
 export class S3BlobStorage implements BlobStorage {
   readonly driver = "s3" as const;
   readonly location: string;
@@ -136,6 +142,8 @@ export class S3BlobStorage implements BlobStorage {
   }
 
   async delete(key: string): Promise<void> {
+    // Written down first: if storage is down now, the daily job still erases it.
+    globalForDeletes.__zinqDeleteRecorder?.(key);
     try {
       await this.client.send(
         new DeleteObjectCommand({
@@ -239,6 +247,36 @@ export function resolveS3RegionConfig(region: DataRegion) {
     endpoint: cfg.endpoint || DATA_REGIONS[region].defaultEndpoint,
     region: cfg.region || DATA_REGIONS[region].b2Region,
   };
+}
+
+/** One S3 client per bucket that holds mail files, for the job that erases deleted files. */
+export function regionalS3Clients(): Array<{ region: string; bucket: string; client: S3Client }> {
+  const seen = new Set<string>();
+  const out: Array<{ region: string; bucket: string; client: S3Client }> = [];
+  for (const [region, cfg] of [
+    ["us", resolveS3RegionConfig("us")],
+    ["eu", resolveS3RegionConfig("eu")],
+    ["us", mainS3Config()],
+  ] as const) {
+    if (!cfg) continue;
+    const place = `${(cfg.endpoint || "").replace(/\/+$/, "")}|${cfg.bucket}`;
+    if (seen.has(place)) continue;
+    seen.add(place);
+    out.push({
+      region,
+      bucket: cfg.bucket,
+      client: new S3Client({
+        region: cfg.region || "auto",
+        endpoint: cfg.endpoint || undefined,
+        forcePathStyle: Boolean(cfg.endpoint),
+        credentials:
+          cfg.accessKeyId && cfg.secretAccessKey
+            ? { accessKeyId: cfg.accessKeyId, secretAccessKey: cfg.secretAccessKey }
+            : undefined,
+      }),
+    });
+  }
+  return out;
 }
 
 const globalForBlob = globalThis as unknown as {

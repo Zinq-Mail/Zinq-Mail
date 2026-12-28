@@ -11,6 +11,7 @@ import {
 } from "./storage/postgres-adapter";
 import { runMigrations } from "./migrations";
 import { getBlobStorage, migrateBase64Attachments } from "./storage/blob";
+import { trackDeletedFiles } from "./storage/deleted-files";
 import {
   getDefaultLabelsForAccountType,
   getLabelAccountTypeForOrg,
@@ -129,6 +130,7 @@ export function getDb(): DatabaseSync {
     const dbCompat = adapter.asDatabaseSync();
     globalForDb.__zinqDb = dbCompat;
     globalForDb.__zinqAdapter = adapter;
+    trackDeletedFiles(dbCompat);
     return dbCompat;
   }
 
@@ -139,6 +141,7 @@ export function getDb(): DatabaseSync {
   const adapter = initDatabase(db);
   globalForDb.__zinqDb = db;
   globalForDb.__zinqAdapter = adapter;
+  trackDeletedFiles(db);
   return db;
 }
 

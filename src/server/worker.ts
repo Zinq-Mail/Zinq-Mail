@@ -151,6 +151,16 @@ async function main() {
           purgeDueOrgDeletions(getDb(), new Date(), removeMailgunDomain, mayErasePlanEnded)
         );
       }
+      // Once a day: erase files deleted 29 days ago, with their old versions.
+      if (tickCount % 17280 === 1) {
+        await runStep("deleted files", async () => {
+          const { eraseDeletedFiles } = await import("../lib/storage/deleted-files");
+          const r = await eraseDeletedFiles(getDb());
+          if (r.recorded || r.erased || r.kept || r.failed) {
+            console.log(`[Zinq Storage] deleted files: ${r.recorded} newly listed, ${r.erased} erased, ${r.kept} still in use, ${r.failed} to retry`);
+          }
+        });
+      }
       // Every hour in the first week of a month: monthly privacy emails (each sent once).
       if (tickCount % 720 === 1) {
         await runStep("privacy reports", () => runPrivacyReportSweep(getDb()));
