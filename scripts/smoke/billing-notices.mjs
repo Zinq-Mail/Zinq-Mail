@@ -97,11 +97,11 @@ const free = await req("POST", "/api/free/signup", { name: "Personal Notice", us
 check("free sign-up", free.status === 201, free.status);
 const userId = free.data?.user?.id;
 const psub = `sub_p_${stamp}`;
-await webhook({ id: `evp_${stamp}_1`, eventType: "checkout.completed", object: { object: "checkout", subscription: { id: psub, status: "active" }, customer: { id: `cusp_${stamp}` }, product: { id: "prod_personal_m" }, metadata: { kind: "personal", userId }, current_period_end_date: "2027-01-10T00:00:00.000Z" } });
+await webhook({ id: `evp_${stamp}_1`, eventType: "checkout.completed", object: { object: "checkout", subscription: { id: psub, status: "active" }, customer: { id: `cusp_${stamp}` }, product: { id: "prod_personal_y" }, metadata: { kind: "personal", userId }, current_period_end_date: "2027-01-10T00:00:00.000Z" } });
 for (const n of [2, 3]) {
-  await webhook({ id: `evp_${stamp}_${n}`, eventType: "subscription.past_due", object: { object: "subscription", id: psub, customer: { id: `cusp_${stamp}` }, product: { id: "prod_personal_m" }, current_period_end_date: "2027-01-10T00:00:00.000Z" } });
+  await webhook({ id: `evp_${stamp}_${n}`, eventType: "subscription.past_due", object: { object: "subscription", id: psub, customer: { id: `cusp_${stamp}` }, product: { id: "prod_personal_y" }, current_period_end_date: "2027-01-10T00:00:00.000Z" } });
 }
-await webhook({ id: `evp_${stamp}_4`, eventType: "subscription.canceled", object: { object: "subscription", id: psub, customer: { id: `cusp_${stamp}` }, product: { id: "prod_personal_m" } } });
+await webhook({ id: `evp_${stamp}_4`, eventType: "subscription.canceled", object: { object: "subscription", id: psub, customer: { id: `cusp_${stamp}` }, product: { id: "prod_personal_y" } } });
 await sleep(500);
 check("Personal payment failed: once in the mailbox", (await inbox(userId, "Your Zinq Personal payment didn")).length === 1);
 check("Personal cancelled: once in the mailbox", (await inbox(userId, "Zinq Personal is cancelled")).length === 1);

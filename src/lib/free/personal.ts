@@ -1,5 +1,5 @@
 /**
- * Zinq Free and Zinq Personal ($2/month): the two tiers for individuals in
+ * Zinq Free and Zinq Personal ($24/year): the two tiers for individuals in
  * the shared Zinq Free organization. Everyone there is "free" unless they
  * have an active Personal subscription in `personal_plans`.
  *
@@ -38,6 +38,8 @@ export const TIER_LIMITS: Record<
   personal: { storageBytes: 10 * GB, attachmentBytes: 25 * MB, extraAliases: 5, footer: false, mailApps: true },
 };
 
+/** Sold by the year only; shown to people as a price per month. */
+export const PERSONAL_PRICE_YEARLY_USD = 24;
 export const PERSONAL_PRICE_MONTHLY_USD = 2;
 export const PERSONAL_ALIAS_TYPE = "personal";
 

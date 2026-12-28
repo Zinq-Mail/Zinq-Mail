@@ -3,7 +3,7 @@
 One codebase, three editions, chosen with `ZINQ_EDITION`:
 
 1. **Self-hosted** (`community`): free under AGPL-3.0, on your own server.
-2. **Zinq Free** (`free`): a personal address on `@zinqmail.app` or `@zinq.im`, with a $2/month upgrade.
+2. **Zinq Free** (`free`): a personal address on `@zinqmail.app` or `@zinq.im`, with a $2/month upgrade, billed yearly.
 3. **Zinq Cloud** (`cloud`): hosted email for teams on their own domain, at one flat price per team size.
 
 ## Done

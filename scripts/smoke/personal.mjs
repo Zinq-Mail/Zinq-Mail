@@ -1,6 +1,6 @@
-// Zinq Free limits and the $2/month Zinq Personal upgrade, end to end with fake Creem.
+// Zinq Free limits and the $24/year Zinq Personal upgrade, end to end with fake Creem.
 // Needs free signups open (see README), fake-services.mjs, IMAP on 2143, SMTP on 2525,
-// and CREEM_PRODUCT_PERSONAL_MONTHLY=prod_personal_m.
+// CREEM_PRODUCT_PERSONAL_YEARLY=prod_personal_y and CREEM_PRODUCT_PERSONAL_MONTHLY=prod_personal_m.
 // Usage: node personal.mjs http://localhost:3005
 import crypto from "node:crypto";
 import net from "node:net";
@@ -54,7 +54,7 @@ const userId = (await req(c, "GET", "/api/auth/me")).data?.user?.id;
 
 let p = await req(c, "GET", "/api/free/personal");
 check("starts on Free", p.data?.tier === "free" && p.data?.checkoutReady === true, JSON.stringify(p.data).slice(0, 120));
-check("Free: no IMAP", (await imapLogin(email, PASS)) === false);
+check("Free: IMAP works", (await imapLogin(email, PASS)) === true);
 check("Free: held address refuses mail", rcptRefused(await smtpRcpt(held)));
 let r = await req(c, "POST", "/api/free/personal/aliases", { name: `x${stamp}`, domain: "zinqmail.app" });
 check("Free: no extra aliases", r.status === 403, r.status);
@@ -71,11 +71,11 @@ check("Free: footer added", /Sent with Zinq Mail/.test(JSON.stringify(sentFull |
 r = await req(c, "POST", "/api/free/personal", { action: "checkout" });
 check("checkout link", r.status === 200 && /creem\.test/.test(r.data?.url || ""), r.status + " " + JSON.stringify(r.data));
 const fakeLog = fs.existsSync("/tmp/fake.log") ? fs.readFileSync("/tmp/fake.log", "utf8") : "";
-check("checkout uses Personal product and user", fakeLog.includes("prod_personal_m") && fakeLog.includes(`"userId":"${userId}"`), "fake log");
+check("checkout uses the yearly Personal product and user", fakeLog.includes("prod_personal_y") && fakeLog.includes(`"userId":"${userId}"`), "fake log");
 
 // A Personal payment must not touch the shared Free org.
 const sub = `sub_p_${stamp}`, cus = `cus_p_${stamp}`;
-r = await webhook({ id: `evt_${stamp}_1`, eventType: "checkout.completed", object: { object: "checkout", customer: cus, product: "prod_personal_m", subscription: { id: sub, current_period_end_date: new Date(Date.now() + 30 * 864e5).toISOString() }, metadata: { kind: "personal", userId } } });
+r = await webhook({ id: `evt_${stamp}_1`, eventType: "checkout.completed", object: { object: "checkout", customer: cus, product: "prod_personal_y", subscription: { id: sub, current_period_end_date: new Date(Date.now() + 365 * 864e5).toISOString() }, metadata: { kind: "personal", userId } } });
 check("webhook accepted", r.status === 200 && r.data?.handled === true, JSON.stringify(r.data));
 p = await req(c, "GET", "/api/free/personal");
 check("now Personal", p.data?.tier === "personal" && p.data?.canManage === true, JSON.stringify(p.data).slice(0, 120));
@@ -98,13 +98,13 @@ r = await req(c, "GET", "/api/admin/users");
 check("Personal: still no admin powers", r.status === 403, r.status);
 
 // Ends: back to Free, aliases held, nobody else can take them.
-r = await webhook({ id: `evt_${stamp}_2`, eventType: "subscription.canceled", object: { object: "subscription", id: sub, customer: cus, product: "prod_personal_m" } });
+r = await webhook({ id: `evt_${stamp}_2`, eventType: "subscription.canceled", object: { object: "subscription", id: sub, customer: cus, product: "prod_personal_y" } });
 check("cancel webhook", r.status === 200 && r.data?.handled === true, JSON.stringify(r.data));
 p = await req(c, "GET", "/api/free/personal");
 check("back to Free", p.data?.tier === "free", p.data?.tier);
 check("Free again: held refuses", rcptRefused(await smtpRcpt(held)));
 check("Free again: alias held, refuses", rcptRefused(await smtpRcpt(`pa0${stamp}@zinqmail.app`)));
-check("Free again: no IMAP", (await imapLogin(email, PASS)) === false);
+check("Free again: IMAP works", (await imapLogin(email, PASS)) === true);
 
 let pass = 0;
 for (const [n, ok, i] of out) { console.log(`${ok ? "PASS" : "FAIL"}  ${n}${ok ? "" : "  -> " + i}`); if (ok) pass++; }

@@ -16,6 +16,7 @@ import { sendRequest } from "@/lib/client-request";
 interface PersonalInfo {
   tier: "free" | "personal";
   priceMonthlyUsd: number;
+  priceYearlyUsd: number;
   periodEnd: string | null;
   cancelAtPeriodEnd: boolean;
   canManage: boolean;
@@ -237,7 +238,7 @@ export function SectionAddresses({
               {personalBusy ? t("opening") : personal.checkoutReady ? t("upgradeToPersonal") : t("comingSoon")}
             </button>
             {personalError && <Notice tone="err" className="w-full">{personalError}</Notice>}
-            <div className="w-full text-[13px] text-[var(--env-muted)]">{t("paymentsAreNotRefundedYou")}</div>
+            <div className="w-full text-[13px] text-[var(--env-muted)]">{t("paymentsAreNotRefundedYou", { priceYearlyUsd: personal.priceYearlyUsd })}</div>
           </div>
         </SettingCard>
       )}

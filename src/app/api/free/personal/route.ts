@@ -8,11 +8,12 @@ import {
   listPersonalAliases,
   personalCheckoutSuccessUrl,
   PERSONAL_PRICE_MONTHLY_USD,
+  PERSONAL_PRICE_YEARLY_USD,
   TIER_LIMITS,
 } from "@/lib/free/personal";
 import { getErrorT } from "@/lib/i18n-errors";
 
-/** Zinq Personal ($2/month) status for the signed-in Free user. */
+/** Zinq Personal ($24/year) status for the signed-in Free user. */
 export async function GET() {
   const tErr = await getErrorT();
   const user = await getSessionUser();
@@ -24,6 +25,7 @@ export async function GET() {
   return NextResponse.json({
     tier,
     priceMonthlyUsd: PERSONAL_PRICE_MONTHLY_USD,
+    priceYearlyUsd: PERSONAL_PRICE_YEARLY_USD,
     limits: TIER_LIMITS,
     periodEnd: plan?.current_period_end ?? null,
     cancelAtPeriodEnd: Boolean(plan?.cancel_at_period_end),

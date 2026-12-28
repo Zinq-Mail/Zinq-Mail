@@ -9,7 +9,9 @@ process.env.ZINQ_DB_PATH = path.join(tmpDir, "zinq.db");
 
 import { getDb } from "../src/lib/db";
 import { claimNotice, runBillingNoticeSweep, sendClaimedPlanNotice, sendWebhookBillingNotice } from "../src/lib/billing/notices";
-import { handleCreemWebhookEvent } from "../src/lib/cloud/creem";
+import { getPersonalProductId, handleCreemWebhookEvent } from "../src/lib/cloud/creem";
+import { FREE_ORG_ID } from "../src/lib/free/constants";
+import { getPersonalPlan, savePersonalPlan } from "../src/lib/free/personal";
 import { saveOrgContact } from "../src/lib/cloud/signup-verify";
 
 test("billing notice: claimed once per subject, kind and period", () => {
@@ -134,4 +136,35 @@ test("trial reminders reach the inbox once, and not when already sent the old wa
   await runBillingNoticeSweep(db);
   assert.equal(inbox("orgsoon-owner").length, 1);
   assert.equal(inbox("orgtold-owner").length, 0);
+});
+
+test("Personal: sold yearly, and people who already pay monthly keep their plan", async () => {
+  process.env.CREEM_PRODUCT_PERSONAL_YEARLY = "prod_py";
+  process.env.CREEM_PRODUCT_PERSONAL_MONTHLY = "prod_pm";
+  try {
+    assert.equal(getPersonalProductId(), "prod_py", "checkout sells the yearly product");
+    const db = getDb();
+    db.prepare("INSERT OR IGNORE INTO organisations (id, name, slug, billing_status, plan_id) VALUES (?, 'Free', 'zinq-free-test', 'active', 'free')").run(FREE_ORG_ID);
+    db.prepare("INSERT INTO domains (id, name, dkim_public_key, dkim_private_key, org_id) VALUES ('dom-free', 'free.test', 'pub', 'priv', ?)").run(FREE_ORG_ID);
+    for (const [id, product] of [["p-year", "prod_py"], ["p-month", "prod_pm"]]) {
+      db.prepare("INSERT INTO users (id, email, name, password_hash, role, org_id, domain_id, status) VALUES (?, ?, 'P', 'x', 'member', ?, 'dom-free', 'active')").run(id, `${id}@free.test`, FREE_ORG_ID);
+      savePersonalPlan(db, id, { status: "inactive", customerId: `cus-${id}` });
+      // No metadata, as in a renewal: the product and customer alone must be enough.
+      const res = handleCreemWebhookEvent(db, {
+        id: `evt-${id}`,
+        eventType: "subscription.paid",
+        object: { id: `sub-${id}`, product: { id: product }, customer: { id: `cus-${id}` }, current_period_end_date: "2099-01-01T00:00:00.000Z" },
+      } as never);
+      assert.equal(res.userId, id, product);
+      assert.equal(getPersonalPlan(db, id)?.status, "active", product);
+      await sendWebhookBillingNotice(db, "subscription.paid", { userId: id, subscriptionId: `sub-${id}`, activated: res.personalActivated });
+      await sendWebhookBillingNotice(db, "subscription.past_due", { userId: id, subscriptionId: `sub-${id}`, periodEnd: "2099-01-01" });
+    }
+    const mails = inbox("p-year");
+    assert.match(mails[0].text_body, /\$24 a year/);
+    assert.doesNotMatch(mails[1].text_body, /\$/, "the failed payment email names no amount: it can be monthly or yearly");
+  } finally {
+    delete process.env.CREEM_PRODUCT_PERSONAL_YEARLY;
+    delete process.env.CREEM_PRODUCT_PERSONAL_MONTHLY;
+  }
 });

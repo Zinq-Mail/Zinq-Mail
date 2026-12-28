@@ -391,7 +391,7 @@ export function handleCreemWebhookEvent(
     return { handled: addon.handled, eventType };
   }
 
-  // Zinq Personal ($2/month) belongs to one person, not an organization.
+  // Zinq Personal belongs to one person, not an organization.
   // Checked first, so a Personal payment can never upgrade the shared Free org.
   const personal = handlePersonalEvent(db, eventType, obj, { subscriptionId, customerId, productId, periodEnd });
   if (personal) {
@@ -490,8 +490,15 @@ export function handleCreemWebhookEvent(
   return { handled: false, eventType, orgId };
 }
 
+/** The product new Personal customers buy: yearly only. */
 export function getPersonalProductId(): string | null {
-  return process.env.CREEM_PRODUCT_PERSONAL_MONTHLY?.trim() || null;
+  return process.env.CREEM_PRODUCT_PERSONAL_YEARLY?.trim() || null;
+}
+
+/** Also true for the old monthly product, which earlier customers still pay for. */
+function isPersonalProduct(productId: string): boolean {
+  if (!productId) return false;
+  return productId === getPersonalProductId() || productId === process.env.CREEM_PRODUCT_PERSONAL_MONTHLY?.trim();
 }
 
 /** Returns null when the event is not about Zinq Personal. */
@@ -503,9 +510,7 @@ function handlePersonalEvent(
 ): { handled: boolean; userId?: string; activated?: boolean } | null {
   const sub = typeof obj.subscription === "object" ? obj.subscription : null;
   const meta = { ...(sub?.metadata || {}), ...(obj.metadata || {}) } as Record<string, unknown>;
-  const personalProduct = getPersonalProductId();
-  const isPersonal =
-    meta.kind === "personal" || Boolean(personalProduct && ids.productId === personalProduct);
+  const isPersonal = meta.kind === "personal" || isPersonalProduct(ids.productId);
   const userId = findPersonalUser(db, {
     metaUserId: isPersonal ? (meta.userId as string | undefined) : null,
     subscriptionId: ids.subscriptionId,
@@ -550,7 +555,7 @@ export async function createPersonalCheckout(input: {
   successUrl: string;
 }): Promise<string> {
   const productId = getPersonalProductId();
-  if (!productId) throw new Error("CREEM_PRODUCT_PERSONAL_MONTHLY is not configured");
+  if (!productId) throw new Error("CREEM_PRODUCT_PERSONAL_YEARLY is not configured");
   const data = await creemPost<{ checkout_url?: string }>("/v1/checkouts", {
     product_id: productId,
     success_url: input.successUrl,

@@ -37,7 +37,7 @@ Zinq Mail is the open-source code behind [zinqmail.com](https://zinqmail.com): w
 | --- | --- | --- |
 | **Self-hosted** | This repository on your own server, with as many mailboxes and domains as you like | Free, AGPL-3.0 |
 | **[Zinq Cloud](https://zinqmail.com/pricing)** | We run it for you, on your own domain. 14-day free trial, no card needed | From $4/mo for 3 mailboxes or $19/mo for 15, billed yearly |
-| **[Zinq Free](https://zinqmail.com/free)** | One personal address on `@zinqmail.app` or `@zinq.im` | Free, or $2/mo for more storage and extra addresses |
+| **[Zinq Free](https://zinqmail.com/free)** | One personal address on `@zinqmail.app` or `@zinq.im` | Free, or $2/mo, billed yearly, for more storage and extra addresses |
 
 ## Features
 
