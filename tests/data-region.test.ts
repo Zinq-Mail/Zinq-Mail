@@ -5,7 +5,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { runMigrations } from "../src/lib/migrations";
 import { SqliteAdapter } from "../src/lib/storage/db-adapter";
-import { getBackupS3Config } from "../src/lib/backup";
+import { getBackupS3Config, getEuBackupS3Config } from "../src/lib/backup";
 import { S3BlobStorage, getUserBlobStorage, mainS3Config, resolveS3RegionConfig } from "../src/lib/storage/blob";
 
 const US = "https://s3.us-west-004.backblazeb2.com";
@@ -52,7 +52,7 @@ test("docker-compose passes every storage setting, for both regions", () => {
     `ZINQ_S3_${n}_US`,
     `ZINQ_S3_${n}_EU`,
   ]);
-  for (const name of [...names, "ZINQ_BACKUP_S3_BUCKET_US"]) {
+  for (const name of [...names, "ZINQ_BACKUP_S3_BUCKET_US", "ZINQ_BACKUP_S3_BUCKET_EU"]) {
     assert.ok(compose.includes(`  ${name}: \${${name}:-}`), `${name} missing`);
   }
 });
@@ -149,4 +149,28 @@ test("Files are written to the person's region, and older files elsewhere still 
     S3BlobStorage.prototype.put = put;
     S3BlobStorage.prototype.get = get;
   }
+});
+
+test("the EU backup bucket gets its own copy, opened with the EU key", async () => {
+  const eu = {
+    ZINQ_S3_BUCKET_EU: "mail-eu",
+    ZINQ_S3_ENDPOINT_EU: EU,
+    ZINQ_S3_REGION_EU: "eu-central-003",
+    ZINQ_S3_ACCESS_KEY_ID_EU: "eu-id",
+    ZINQ_S3_SECRET_ACCESS_KEY_EU: "eu-secret",
+  };
+  await withStorage({ ...usNew, ...eu, ZINQ_BACKUP_S3_BUCKET_EU: "backups-eu" }, () => {
+    assert.equal(getBackupS3Config()?.bucket, "backups");
+    assert.deepEqual(getEuBackupS3Config(), {
+      bucket: "backups-eu",
+      endpoint: EU,
+      region: "eu-central-003",
+      accessKeyId: "eu-id",
+      secretAccessKey: "eu-secret",
+      prefix: "backups/",
+    });
+  });
+  // Without the bucket, or without EU storage to open it with, there is no EU copy.
+  await withStorage({ ...usNew, ...eu }, () => assert.equal(getEuBackupS3Config(), null));
+  await withStorage({ ...usNew, ZINQ_BACKUP_S3_BUCKET_EU: "backups-eu" }, () => assert.equal(getEuBackupS3Config(), null));
 });
