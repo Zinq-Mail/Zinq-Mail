@@ -496,6 +496,7 @@
     "noOtherEmailsFromThis": "Tidak ada email lain dari alamat ini",
     "thisSenderIsBlocked": "Pengirim ini diblokir",
     "thisSenderSAddressCould": "Alamat pengirim ini tidak dapat diverifikasi.",
+    "emailsFromThisPerson": "Email dari orang ini",
     "emailsFromThisSender": "Email dari pengirim ini",
     "copied": "Disalin",
     "copyAddress": "Salin alamat",

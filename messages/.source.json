@@ -4403,7 +4403,8 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking"
+    "meta.yourBookingTitle": "Your booking",
+    "webmail.emailsFromThisPerson": "Emails from this person"
   },
   "ar": {
     "webmail.newMessage": "New message",
@@ -8809,7 +8810,8 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking"
+    "meta.yourBookingTitle": "Your booking",
+    "webmail.emailsFromThisPerson": "Emails from this person"
   },
   "es": {
     "webmail.newMessage": "New message",
@@ -13215,7 +13217,8 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking"
+    "meta.yourBookingTitle": "Your booking",
+    "webmail.emailsFromThisPerson": "Emails from this person"
   },
   "fr": {
     "webmail.newMessage": "New message",
@@ -17621,7 +17624,8 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking"
+    "meta.yourBookingTitle": "Your booking",
+    "webmail.emailsFromThisPerson": "Emails from this person"
   },
   "pt": {
     "webmail.newMessage": "New message",
@@ -22027,7 +22031,8 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking"
+    "meta.yourBookingTitle": "Your booking",
+    "webmail.emailsFromThisPerson": "Emails from this person"
   },
   "de": {
     "webmail.newMessage": "New message",
@@ -26433,7 +26438,8 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking"
+    "meta.yourBookingTitle": "Your booking",
+    "webmail.emailsFromThisPerson": "Emails from this person"
   },
   "_version": 2,
   "it": {
@@ -30840,7 +30846,8 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking"
+    "meta.yourBookingTitle": "Your booking",
+    "webmail.emailsFromThisPerson": "Emails from this person"
   },
   "hi": {
     "webmail.newMessage": "New message",
@@ -35246,7 +35253,8 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking"
+    "meta.yourBookingTitle": "Your booking",
+    "webmail.emailsFromThisPerson": "Emails from this person"
   },
   "ja": {
     "webmail.newMessage": "New message",
@@ -39652,7 +39660,8 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking"
+    "meta.yourBookingTitle": "Your booking",
+    "webmail.emailsFromThisPerson": "Emails from this person"
   },
   "ko": {
     "webmail.newMessage": "New message",
@@ -44058,7 +44067,8 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking"
+    "meta.yourBookingTitle": "Your booking",
+    "webmail.emailsFromThisPerson": "Emails from this person"
   },
   "ru": {
     "webmail.newMessage": "New message",
@@ -48464,7 +48474,8 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking"
+    "meta.yourBookingTitle": "Your booking",
+    "webmail.emailsFromThisPerson": "Emails from this person"
   },
   "nl": {
     "webmail.newMessage": "New message",
@@ -52870,7 +52881,8 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking"
+    "meta.yourBookingTitle": "Your booking",
+    "webmail.emailsFromThisPerson": "Emails from this person"
   },
   "tr": {
     "webmail.newMessage": "New message",
@@ -57276,7 +57288,8 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking"
+    "meta.yourBookingTitle": "Your booking",
+    "webmail.emailsFromThisPerson": "Emails from this person"
   },
   "pl": {
     "webmail.newMessage": "New message",
@@ -61682,7 +61695,8 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking"
+    "meta.yourBookingTitle": "Your booking",
+    "webmail.emailsFromThisPerson": "Emails from this person"
   },
   "vi": {
     "webmail.newMessage": "New message",
@@ -66088,7 +66102,8 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking"
+    "meta.yourBookingTitle": "Your booking",
+    "webmail.emailsFromThisPerson": "Emails from this person"
   },
   "id": {
     "webmail.newMessage": "New message",
@@ -70494,6 +70509,7 @@
     "meta.acceptInviteTitle": "Accept your invitation",
     "meta.connectAppTitle": "Connect an app",
     "meta.bookATimeTitle": "Book a time",
-    "meta.yourBookingTitle": "Your booking"
+    "meta.yourBookingTitle": "Your booking",
+    "webmail.emailsFromThisPerson": "Emails from this person"
   }
 }

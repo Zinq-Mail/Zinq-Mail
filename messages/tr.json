@@ -496,6 +496,7 @@
     "noOtherEmailsFromThis": "Bu adresten başka e-posta yok",
     "thisSenderIsBlocked": "Bu gönderici engellenmiş",
     "thisSenderSAddressCould": "Bu göndericinin adresi doğrulanamadı.",
+    "emailsFromThisPerson": "Bu kişiden gelen e-postalar",
     "emailsFromThisSender": "Bu göndericiden gelen e-postalar",
     "copied": "Kopyalandı",
     "copyAddress": "Adresi kopyala",

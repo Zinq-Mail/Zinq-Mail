@@ -496,6 +496,7 @@
     "noOtherEmailsFromThis": "Không có email nào khác từ địa chỉ này",
     "thisSenderIsBlocked": "Người gửi này đã bị chặn",
     "thisSenderSAddressCould": "Không thể xác minh địa chỉ của người gửi này.",
+    "emailsFromThisPerson": "Email từ người này",
     "emailsFromThisSender": "Email từ người gửi này",
     "copied": "Đã sao chép",
     "copyAddress": "Sao chép địa chỉ",

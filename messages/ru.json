@@ -496,6 +496,7 @@
     "noOtherEmailsFromThis": "Других писем с этого адреса нет",
     "thisSenderIsBlocked": "Этот отправитель заблокирован",
     "thisSenderSAddressCould": "Не удалось проверить адрес этого отправителя.",
+    "emailsFromThisPerson": "Письма от этого человека",
     "emailsFromThisSender": "Письма от этого отправителя",
     "copied": "Скопировано",
     "copyAddress": "Копировать адрес",

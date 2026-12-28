@@ -496,6 +496,7 @@
     "noOtherEmailsFromThis": "Geen andere e-mails van dit adres",
     "thisSenderIsBlocked": "Deze afzender is geblokkeerd",
     "thisSenderSAddressCould": "Het adres van deze afzender kon niet worden geverifieerd.",
+    "emailsFromThisPerson": "E-mails van deze persoon",
     "emailsFromThisSender": "E-mails van deze afzender",
     "copied": "Gekopieerd",
     "copyAddress": "Adres kopiëren",

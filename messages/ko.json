@@ -496,6 +496,7 @@
     "noOtherEmailsFromThis": "이 주소에서 온 다른 메일이 없습니다",
     "thisSenderIsBlocked": "차단된 발신자입니다",
     "thisSenderSAddressCould": "이 발신자의 주소를 확인할 수 없습니다.",
+    "emailsFromThisPerson": "이 사람이 보낸 이메일",
     "emailsFromThisSender": "이 발신자의 메일",
     "copied": "복사됨",
     "copyAddress": "주소 복사",

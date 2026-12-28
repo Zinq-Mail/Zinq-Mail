@@ -496,6 +496,7 @@
     "noOtherEmailsFromThis": "没有来自此地址的其他邮件",
     "thisSenderIsBlocked": "此发件人已被屏蔽",
     "thisSenderSAddressCould": "无法验证此发件人的地址。",
+    "emailsFromThisPerson": "此人发来的邮件",
     "emailsFromThisSender": "来自此发件人的邮件",
     "copied": "已复制",
     "copyAddress": "复制地址",

@@ -498,6 +498,7 @@
     "noOtherEmailsFromThis": "No other emails from this address",
     "thisSenderIsBlocked": "This sender is blocked",
     "thisSenderSAddressCould": "This sender's address could not be verified.",
+    "emailsFromThisPerson": "Emails from this person",
     "emailsFromThisSender": "Emails from this sender",
     "copied": "Copied",
     "copyAddress": "Copy address",

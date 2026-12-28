@@ -148,7 +148,7 @@ import { SharedCollabBar, SharedInternalNotes } from "./SharedCollabPanel";
 import type { SharedThreadCollab } from "@/lib/mail/shared-collab";
 import { AttachmentPreview } from "./AttachmentPreview";
 import { MovePicker } from "./MovePicker";
-import { SenderCard } from "./SenderCard";
+import { RecipientLine, SenderCard, type PersonCardActions } from "./SenderCard";
 import { FilesView } from "./FilesView";
 import { SubscriptionsView } from "./SubscriptionsView";
 import { composeUrlForMailto, parseMailto } from "@/lib/mail/mailto";
@@ -479,6 +479,7 @@ export function WebmailApp({
     ComposeInitialData | undefined
   >(undefined);
   const [contactsOpen, setContactsOpen] = useState(false);
+  const [contactToEdit, setContactToEdit] = useState("");
   const [aiCleanupOpen, setAiCleanupOpen] = useState(false);
   const [aiSummary, setAiSummary] = useState<string>("");
   // Message id of the conversation whose AI summary is open, or "".
@@ -1945,20 +1946,28 @@ export function WebmailApp({
     }
   }
 
+  async function addToBlocked(address: string): Promise<boolean> {
+    const res = await fetch("/api/settings/sender-lists", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ listType: "blocked", entry: address }),
+    }).catch(() => null);
+    if (!res || !res.ok) showToast(t("couldNotBlockThisSender"));
+    return Boolean(res?.ok);
+  }
+
+  // Someone this email was sent to: only their future mail goes to Spam, the
+  // open conversation stays where it is.
+  async function blockRecipient(email: string) {
+    const address = email.trim().toLowerCase();
+    if (await addToBlocked(address)) showToast(t("blockedSenderTheirMailWill", { sender: address }));
+  }
+
   // Block a sender (future mail goes to Spam) and move this conversation to
   // Spam, which also teaches the spam filter. Report phishing does the same.
   async function blockSender(msg: { id: string; from_email: string }, reason: "block" | "phishing") {
     const sender = (msg.from_email || "").trim().toLowerCase();
-    if (!sender) return;
-    const res = await fetch("/api/settings/sender-lists", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ listType: "blocked", entry: sender }),
-    }).catch(() => null);
-    if (!res || !res.ok) {
-      showToast(t("couldNotBlockThisSender"));
-      return;
-    }
+    if (!sender || !(await addToBlocked(sender))) return;
     await patchMessage(
       msg.id,
       { folder: "spam" },
@@ -2392,6 +2401,41 @@ export function WebmailApp({
     () => ({ email: user.email.toLowerCase(), color: user.avatar_color, photoUrl: userAvatarUrl }),
     [user.email, user.avatar_color, userAvatarUrl]
   );
+
+  const personActions: PersonCardActions = {
+    onCompose: (email) => {
+      setComposeInitial({ to: email });
+      setComposeOpen(true);
+    },
+    onSearch: (email) => {
+      setSelectedId("");
+      setDetail(null);
+      setSearchQuery(`from:${email}`);
+    },
+    onEditContact: (email) => {
+      setContactToEdit(email);
+      setContactsOpen(true);
+    },
+    isOwn: (email) => myAddressesRef.current.has(email.trim().toLowerCase()),
+  };
+
+  // The sender's picture, name and address all open the same card.
+  function senderCardProps(msg: MessageDetail) {
+    const ownMailbox = !activeSharedId && !activeDelegateId;
+    const incoming = msg.folder !== "sent" && msg.folder !== "drafts";
+    return {
+      name: msg.from_name,
+      email: msg.from_email,
+      verified: msg.folder === "sent" || msg.auth_dmarc === "pass",
+      actions: personActions,
+      onBlock: ownMailbox && incoming ? () => blockSender(msg, "block") : undefined,
+      inDoorbell: msg.folder !== "sent" && isDoorbellSender(doorbellSenders, msg.from_email),
+      onDoorbell:
+        ownMailbox && msg.folder !== "sent"
+          ? (email: string) => void toggleDoorbellSender(email.toLowerCase())
+          : undefined,
+    };
+  }
 
   function openReply(msg: MessageDetail, forward = false, all = false) {
     const others = all
@@ -5695,53 +5739,43 @@ export function WebmailApp({
                           className={`${dense ? "py-2" : "py-3"} ${idx < detail.thread.length - 1 ? "border-b" : ""}`}
                         >
                           <header className={`flex items-start gap-3 ${dense ? "mb-2" : "mb-3"}`}>
-                            {idx === detail.thread.length - 1 && detail.senderBrandLogo ? (
-                              /* eslint-disable-next-line @next/next/no-img-element */
-                              <img
-                                src={detail.senderBrandLogo}
-                                alt={msg.from_name || msg.from_email}
-                                className="h-9 w-9 rounded-full object-cover ring-1 ring-black/5 dark:ring-white/10 shrink-0 bg-white"
-                              />
-                            ) : (
-                              <SenderAvatar
-                                name={msg.from_name}
-                                email={msg.from_email}
-                                verified={msg.folder === "sent" || msg.auth_dmarc === "pass"}
-                                className="h-9 w-9 text-[13px] ring-1 ring-black/5 dark:ring-white/10 shrink-0"
-                              />
-                            )}
-                            <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0">
-                                <SenderCard
+                            <SenderCard {...senderCardProps(msg)} decorative className="shrink-0" triggerClassName="rounded-full">
+                              {idx === detail.thread.length - 1 && detail.senderBrandLogo ? (
+                                /* eslint-disable-next-line @next/next/no-img-element */
+                                <img
+                                  src={detail.senderBrandLogo}
+                                  alt=""
+                                  className="h-9 w-9 rounded-full object-cover ring-1 ring-black/5 dark:ring-white/10 shrink-0 bg-white"
+                                />
+                              ) : (
+                                <SenderAvatar
                                   name={msg.from_name}
                                   email={msg.from_email}
                                   verified={msg.folder === "sent" || msg.auth_dmarc === "pass"}
-                                  onCompose={(email) => {
-                                    setComposeInitial({ to: email });
-                                    setComposeOpen(true);
-                                  }}
-                                  onSearch={(email) => {
-                                    setSelectedId("");
-                                    setDetail(null);
-                                    setSearchQuery(`from:${email}`);
-                                  }}
-                                  inDoorbell={msg.folder !== "sent" && isDoorbellSender(doorbellSenders, msg.from_email)}
-                                  onDoorbell={
-                                    msg.folder === "sent" || activeSharedId || activeDelegateId
-                                      ? undefined
-                                      : (email) => void toggleDoorbellSender(email.toLowerCase())
-                                  }
+                                  className="h-9 w-9 text-[13px] ring-1 ring-black/5 dark:ring-white/10 shrink-0"
                                 />
+                              )}
+                            </SenderCard>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0">
+                                <SenderCard
+                                  {...senderCardProps(msg)}
+                                  openOnHover
+                                  triggerClassName="text-[14px] font-semibold truncate hover:underline underline-offset-2"
+                                >
+                                  {msg.from_name || msg.from_email}
+                                </SenderCard>
                                 {msg.from_name &&
                                   msg.from_name.trim().toLowerCase() !== msg.from_email.trim().toLowerCase() && (
-                                    <span
-                                      className="inline-flex items-baseline min-w-0 max-w-full text-[13px] text-[var(--env-muted)]"
-                                      title={msg.from_email}
+                                    <SenderCard
+                                      {...senderCardProps(msg)}
+                                      decorative
+                                      triggerClassName="inline-flex items-baseline text-[13px] text-[var(--env-muted)] hover:underline underline-offset-2"
                                     >
                                       <span aria-hidden>&lt;</span>
                                       <span className="truncate">{msg.from_email}</span>
                                       <span aria-hidden>&gt;</span>
-                                    </span>
+                                    </SenderCard>
                                   )}
                                 {(msg.auth_dkim === "pass" || msg.auth_dmarc === "pass") && (
                                   <span
@@ -5765,8 +5799,13 @@ export function WebmailApp({
                                     <AlertOctagon className="h-3 w-3" strokeWidth={1.75} />{t("unverifiedSender")}</span>
                                 )}
                               </div>
-                              <div className="text-[12.5px] text-[var(--env-muted)] truncate">{t("toJoin", { join: msg.to_emails.join(", ") })}{msg.cc_emails?.length ? t("ccJoin", { join: msg.cc_emails.join(", ") }) : ""}
-                              </div>
+                              <RecipientLine
+                                to={msg.to_emails}
+                                cc={msg.cc_emails || []}
+                                verified={msg.folder === "sent"}
+                                actions={personActions}
+                                onBlock={activeSharedId || activeDelegateId ? undefined : blockRecipient}
+                              />
                               <time className="@md:hidden block text-[12px] text-[var(--env-muted)] tabular-nums">
                                 {formatFullDate(msg.created_at, timeFormat)}
                               </time>
@@ -6094,7 +6133,11 @@ export function WebmailApp({
 
       {contactsOpen && (
         <ContactsModal
-          onClose={() => setContactsOpen(false)}
+          editEmail={contactToEdit}
+          onClose={() => {
+            setContactsOpen(false);
+            setContactToEdit("");
+          }}
           onComposeTo={(email) => {
             setComposeInitial({ to: email });
             setComposeOpen(true);

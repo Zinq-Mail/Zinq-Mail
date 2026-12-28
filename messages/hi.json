@@ -496,6 +496,7 @@
     "noOtherEmailsFromThis": "इस पते से कोई अन्य ईमेल नहीं",
     "thisSenderIsBlocked": "यह प्रेषक ब्लॉक है",
     "thisSenderSAddressCould": "इस प्रेषक का पता सत्यापित नहीं किया जा सका।",
+    "emailsFromThisPerson": "इस व्यक्ति के ईमेल",
     "emailsFromThisSender": "इस प्रेषक के ईमेल",
     "copied": "कॉपी हो गया",
     "copyAddress": "पता कॉपी करें",

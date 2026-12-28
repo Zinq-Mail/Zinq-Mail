@@ -22,12 +22,14 @@ import { requestFailed, sendRequest, showErrorNotice } from "@/lib/client-reques
 interface ContactsModalProps {
   onClose: () => void;
   onComposeTo: (email: string, name?: string) => void;
+  /** Opens with this saved contact ready to edit. */
+  editEmail?: string;
 }
 
-export function ContactsModal({ onClose, onComposeTo }: ContactsModalProps) {
+export function ContactsModal({ onClose, onComposeTo, editEmail = "" }: ContactsModalProps) {
   const t = useTranslations("webmail");
   const [contacts, setContacts] = useState<ContactItem[]>([]);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(editEmail);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Partial<ContactItem> | null>(null);
@@ -57,10 +59,14 @@ export function ContactsModal({ onClose, onComposeTo }: ContactsModalProps) {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/contacts")
+    fetch(`/api/contacts${editEmail ? `?q=${encodeURIComponent(editEmail)}` : ""}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { contacts?: ContactItem[] } | null) => {
-        if (active && data && searchRef.current === 0) setContacts(data.contacts || []);
+        if (!active || !data || searchRef.current !== 0) return;
+        const found = data.contacts || [];
+        setContacts(found);
+        const wanted = editEmail && found.find((c) => c.email.toLowerCase() === editEmail.toLowerCase());
+        if (wanted) setEditing(wanted);
       })
       .catch(() => {})
       .finally(() => {
@@ -69,7 +75,7 @@ export function ContactsModal({ onClose, onComposeTo }: ContactsModalProps) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [editEmail]);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();

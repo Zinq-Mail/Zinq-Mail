@@ -496,6 +496,7 @@
     "noOtherEmailsFromThis": "このアドレスからの他のメールはありません",
     "thisSenderIsBlocked": "この差出人はブロックされています",
     "thisSenderSAddressCould": "この差出人のアドレスは確認できませんでした。",
+    "emailsFromThisPerson": "この人からのメール",
     "emailsFromThisSender": "この差出人からのメール",
     "copied": "コピーしました",
     "copyAddress": "アドレスをコピー",

@@ -496,6 +496,7 @@
     "noOtherEmailsFromThis": "لا توجد رسائل أخرى من هذا العنوان",
     "thisSenderIsBlocked": "هذا المرسل محظور",
     "thisSenderSAddressCould": "تعذّر التحقق من عنوان هذا المرسل.",
+    "emailsFromThisPerson": "الرسائل الواردة من هذا الشخص",
     "emailsFromThisSender": "الرسائل من هذا المرسل",
     "copied": "تم النسخ",
     "copyAddress": "نسخ العنوان",

@@ -30,15 +30,15 @@ export async function GET(req: NextRequest) {
          AND folder NOT IN ('trash', 'spam')`
     )
     .get(user.id, email) as { c: number; last_at: string | null } | undefined;
-  const blocked = db
+  const blockedBy = db
     .prepare(
-      "SELECT 1 FROM sender_lists WHERE user_id = ? AND list_type = 'blocked' AND (entry = ? OR entry = ?)"
+      "SELECT id, entry FROM sender_lists WHERE user_id = ? AND list_type = 'blocked' AND (entry = ? OR entry = ?)"
     )
-    .get(user.id, email, email.split("@")[1] || "");
+    .all(user.id, email, email.split("@")[1] || "") as Array<{ id: string; entry: string }>;
   return NextResponse.json({
     contact: contact || null,
     messageCount: Number(stats?.c || 0),
     lastAt: stats?.last_at || null,
-    blocked: Boolean(blocked),
+    blockedBy,
   });
 }

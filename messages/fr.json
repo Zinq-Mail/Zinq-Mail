@@ -496,6 +496,7 @@
     "noOtherEmailsFromThis": "Aucun autre e-mail de cette adresse",
     "thisSenderIsBlocked": "Cet expéditeur est bloqué",
     "thisSenderSAddressCould": "L'adresse de cet expéditeur n'a pas pu être vérifiée.",
+    "emailsFromThisPerson": "E-mails de cette personne",
     "emailsFromThisSender": "E-mails de cet expéditeur",
     "copied": "Copié",
     "copyAddress": "Copier l'adresse",
