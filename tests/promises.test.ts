@@ -26,6 +26,8 @@ import { importMboxBuffer, parseMboxMessages } from "../src/lib/mail/importer";
 import { exportMailbox } from "../src/lib/mail/mailbox-export";
 import { permanentlyDeleteMessage } from "../src/lib/mail/message-cleanup";
 import { countExpiredMail, runRetentionSweep } from "../src/lib/mail/retention-sweep";
+import { runFolderSweep, runQuarantineSweep } from "../src/lib/mail/folder-sweep";
+import { holdMessageInQuarantine } from "../src/lib/mail/quarantine";
 import { mustUseSso } from "../src/lib/security/sso-login";
 import { saveRetentionPolicy } from "../ee/src/retention";
 import { finishSamlLogin, parseCertificates, samlEndpoint, startSamlLogin } from "../ee/src/saml";
@@ -168,6 +170,67 @@ test("old mail is only deleted when turned on, and never drafts or held mailboxe
   db.prepare("UPDATE organisations SET plan_id = 'team' WHERE id = 'keep'").run();
   saveRetentionPolicy(db, "keep", { ...policy, retainDays: 1, autoDelete: true });
   assert.equal(await runRetentionSweep(db), 0, "a plan without this feature deletes nothing");
+});
+
+test("Trash, Spam and quarantine empty themselves after 30 days, on Zinq Cloud only", async () => {
+  const edition = process.env.ZINQ_EDITION;
+  addOrg("bin");
+  addUser("bea", "bin");
+  addUser("hal", "bin");
+  const day0 = Date.now();
+  const at = (days: number) => new Date(day0 + days * DAY);
+  const long = sqlTime(day0 - 400 * DAY);
+  await addMail("old-in-trash", "bea", long, { folder: "trash" });
+  await addMail("old-in-spam", "bea", long, { folder: "spam" });
+  await addMail("not-spam", "bea", long, { folder: "spam" });
+  await addMail("spam-to-trash", "bea", long, { folder: "spam" });
+  await addMail("back-again", "bea", long, { folder: "trash" });
+  await addMail("inbox", "bea", long);
+  await addMail("held-trash", "hal", long, { folder: "trash" });
+  await addMail("held-spam", "hal", long, { folder: "spam" });
+  saveRetentionPolicy(db, "bin", { retainDays: 365, legalHoldEnabled: true, legalHoldEmails: ["hal@bin.test"] });
+  const quarantined = (userId: string) =>
+    holdMessageInQuarantine(db, {
+      orgId: "bin", userId, senderEmail: "x@y.test", recipientEmail: `${userId}@bin.test`, subject: "s", reason: "", kind: "spam", rawMessage: Buffer.from("m"),
+    });
+  const [caught, caughtHeld] = [await quarantined("bea"), await quarantined("hal")];
+  const inQuarantine = (id: string) => Boolean(db.prepare("SELECT 1 AS x FROM quarantined_messages WHERE id = ?").get(id));
+  const move = (id: string, folder: string) => db.prepare("UPDATE messages SET folder = ? WHERE id = ?").run(folder, id);
+  const all = ["old-in-trash", "old-in-spam", "not-spam", "spam-to-trash", "back-again", "inbox", "held-trash", "held-spam"];
+  const left = () => all.filter(exists);
+  try {
+    process.env.ZINQ_EDITION = "community";
+    assert.equal(await runFolderSweep(db, at(90)), 0, "self-hosted Zinq keeps Trash and Spam");
+    assert.equal(await runQuarantineSweep(db, at(90)), 0);
+
+    process.env.ZINQ_EDITION = "cloud";
+    // The first run removes nothing, however old the mail is: its 30 days start now.
+    assert.equal(await runFolderSweep(db, at(0)), 0);
+    move("not-spam", "inbox");
+    move("back-again", "inbox");
+    move("spam-to-trash", "trash");
+    await runFolderSweep(db, at(10));
+    move("back-again", "trash");
+    await runFolderSweep(db, at(11));
+    assert.equal(await runFolderSweep(db, at(29.9)), 0);
+    assert.equal(await runFolderSweep(db, at(30.1)), 2);
+    assert.deepEqual(left(), all.slice(2));
+    assert.equal(await blob.get("raw/old-in-trash"), null);
+    assert.equal(await blob.get("attachments/old-in-spam/a"), null);
+    assert.equal(await runFolderSweep(db, at(39)), 0);
+    assert.equal(await runFolderSweep(db, at(40.1)), 1, "moved from Spam to Trash: 30 days from there");
+    assert.equal(await runFolderSweep(db, at(41.1)), 1);
+    assert.deepEqual(left(), ["not-spam", "inbox", "held-trash", "held-spam"], "moved out is kept, and so is a mailbox on legal hold");
+
+    assert.equal(await runQuarantineSweep(db, at(29.9)), 0);
+    assert.equal(await runQuarantineSweep(db, at(30.1)), 1);
+    assert.deepEqual([caught, caughtHeld].map(inQuarantine), [false, true]);
+    assert.equal(await blob.get(`quarantine/bin/${caught}.eml`), null);
+    assert.ok(await blob.get(`quarantine/bin/${caughtHeld}.eml`));
+  } finally {
+    if (edition === undefined) delete process.env.ZINQ_EDITION;
+    else process.env.ZINQ_EDITION = edition;
+  }
 });
 
 test("deleting one email keeps the original another mailbox still uses", async () => {

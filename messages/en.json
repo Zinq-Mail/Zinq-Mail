@@ -105,6 +105,8 @@
     "deleteEverythingInTrashForever": "Delete everything in Trash forever",
     "deleteEverythingInSpamForever": "Delete everything in Spam forever",
     "emptyTrash": "Empty Trash",
+    "trashEmptiesItself": "Email in Trash is deleted for good after 30 days. To keep one, move it out.",
+    "spamEmptiesItself": "Email in Spam is deleted for good after 30 days. To keep one, move it out.",
     "emptySpam": "Empty Spam",
     "summarize": "Summarize",
     "summarizing": "Summarizing...",

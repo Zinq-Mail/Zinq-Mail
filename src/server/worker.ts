@@ -22,6 +22,7 @@ import { purgeDueOrgDeletions } from "../lib/account/org-deletion";
 import { mayErasePlanEnded, schedulePlanEndedErasures } from "../lib/account/plan-ended";
 import { verifyPendingStoredMail } from "../lib/mail/stored-auth";
 import { runRetentionSweep } from "../lib/mail/retention-sweep";
+import { runFolderSweep, runQuarantineSweep } from "../lib/mail/folder-sweep";
 import { removeMailgunDomain } from "../lib/mail/mailgun-domains";
 import { runBillingNoticeSweep } from "../lib/billing/notices";
 import { runPrivacyReportSweep } from "../lib/mail/privacy-report-email";
@@ -147,6 +148,15 @@ async function main() {
         });
         // Companies that turned on automatic deletion of old mail.
         await runStep("old mail", () => runRetentionSweep(getDb()));
+        // Email that has been in Trash, Spam or quarantine for 30 days.
+        await runStep("trash and spam", async () => {
+          const deleted = await runFolderSweep(getDb());
+          if (deleted) console.log(`[Zinq Worker] trash and spam: ${deleted} emails deleted after 30 days`);
+        });
+        await runStep("quarantine", async () => {
+          const deleted = await runQuarantineSweep(getDb());
+          if (deleted) console.log(`[Zinq Worker] quarantine: ${deleted} entries deleted after 30 days`);
+        });
         await runStep("org purge", () =>
           purgeDueOrgDeletions(getDb(), new Date(), removeMailgunDomain, mayErasePlanEnded)
         );
