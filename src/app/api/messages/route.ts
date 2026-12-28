@@ -9,7 +9,7 @@ import { getDatabaseDriver, getDb, getDbAdapter } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { withCompanySignature } from "@/lib/mail/company-signature";
 import { sendEmail } from "@/lib/mail/sender";
-import { getBlobStorage } from "@/lib/storage/blob";
+import { getUserBlobStorage } from "@/lib/storage/blob";
 import { sealIfZk } from "@/lib/crypto/zk";
 import { hasStorageCapacity } from "@/lib/mail/message-cleanup";
 import { createProtectedMessage, protectedNotice as protectedNoticeFor } from "@/lib/mail/protected-mail";
@@ -664,7 +664,7 @@ export async function POST(req: NextRequest) {
             { status: 200 }
           );
         }
-        await replaceDraftAttachments(db, draftId, data.attachments);
+        await replaceDraftAttachments(db, user.id, draftId, data.attachments);
       }
       await sealIfZk(db, user.id, draftId);
 
@@ -685,7 +685,7 @@ export async function POST(req: NextRequest) {
       const own = db
         .prepare("SELECT 1 AS ok FROM messages WHERE id = ? AND user_id = ? AND folder = 'drafts'")
         .get(data.draftId, user.id);
-      if (own) void replaceDraftAttachments(db, data.draftId, []).catch(() => undefined);
+      if (own) void replaceDraftAttachments(db, user.id, data.draftId, []).catch(() => undefined);
       db.prepare(
         "DELETE FROM messages WHERE id = ? AND user_id = ? AND folder = 'drafts' AND COALESCE(shared_alias_id, '') = ''"
       ).run(data.draftId, user.id);
@@ -711,7 +711,7 @@ export async function POST(req: NextRequest) {
     let protectedToken = "";
     let protectedNotice: { text: string; html: string } | undefined;
     if (data.protect) {
-      const made = await createProtectedMessage(db, getBlobStorage(), {
+      const made = await createProtectedMessage(db, getUserBlobStorage(db, user.id), {
         userId: user.id,
         password: data.protect.password,
         hint: data.protect.hint,
@@ -863,10 +863,11 @@ export async function POST(req: NextRequest) {
 /** Replaces the files kept with a draft (an empty list removes them). */
 async function replaceDraftAttachments(
   db: ReturnType<typeof getDb>,
+  userId: string,
   draftId: string,
   files: Array<{ filename: string; contentType: string; size: number; contentBase64: string }>
 ): Promise<void> {
-  const blob = getBlobStorage();
+  const blob = getUserBlobStorage(db, userId);
   const old = db
     .prepare("SELECT id, storage_key FROM attachments WHERE message_id = ?")
     .all(draftId) as Array<{ id: string; storage_key: string | null }>;

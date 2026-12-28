@@ -1,5 +1,5 @@
 import { getDb } from "../db";
-import { getBlobStorage } from "../storage/blob";
+import { getUserBlobStorage } from "../storage/blob";
 import { folderLabel } from "./import-folders";
 import { importRawEmlMessage } from "./importer";
 
@@ -84,7 +84,6 @@ export interface RunMicrosoftMigrationInput {
 /** Runs or resumes a Microsoft import from its last checkpoint. */
 export async function runMicrosoftMigration(input: RunMicrosoftMigrationInput): Promise<void> {
   const db = getDb();
-  const blob = getBlobStorage();
   const job = db.prepare("SELECT * FROM migration_jobs WHERE id = ?").get(input.jobId) as
     | {
         id: string;
@@ -97,6 +96,7 @@ export async function runMicrosoftMigration(input: RunMicrosoftMigrationInput): 
       }
     | undefined;
   if (!job) throw new Error("Migration job not found");
+  const blob = getUserBlobStorage(db, job.user_id);
 
   const retryDelays = input.retryDelays ?? [2000, 10000, 30000, 60000];
   const cursor = readMicrosoftCursor(job.cursor_state);
