@@ -249,16 +249,24 @@ export function restoreBackup(
         );
       }
       const dumpPath = path.join(stagingDir, manifest.dbFile);
+      // The backup tool can be newer than the database (17 and later write a
+      // setting PostgreSQL 16 doesn't know), which made pg_restore report a
+      // failure. So turn the backup into SQL, leave that line out, and run the
+      // rest in one transaction: the database is restored fully or not at all.
+      const sqlPath = path.join(stagingDir, "restore.sql");
       execFileSync(
         "pg_restore",
+        ["--clean", "--if-exists", "--no-owner", "--no-privileges", `--file=${sqlPath}`, dumpPath],
+        { stdio: "pipe" }
+      );
+      execFileSync(
+        "sh",
         [
-          "--clean",
-          "--if-exists",
-          "--no-owner",
-          "--no-privileges",
-          `-d`,
+          "-c",
+          `sed '1,60{/^SET transaction_timeout = /d;}' "$1" | psql "$2" --quiet --no-psqlrc --set=ON_ERROR_STOP=1 --single-transaction --output=/dev/null`,
+          "restore",
+          sqlPath,
           databaseUrl,
-          dumpPath,
         ],
         { stdio: "pipe" }
       );
