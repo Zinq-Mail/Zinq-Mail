@@ -4629,12 +4629,12 @@ export function WebmailApp({
                                 </span>
                               );
                             })()}
-                            <span className={`text-[12px] tabular-nums shrink-0 text-[var(--env-muted)] ${wide ? "md:col-start-3 md:row-start-1 md:text-right" : ""}`}>
+                            <span className={`text-[12px] tabular-nums shrink-0 text-[var(--env-muted)] ${wide ? "md:col-start-3 md:row-start-1 md:text-right md:pe-4" : ""}`}>
                               {formatListDate(msg.created_at, timeFormat)}
                             </span>
                             {unread && (
                               <span
-                                className="sl-bg-brand size-2 shrink-0 self-center rounded-full"
+                                className={`sl-bg-brand size-2 shrink-0 self-center rounded-full ${wide ? "md:col-start-3 md:row-start-1 md:justify-self-end" : ""}`}
                                 aria-hidden
                               />
                             )}

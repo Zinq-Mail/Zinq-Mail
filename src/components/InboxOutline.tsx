@@ -31,7 +31,7 @@ export function InboxRowsOutline() {
           <div className="flex-1 min-w-0 md:in-data-inbox-wide:grid md:in-data-inbox-wide:grid-cols-[minmax(0,220px)_minmax(0,1fr)_auto] md:in-data-inbox-wide:items-center md:in-data-inbox-wide:gap-x-6">
             <div className="h-5 flex items-center justify-between gap-2 md:in-data-inbox-wide:contents">
               <span className={`zq-outline-bar h-3 ${SENDER_WIDTHS[i % SENDER_WIDTHS.length]}`} />
-              <span className="zq-outline-bar h-2.5 w-10 shrink-0 md:in-data-inbox-wide:col-start-3 md:in-data-inbox-wide:row-start-1" />
+              <span className="zq-outline-bar h-2.5 w-10 shrink-0 md:in-data-inbox-wide:col-start-3 md:in-data-inbox-wide:row-start-1 md:in-data-inbox-wide:me-4" />
             </div>
             <div className="h-5 mt-0.5 flex items-center md:in-data-inbox-wide:mt-0 md:in-data-inbox-wide:col-start-2 md:in-data-inbox-wide:row-start-1">
               <span className={`zq-outline-bar h-3 ${SUBJECT_WIDTHS[i % SUBJECT_WIDTHS.length]}`} />
