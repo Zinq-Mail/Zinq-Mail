@@ -4042,6 +4042,9 @@ export function WebmailApp({
                       </ActionButton>
                     </>
                   )}
+                  {edition === "cloud" && !emptyConfirm && (
+                    <span className="basis-full text-[12px] text-[var(--env-muted)]">{folder === "trash" ? t("trashEmptiesItself") : t("spamEmptiesItself")}</span>
+                  )}
                 </div>
               )}
 
