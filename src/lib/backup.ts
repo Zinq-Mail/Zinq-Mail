@@ -12,11 +12,12 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { isCloudEdition } from "./edition";
 import { getDatabaseDriver, getDatabaseUrl, getDbPath } from "./db";
-import { mainS3Config, resolveS3RegionConfig, s3EncryptionParams } from "./storage/blob";
+import { checkRegionDump, countOtherTeams, dumpRegions, loadRegions, type RegionTable } from "./backup-regions";
+import { mainS3Config, resolveS3RegionConfig, s3EncryptionParams, type DataRegion } from "./storage/blob";
 import { eraseOldBackups } from "./storage/deleted-files";
 
 export interface BackupManifest {
-  version: 1;
+  version: 1 | 2;
   createdAt: string;
   driver: "sqlite" | "postgres";
   dbFile: string;
@@ -24,6 +25,12 @@ export interface BackupManifest {
   storageIncluded: boolean;
   storageFileCount: number;
   storageFiles: Record<string, string>; // relative path -> sha256
+  /** Version 2: one region's part of the database. See backup-regions.ts. */
+  region?: DataRegion;
+  /** The same for the US and EU part made at the same moment. */
+  backupId?: string;
+  keysSha256?: string;
+  tables?: Record<string, RegionTable>;
 }
 
 function sha256File(filePath: string): string {
@@ -162,6 +169,93 @@ export function createBackup(options?: {
   }
 }
 
+/**
+ * The database as two archives of the same moment: US teams in one, EU teams
+ * in the other. PostgreSQL only.
+ */
+export function createRegionBackups(options?: {
+  outDir?: string;
+  databaseUrl?: string;
+}): Record<DataRegion, { archivePath: string; manifest: BackupManifest }> {
+  const databaseUrl = options?.databaseUrl || getDatabaseUrl();
+  if (!databaseUrl) throw new Error("DATABASE_URL is required for backups by region");
+  const outDir = path.resolve(options?.outDir || path.join(process.cwd(), "data", "backups"));
+  fs.mkdirSync(outDir, { recursive: true });
+  const stagingDir = fs.mkdtempSync(path.join(os.tmpdir(), "zinq-regions-"));
+  try {
+    const dirs = { us: path.join(stagingDir, "us"), eu: path.join(stagingDir, "eu") };
+    for (const dir of Object.values(dirs)) fs.mkdirSync(dir);
+    const createdAt = new Date().toISOString();
+    const backupId = crypto.randomUUID();
+    const tables = dumpRegions(databaseUrl, dirs);
+    const pack = (region: DataRegion) => {
+      const dir = dirs[region];
+      const manifest: BackupManifest = {
+        version: 2,
+        createdAt,
+        driver: "postgres",
+        dbFile: "schema.sql",
+        dbSha256: sha256File(path.join(dir, "schema.sql")),
+        keysSha256: sha256File(path.join(dir, "keys.sql")),
+        storageIncluded: false,
+        storageFileCount: 0,
+        storageFiles: {},
+        region,
+        backupId,
+        tables: tables[region],
+      };
+      fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify(manifest, null, 2), "utf8");
+      const archivePath = path.join(outDir, `zinq-backup-${region}-${createdAt.replace(/[:.]/g, "-").slice(0, 19)}.tar.gz`);
+      execFileSync("tar", ["-czf", archivePath, "-C", dir, "."], { stdio: "pipe" });
+      return { archivePath, manifest };
+    };
+    return { us: pack("us"), eu: pack("eu") };
+  } finally {
+    fs.rmSync(stagingDir, { recursive: true, force: true });
+  }
+}
+
+/**
+ * Restores backups by region. With the US and the EU backup of the same night
+ * the whole database is back. One alone brings back only that region's teams,
+ * so it is refused while the database still holds teams of the other region.
+ */
+export function restoreRegionBackups(
+  archivePaths: string[],
+  options?: { databaseUrl?: string; oneRegionOnly?: boolean; differentNights?: boolean }
+): { restoredDb: string; restoredFiles: number; manifests: BackupManifest[] } {
+  const databaseUrl = options?.databaseUrl || getDatabaseUrl();
+  if (!databaseUrl) throw new Error("DATABASE_URL is required to restore a PostgreSQL backup");
+  const stagingDir = fs.mkdtempSync(path.join(os.tmpdir(), "zinq-restore-"));
+  try {
+    const parts = archivePaths.map((archive, i) => {
+      const check = verifyBackup(archive);
+      if (!check.ok || !check.manifest) throw new Error(`Backup verification failed: ${check.errors.join("; ")}`);
+      if (!check.manifest.region || !check.manifest.tables) throw new Error(`Not a backup by region: ${path.basename(archive)}`);
+      const dir = path.join(stagingDir, String(i));
+      fs.mkdirSync(dir);
+      execFileSync("tar", ["-xzf", path.resolve(archive), "-C", dir], { stdio: "pipe" });
+      return { dir, manifest: check.manifest, region: check.manifest.region, tables: check.manifest.tables };
+    });
+    if (new Set(parts.map((p) => p.region)).size !== parts.length) throw new Error("Give one US and one EU backup, not two of the same region");
+    if (parts.length === 1) {
+      const others = countOtherTeams(databaseUrl, parts[0].region);
+      if (others > 0 && !options?.oneRegionOnly) {
+        throw new Error(
+          `This is only the ${parts[0].region.toUpperCase()} backup, and the database holds ${others} team(s) of the other region that would be removed. Restore the US and EU backup together, or pass --one-region-only.`
+        );
+      }
+    } else if (parts[0].manifest.backupId !== parts[1].manifest.backupId && !options?.differentNights) {
+      throw new Error("These two backups were not made at the same moment. Use the pair with the same time, or pass --different-nights.");
+    }
+    parts.sort((a, b) => b.manifest.createdAt.localeCompare(a.manifest.createdAt));
+    loadRegions(databaseUrl, parts, stagingDir);
+    return { restoredDb: "postgresql", restoredFiles: 0, manifests: parts.map((p) => p.manifest) };
+  } finally {
+    fs.rmSync(stagingDir, { recursive: true, force: true });
+  }
+}
+
 export function verifyBackup(archivePath: string): {
   ok: boolean;
   manifest?: BackupManifest;
@@ -195,6 +289,12 @@ export function verifyBackup(archivePath: string): {
       errors.push(`Checksum mismatch for ${manifest.dbFile}`);
     }
 
+    if (manifest.tables) {
+      const keys = path.join(stagingDir, "keys.sql");
+      if (!fs.existsSync(keys) || sha256File(keys) !== manifest.keysSha256) errors.push("Checksum mismatch for keys.sql");
+      errors.push(...checkRegionDump(stagingDir, manifest.tables));
+    }
+
     if (manifest.storageIncluded) {
       for (const [rel, expectedHash] of Object.entries(
         manifest.storageFiles || {}
@@ -221,6 +321,7 @@ export function restoreBackup(
     storageDir?: string;
     databaseUrl?: string;
     force?: boolean;
+    oneRegionOnly?: boolean;
   }
 ): {
   restoredDb: string;
@@ -236,6 +337,10 @@ export function restoreBackup(
   }
 
   const manifest = check.manifest;
+  if (manifest.region) {
+    const { restoredDb, restoredFiles } = restoreRegionBackups([absArchive], options);
+    return { restoredDb, restoredFiles, manifest };
+  }
   const stagingDir = fs.mkdtempSync(path.join(os.tmpdir(), "zinq-restore-"));
   try {
     execFileSync("tar", ["-xzf", absArchive, "-C", stagingDir], {
@@ -404,27 +509,21 @@ export async function uploadBackupToS3(
 }
 
 export async function listS3Backups(): Promise<
-  Array<{ key: string; size: number; lastModified?: string }>
+  Array<{ uri: string; key: string; size: number; lastModified?: string }>
 > {
-  const cfg = getBackupS3Config();
-  if (!cfg) {
+  const stores = [getBackupS3Config(), getEuBackupS3Config()].filter((c) => c !== null);
+  if (!stores.length) {
     throw new Error("Backblaze B2 backup is not configured.");
   }
-  const client = createS3Client(cfg);
-  const res = await client.send(
-    new ListObjectsV2Command({
-      Bucket: cfg.bucket,
-      Prefix: cfg.prefix,
-    })
-  );
-  return (res.Contents || [])
-    .filter((o) => Boolean(o.Key))
-    .map((o) => ({
-      key: o.Key!,
-      size: o.Size || 0,
-      lastModified: o.LastModified?.toISOString(),
-    }))
-    .sort((a, b) => (b.lastModified || "").localeCompare(a.lastModified || ""));
+  const found: Array<{ uri: string; key: string; size: number; lastModified?: string }> = [];
+  for (const cfg of stores) {
+    const res = await createS3Client(cfg).send(new ListObjectsV2Command({ Bucket: cfg.bucket, Prefix: cfg.prefix }));
+    for (const o of res.Contents || []) {
+      if (!o.Key) continue;
+      found.push({ uri: `s3://${cfg.bucket}/${o.Key}`, key: o.Key, size: o.Size || 0, lastModified: o.LastModified?.toISOString() });
+    }
+  }
+  return found.sort((a, b) => (b.lastModified || "").localeCompare(a.lastModified || ""));
 }
 
 export async function downloadBackupFromS3(
@@ -459,20 +558,28 @@ export async function downloadBackupFromS3(
   return out;
 }
 
-export async function restoreFromS3(
-  s3UriOrKey: string,
+/** Restores one backup, or a US and EU pair, from this computer or from storage. */
+export async function restoreAny(
+  sources: string[],
   options?: {
     dbPath?: string;
     storageDir?: string;
     databaseUrl?: string;
     force?: boolean;
+    oneRegionOnly?: boolean;
+    differentNights?: boolean;
   }
-) {
-  const localTmp = await downloadBackupFromS3(s3UriOrKey);
+): Promise<{ restoredDb: string; restoredFiles: number }> {
+  const downloaded: string[] = [];
   try {
-    return restoreBackup(localTmp, options);
+    const archives: string[] = [];
+    for (const source of sources) {
+      if (source.startsWith("s3://")) downloaded.push(await downloadBackupFromS3(source));
+      archives.push(source.startsWith("s3://") ? downloaded[downloaded.length - 1] : source);
+    }
+    return archives.length > 1 ? restoreRegionBackups(archives, options) : restoreBackup(archives[0], options);
   } finally {
-    fs.rmSync(localTmp, { force: true });
+    for (const file of downloaded) fs.rmSync(file, { force: true });
   }
 }
 
@@ -480,26 +587,47 @@ export async function runNightlyBackup(options?: {
   requireS3?: boolean;
   retentionDays?: number;
 }) {
+  // The full copy stays on this server. On Zinq Cloud only a region's own
+  // teams go to that region's bucket (Privacy Policy: backups are kept in the
+  // region chosen at signup).
   const { archivePath, manifest } = createBackup();
-  let s3Result: { bucket: string; key: string; uri: string } | null = null;
   const cfg = getBackupS3Config();
+  const euCfg = getEuBackupS3Config();
+  const byRegion = isCloudEdition() && manifest.driver === "postgres" && Boolean(cfg || euCfg);
+  type Stored = { bucket: string; key: string; uri: string };
+  let s3Result: Stored | null = null;
+  let s3EuResult: Stored | null = null;
   // One region failing must not stop the copy to the other.
   const failures: string[] = [];
-  if (cfg) {
+  const attempt = async (label: string, run: () => Promise<Stored>): Promise<Stored | null> => {
     try {
-      s3Result = await uploadBackupToS3(archivePath);
+      return await run();
     } catch (err) {
-      failures.push(`main copy: ${err instanceof Error ? err.message : err}`);
+      failures.push(`${label}: ${err instanceof Error ? err.message : err}`);
+      return null;
     }
-  }
-  let s3EuResult: { bucket: string; key: string; uri: string } | null = null;
-  const euCfg = getEuBackupS3Config();
-  if (euCfg) {
+  };
+  if (byRegion) {
+    const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "zinq-by-region-"));
     try {
-      s3EuResult = await uploadBackupToS3(archivePath, undefined, euCfg);
-    } catch (err) {
-      failures.push(`EU copy: ${err instanceof Error ? err.message : err}`);
+      const parts = createRegionBackups({ outDir });
+      if (manifest.storageFileCount > 0) {
+        console.warn("[Zinq Backup] files in the local storage folder are only in the copy on this server");
+      }
+      const send = (region: DataRegion, store: BackupS3Config | null) => async () => {
+        if (!store) throw new Error(`no ${region.toUpperCase()} backup bucket is set, so these teams have no off-server backup`);
+        const check = verifyBackup(parts[region].archivePath);
+        if (!check.ok) throw new Error(check.errors.join("; "));
+        return uploadBackupToS3(parts[region].archivePath, undefined, store);
+      };
+      s3Result = await attempt("US teams", send("us", cfg));
+      s3EuResult = await attempt("EU teams", send("eu", euCfg));
+    } finally {
+      fs.rmSync(outDir, { recursive: true, force: true });
     }
+  } else {
+    if (cfg) s3Result = await attempt("main copy", () => uploadBackupToS3(archivePath));
+    if (euCfg) s3EuResult = await attempt("EU copy", () => uploadBackupToS3(archivePath, undefined, euCfg));
   }
   if (failures.length) throw new Error(`Backup upload failed (${failures.join("; ")})`);
   if (!cfg && !euCfg && options?.requireS3) {

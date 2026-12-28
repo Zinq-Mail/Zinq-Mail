@@ -220,18 +220,26 @@ export const BACKUP_KEEP_DAYS = 29;
 /** Never fewer than this many backups, however old they are. */
 export const BACKUP_KEEP_MIN = 7;
 
-/** Old backups in one bucket, oldest last. Reads only. */
+/**
+ * Old backups in one bucket, oldest last. Reads only.
+ *
+ * Backups made before they were split by region (zinq-backup-<time>) hold the
+ * teams of both regions. They go as soon as the bucket has a week of backups
+ * by region (zinq-backup-us-<time>), instead of after 29 days.
+ */
 export async function findOldBackups(store: Store, prefix: string, now = new Date()): Promise<string[]> {
   const newest = new Map<string, number>();
   for await (const v of listVersions(store, prefix)) {
-    if (!/^zinq-backup-[0-9T-]+\.tar\.gz$/.test(v.key.slice(prefix.length))) continue;
+    if (!/^zinq-backup-((us|eu)-)?[0-9T-]+\.tar\.gz$/.test(v.key.slice(prefix.length))) continue;
     if (!v.hidden) newest.set(v.key, Math.max(newest.get(v.key) || 0, v.at?.getTime() || now.getTime()));
   }
   const cutoff = now.getTime() - BACKUP_KEEP_DAYS * DAY_MS;
+  const byRegion = (key: string) => /^zinq-backup-(us|eu)-/.test(key.slice(prefix.length));
+  const nights = new Set([...newest].filter(([key]) => byRegion(key)).map(([, at]) => new Date(at).toISOString().slice(0, 10)));
+  const splitIsSafe = nights.size >= BACKUP_KEEP_MIN;
   return [...newest]
     .sort((a, b) => b[1] - a[1])
-    .slice(BACKUP_KEEP_MIN)
-    .filter(([, at]) => at < cutoff)
+    .filter(([key, at], i) => (splitIsSafe && !byRegion(key)) || (i >= BACKUP_KEEP_MIN && at < cutoff))
     .map(([key]) => key);
 }
 

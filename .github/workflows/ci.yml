@@ -25,7 +25,14 @@ jobs:
 
       - run: npm ci
       - run: npm run i18n:check
+      # For the test that restores the US and EU backups.
+      - name: Start PostgreSQL
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres psql -c "CREATE ROLE ci LOGIN SUPERUSER PASSWORD 'ci'" -c "CREATE DATABASE ci OWNER ci"
       - run: npm test
+        env:
+          ZINQ_TEST_PG_URL: postgresql://ci:ci@127.0.0.1:5432/ci
       - run: npx tsc --noEmit
       - run: npm run lint
       - run: npm run build
