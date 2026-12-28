@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getSessionUser, SESSION_COOKIE } from "@/lib/auth";
 import { getUserAvatarUrls } from "@/lib/branding";
 import { getDb } from "@/lib/db";
+import { inboxUnread } from "@/lib/mail/inbox-unread";
 import { isHttps } from "@/lib/security/login-flow";
 import { ACCOUNTS_COOKIE, nextAccountsCookie, parseAccountsCookie, resolveExtraAccounts } from "@/lib/security/account-switch";
 import { getErrorT } from "@/lib/i18n-errors";
@@ -32,6 +33,7 @@ export async function GET(req: NextRequest) {
       name,
       avatarColor,
       avatarUrl: photos.get(userId) || "",
+      unread: inboxUnread(db, userId),
     })),
   });
 }

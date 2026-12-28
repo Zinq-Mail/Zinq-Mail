@@ -70,6 +70,7 @@
     "domainsDns": "域名与 DNS",
     "adminConsole": "管理控制台",
     "addAnotherAccount": "添加其他账号",
+    "otherAccounts": "其他账号",
     "switchAccount": "切换账号",
     "signOut": "退出登录",
     "workspace": "工作区",

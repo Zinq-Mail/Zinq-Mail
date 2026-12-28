@@ -285,7 +285,7 @@ export function AdminConsole() {
   const [org, setOrg] = useState<OrgInfo | null>(null);
   const [edition, setEdition] = useState<string>("community");
   const [me, setMe] = useState<{
-    user: { name: string; email: string; role: string; avatar_color: string };
+    user: { name: string; email: string; role: string; avatar_color: string; storage_used_bytes?: number; storage_quota_bytes?: number };
     userAvatarUrl: string;
     planLabel: string;
     edition: string;
@@ -2950,6 +2950,7 @@ export function AdminConsole() {
                 open={accountMenuOpen}
                 onOpenChange={setAccountMenuOpen}
                 onOpenDomains={() => setTab("domains")}
+                onOpenBilling={() => setTab("billing")}
               />
             )}
           </div>
