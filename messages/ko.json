@@ -71,6 +71,8 @@
     "adminConsole": "관리 콘솔",
     "addAnotherAccount": "다른 계정 추가",
     "otherAccounts": "다른 계정",
+    "hiName": "안녕하세요, {name}님",
+    "manageYourAccount": "계정 관리",
     "switchAccount": "계정 전환",
     "signOut": "로그아웃",
     "workspace": "워크스페이스",

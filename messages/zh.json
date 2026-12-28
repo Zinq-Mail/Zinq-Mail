@@ -71,6 +71,8 @@
     "adminConsole": "管理控制台",
     "addAnotherAccount": "添加其他账号",
     "otherAccounts": "其他账号",
+    "hiName": "你好，{name}",
+    "manageYourAccount": "管理你的账户",
     "switchAccount": "切换账号",
     "signOut": "退出登录",
     "workspace": "工作区",

@@ -71,6 +71,8 @@
     "adminConsole": "एडमिन कंसोल",
     "addAnotherAccount": "दूसरा खाता जोड़ें",
     "otherAccounts": "अन्य खाते",
+    "hiName": "नमस्ते, {name}",
+    "manageYourAccount": "अपना खाता प्रबंधित करें",
     "switchAccount": "खाता बदलें",
     "signOut": "साइन आउट करें",
     "workspace": "वर्कस्पेस",

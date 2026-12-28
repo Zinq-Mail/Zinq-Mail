@@ -71,6 +71,8 @@
     "adminConsole": "Beheerconsole",
     "addAnotherAccount": "Nog een account toevoegen",
     "otherAccounts": "Andere accounts",
+    "hiName": "Hallo {name}",
+    "manageYourAccount": "Je account beheren",
     "switchAccount": "Van account wisselen",
     "signOut": "Uitloggen",
     "workspace": "Werkruimte",

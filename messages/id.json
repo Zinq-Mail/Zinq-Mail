@@ -71,6 +71,8 @@
     "adminConsole": "Konsol admin",
     "addAnotherAccount": "Tambahkan akun lain",
     "otherAccounts": "Akun lain",
+    "hiName": "Halo, {name}",
+    "manageYourAccount": "Kelola akun Anda",
     "switchAccount": "Ganti akun",
     "signOut": "Keluar",
     "workspace": "Ruang kerja",

@@ -71,6 +71,8 @@
     "adminConsole": "Admin console",
     "addAnotherAccount": "Add another account",
     "otherAccounts": "Other accounts",
+    "hiName": "Hi, {name}",
+    "manageYourAccount": "Manage your account",
     "switchAccount": "Switch account",
     "signOut": "Sign out",
     "workspace": "Workspace",

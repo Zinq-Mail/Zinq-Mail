@@ -71,6 +71,8 @@
     "adminConsole": "Consola de administración",
     "addAnotherAccount": "Añadir otra cuenta",
     "otherAccounts": "Otras cuentas",
+    "hiName": "Hola, {name}",
+    "manageYourAccount": "Gestionar tu cuenta",
     "switchAccount": "Cambiar de cuenta",
     "signOut": "Cerrar sesión",
     "workspace": "Espacio de trabajo",

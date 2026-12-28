@@ -71,6 +71,8 @@
     "adminConsole": "وحدة تحكم المشرف",
     "addAnotherAccount": "إضافة حساب آخر",
     "otherAccounts": "حسابات أخرى",
+    "hiName": "مرحبًا، {name}",
+    "manageYourAccount": "إدارة حسابك",
     "switchAccount": "تبديل الحساب",
     "signOut": "تسجيل الخروج",
     "workspace": "مساحة العمل",

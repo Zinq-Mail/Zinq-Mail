@@ -71,6 +71,8 @@
     "adminConsole": "Консоль администратора",
     "addAnotherAccount": "Добавить другой аккаунт",
     "otherAccounts": "Другие аккаунты",
+    "hiName": "Здравствуйте, {name}",
+    "manageYourAccount": "Управление аккаунтом",
     "switchAccount": "Сменить аккаунт",
     "signOut": "Выйти",
     "workspace": "Рабочее пространство",

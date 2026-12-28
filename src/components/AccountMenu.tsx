@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowUpCircle, Building2, Check, Copy, CreditCard, Globe, LifeBuoy, Loader2, LogOut, Plus, Settings } from "lucide-react";
+import { Building2, Camera, Check, Copy, Globe, LifeBuoy, Loader2, LogOut, Palette, Plus, Settings, Shield, type LucideIcon } from "lucide-react";
+import { AVATAR_COLORS, getAvatarColor } from "@/lib/avatar";
 import { clearOfflineMail } from "@/lib/offline/offline-mail";
 import { HelpPanel } from "./HelpPanel";
 import { UserAvatar } from "./UserAvatar";
@@ -17,8 +18,21 @@ interface OtherAccount {
   unread?: number;
 }
 
-const ITEM = "zq-menu-item [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-[var(--env-muted)]";
-const DIVIDER = "mx-2.5 my-1.5 border-t border-[var(--env-border-subtle)]";
+const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--env-accent)]";
+const CARD = "rounded-2xl border border-[var(--env-card-border)] bg-[var(--env-card-bg)]";
+const PILL = `zq-account-press inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--env-card-border)] bg-[var(--env-card-bg)] text-[13px] font-medium hover:bg-[var(--env-row-hover)] pointer-coarse:min-h-11 ${FOCUS}`;
+const ROW = `zq-menu-item !gap-3 !rounded-xl ${FOCUS}`;
+const TILE = `zq-account-press zq-account-tile flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-1.5 rounded-xl px-1.5 py-2 text-center text-[12px] font-medium leading-4 hover:bg-[var(--env-row-hover)] ${FOCUS}`;
+
+interface Tile {
+  key: string;
+  label: string;
+  icon: LucideIcon;
+  /** One of the calm avatar colours, mixed with the theme's text colour. */
+  color: string;
+  href?: string;
+  onClick: (e: React.MouseEvent) => void;
+}
 
 function formatSize(bytes: number): string {
   const gb = bytes / 1024 ** 3;
@@ -71,6 +85,8 @@ export function AccountMenu({
 }) {
   const t = useTranslations("webmail");
   const tAdmin = useTranslations("admin");
+  const tSettings = useTranslations("settings");
+  const tNav = useTranslations("settingsNav");
   const menuRef = useRef<HTMLDivElement>(null);
   const [switchingTo, setSwitchingTo] = useState("");
   const [accounts, setAccounts] = useState<OtherAccount[]>([]);
@@ -101,6 +117,13 @@ export function AccountMenu({
   const followLink = (e: React.MouseEvent) => {
     if (!mayLeave()) return e.preventDefault();
     onOpenChange(false);
+  };
+
+  // Already on Settings: only the section changes, so nothing unsaved is lost.
+  const followToSettings = (e: React.MouseEvent) => (hideSettings ? onOpenChange(false) : followLink(e));
+  const closeThen = (next: () => void) => {
+    onOpenChange(false);
+    next();
   };
 
   async function switchAccount(userId: string) {
@@ -159,6 +182,19 @@ export function AccountMenu({
   const isOwner = edition === "cloud" && !individualTier && user.role === "owner";
   const isAdmin = edition !== "free" && (user.role === "owner" || user.role === "admin");
 
+  const avatarColor = getAvatarColor(user.avatar_color, user.email);
+
+  const [, , sage, steel, bronze, plum] = AVATAR_COLORS;
+  const everyTile: (Tile | false)[] = [
+    !hideSettings && { key: "settings", label: t("settings"), icon: Settings, color: steel, href: "/settings", onClick: followLink },
+    isAdmin && { key: "admin", label: t("adminConsole"), icon: Building2, color: plum, href: "/admin", onClick: followLink },
+    isAdmin && !!onOpenDomains && { key: "domains", label: t("domainsDns"), icon: Globe, color: bronze, onClick: () => closeThen(onOpenDomains) },
+    { key: "security", label: tNav("security"), icon: Shield, color: sage, href: "/settings?tab=security", onClick: followToSettings },
+    { key: "appearance", label: tNav("appearance"), icon: Palette, color: bronze, href: "/settings?tab=appearance", onClick: followToSettings },
+  ];
+  // One row: what this person can open, most useful first.
+  const tiles = everyTile.filter((tile): tile is Tile => tile !== false).slice(0, 3);
+
   return (
     <div className="relative min-w-0" onKeyDown={onArrow}>
       <button
@@ -181,7 +217,7 @@ export function AccountMenu({
         ) : (
           <span className="hidden md:inline truncate">{user.name}</span>
         )}
-        <UserAvatar name={user.name} email={user.email} color={user.avatar_color} photoUrl={photoUrl} className="size-8 text-xs" />
+        <UserAvatar name={user.name} email={user.email} color={user.avatar_color} photoUrl={photoUrl} className={`size-8 text-xs outline-2 outline-offset-2 transition-[outline-color] duration-200 ${open ? "outline-[var(--env-muted)]" : "outline-transparent"}`} />
       </button>
 
       {open && (
@@ -189,17 +225,11 @@ export function AccountMenu({
           <div className="fixed inset-0 z-40" onClick={() => onOpenChange(false)} />
           <div
             ref={menuRef}
-            className="zq-menu zinq-popover origin-top-right rtl:origin-top-left absolute end-0 top-full mt-1.5 w-80 max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain z-50"
+            style={{ boxShadow: "var(--sl-shadow-float)" }}
+            className="zq-account zinq-popover origin-top-right rtl:origin-top-left absolute end-0 top-full z-50 mt-1.5 flex max-h-[calc(100dvh-5rem)] w-[23rem] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-3xl border border-[var(--env-card-border)] bg-[var(--env-canvas-bg)] text-[var(--env-text)]"
           >
-            <div className="rounded-lg bg-[var(--env-row-hover)] p-3">
-              <div className="flex items-center gap-3">
-                <UserAvatar name={user.name} email={user.email} color={user.avatar_color} photoUrl={photoUrl} className="size-11 text-[15px]" />
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-[15px] font-semibold leading-5">{user.name}</div>
-                  <div className="truncate text-[13px] text-[var(--env-muted)]" title={user.email}>
-                    {user.email}
-                  </div>
-                </div>
+            <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-2 pt-2">
+              <div className="zq-account-part flex flex-col items-center px-3 pb-2 pt-1 text-center">
                 <button
                   type="button"
                   onClick={() => {
@@ -207,159 +237,168 @@ export function AccountMenu({
                     setCopied(true);
                     setTimeout(() => setCopied(false), 1500);
                   }}
-                  className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-[var(--env-muted)] transition-colors hover:bg-[var(--env-row-hover)] hover:text-[var(--env-text)]"
+                  className="flex min-h-8 max-w-full cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] text-[var(--env-muted)] transition-colors hover:bg-[var(--env-row-hover)] hover:text-[var(--env-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--env-accent)]"
                   title={t("copyEmailAddress")}
-                  aria-label={t("copyEmailAddress")}
+                  aria-label={`${user.email}. ${t("copyEmailAddress")}`}
                 >
-                  {copied ? <Check className="size-4" strokeWidth={1.75} /> : <Copy className="size-4" strokeWidth={1.75} />}
+                  <span className="truncate">{user.email}</span>
+                  {copied ? <Check className="zq-account-pop size-3.5 shrink-0 text-[var(--env-success)]" strokeWidth={2} /> : <Copy className="size-3.5 shrink-0" strokeWidth={1.75} />}
                 </button>
-              </div>
-              <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 text-[12px]">
-                <span className="font-medium">{planLabel || (edition === "free" ? t("freePlan") : t("businessPlan"))}</span>
-                {quota > 0 && (
-                  <span className="tabular-nums text-[var(--env-muted)]">
-                    {t("fmtOfFmt2Used", { fmt: formatSize(used), fmt2: formatSize(quota) })}
+                <div className="zq-account-photo relative mt-2">
+                  <span
+                    className="block rounded-full border-2 p-[3px]"
+                    style={{ borderColor: `color-mix(in oklab, ${avatarColor} 70%, var(--env-text))` }}
+                  >
+                    <UserAvatar name={user.name} email={user.email} color={user.avatar_color} photoUrl={photoUrl} className="size-16 text-[22px]" />
                   </span>
+                  <Link
+                    href="/settings?tab=account"
+                    onClick={followToSettings}
+                    title={tSettings("changePhoto")}
+                    aria-label={tSettings("changePhoto")}
+                    className="absolute -bottom-0.5 -end-0.5 grid size-7 place-items-center rounded-full border border-[var(--env-card-border)] bg-[var(--env-card-bg)] text-[var(--env-text)] zq-account-camera focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--env-accent)]"
+                    style={{ boxShadow: "var(--sl-shadow-soft)" }}
+                  >
+                    <Camera className="size-3.5" strokeWidth={1.75} />
+                  </Link>
+                </div>
+                <div className="mt-2 max-w-full truncate text-xl font-semibold leading-7">{t("hiName", { name: user.name })}</div>
+                <Link href="/settings?tab=account" data-menu-item onClick={followToSettings} className={`${PILL} mt-2.5 px-5`}>
+                  {t("manageYourAccount")}
+                </Link>
+              </div>
+
+              <div className={`zq-account-part ${CARD} p-3.5`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-semibold">
+                    {planLabel || (edition === "free" ? t("freePlan") : t("businessPlan"))}
+                  </span>
+                  {individualTier ? (
+                    <Link href="/settings?tab=addresses" data-menu-item onClick={followToSettings} className={`${PILL} px-3.5`}>
+                      {individualTier === "free" ? t("upgradePlan") : t("useYourOwnDomain")}
+                    </Link>
+                  ) : isOwner && onOpenBilling ? (
+                    <button type="button" data-menu-item onClick={() => closeThen(onOpenBilling)} className={`${PILL} px-3.5`}>
+                      {tAdmin("planBilling")}
+                    </button>
+                  ) : isOwner ? (
+                    <Link href="/admin?billing=open" data-menu-item onClick={followLink} className={`${PILL} px-3.5`}>
+                      {tAdmin("planBilling")}
+                    </Link>
+                  ) : null}
+                </div>
+                {quota > 0 && (
+                  <>
+                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--env-card-border)]" aria-hidden="true">
+                      <div
+                        className={`zq-account-fill h-full min-w-2 rounded-full ${usedPct >= 95 ? "bg-red-500" : usedPct >= 80 ? "bg-amber-500" : "sl-bg-brand"}`}
+                        style={{ width: `${usedPct}%` }}
+                      />
+                    </div>
+                    <div className="mt-1.5 text-[12px] tabular-nums text-[var(--env-muted)]">
+                      {t("fmtOfFmt2Used", { fmt: formatSize(used), fmt2: formatSize(quota) })}
+                    </div>
+                  </>
                 )}
               </div>
-              {quota > 0 && (
-                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--env-card-border)]" aria-hidden="true">
-                  <div
-                    className={`h-full min-w-1.5 rounded-full ${usedPct >= 95 ? "bg-red-500" : usedPct >= 80 ? "bg-amber-500" : "sl-bg-brand"}`}
-                    style={{ width: `${usedPct}%` }}
-                  />
-                </div>
-              )}
-            </div>
 
-            <div className="pt-1.5">
-              {accounts.length > 0 && (
-                <div className="px-2.5 pb-1 pt-1.5 text-[12px] font-medium text-[var(--env-muted)]">{t("otherAccounts")}</div>
-              )}
-              {accounts.map((a) => (
-                <button
-                  key={a.userId}
-                  type="button"
-                  data-menu-item
-                  disabled={switchingTo !== ""}
-                  onClick={() => void switchAccount(a.userId)}
-                  title={t("switchToEmail", { email: a.email })}
-                  className="zq-menu-item"
-                >
-                  <UserAvatar name={a.name} email={a.email} color={a.avatarColor} photoUrl={a.avatarUrl} className="size-8 text-[11px]" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{a.name}</span>
-                    <span className="block truncate text-[12px] text-[var(--env-muted)]">{a.email}</span>
-                  </span>
-                  {switchingTo === a.userId ? (
-                    <Loader2 className="size-4 shrink-0 animate-spin text-[var(--env-muted)]" aria-hidden="true" />
-                  ) : a.unread ? (
-                    <span
-                      className="shrink-0 rounded-full bg-[var(--env-row-hover)] px-2 py-0.5 text-[12px] font-semibold tabular-nums"
-                      aria-label={t("countUnread", { count: a.unread })}
-                      title={t("countUnread", { count: a.unread })}
-                    >
-                      {a.unread > 999 ? "999+" : a.unread}
+              <div className={`zq-account-part ${CARD} p-1.5`}>
+                {accounts.length > 0 && (
+                  <div className="px-2.5 pb-1 pt-1.5 text-[12px] font-medium text-[var(--env-muted)]">{t("otherAccounts")}</div>
+                )}
+                {accounts.map((a) => (
+                  <button
+                    key={a.userId}
+                    type="button"
+                    data-menu-item
+                    disabled={switchingTo !== ""}
+                    onClick={() => void switchAccount(a.userId)}
+                    title={t("switchToEmail", { email: a.email })}
+                    className={ROW}
+                  >
+                    <UserAvatar name={a.name} email={a.email} color={a.avatarColor} photoUrl={a.avatarUrl} className="size-8 text-[11px]" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{a.name}</span>
+                      <span className="block truncate text-[12px] text-[var(--env-muted)]">{a.email}</span>
                     </span>
-                  ) : null}
-                </button>
-              ))}
-              {/* A full page load on purpose: sign-in starts clean. */}
-              <a href="/login?add=1" data-menu-item onClick={followLink} className="zq-menu-item">
-                <span className="grid size-8 shrink-0 place-items-center rounded-full border border-dashed border-[var(--env-muted)]/50 text-[var(--env-muted)]">
-                  <Plus className="size-4" strokeWidth={1.75} />
-                </span>
-                {t("addAnotherAccount")}
-              </a>
+                    {switchingTo === a.userId ? (
+                      <Loader2 className="size-4 shrink-0 animate-spin text-[var(--env-muted)]" aria-hidden="true" />
+                    ) : a.unread ? (
+                      <span
+                        className="zq-account-pop min-w-6 shrink-0 rounded-full bg-[var(--env-text)] px-2 py-0.5 text-center text-[12px] font-semibold tabular-nums text-[var(--env-card-bg)]"
+                        aria-label={t("countUnread", { count: a.unread })}
+                        title={t("countUnread", { count: a.unread })}
+                      >
+                        {a.unread > 999 ? "999+" : a.unread}
+                      </span>
+                    ) : null}
+                  </button>
+                ))}
+                {/* A full page load on purpose: sign-in starts clean. */}
+                <a href="/login?add=1" data-menu-item onClick={followLink} className={ROW}>
+                  <span className="zq-account-plus grid size-8 shrink-0 place-items-center rounded-full bg-[var(--env-row-hover)] text-[var(--env-text)]">
+                    <Plus className="size-4" strokeWidth={1.75} />
+                  </span>
+                  <span className="font-medium">{t("addAnotherAccount")}</span>
+                </a>
+              </div>
+
+              <div className={`zq-account-part ${CARD} flex p-1.5`}>
+                {tiles.map(({ key, label, icon: Icon, color, href, onClick }) => {
+                  const inside = (
+                    <>
+                      <span
+                        className="zq-account-icon grid size-9 place-items-center rounded-full"
+                        style={{
+                          backgroundColor: `color-mix(in oklab, ${color} 20%, transparent)`,
+                          color: `color-mix(in oklab, ${color} 60%, var(--env-text))`,
+                        }}
+                      >
+                        <Icon className="size-[18px]" strokeWidth={1.75} />
+                      </span>
+                      <span className="max-w-full hyphens-auto break-words">{label}</span>
+                    </>
+                  );
+                  return href ? (
+                    <Link key={key} href={href} data-menu-item onClick={onClick} className={TILE}>
+                      {inside}
+                    </Link>
+                  ) : (
+                    <button key={key} type="button" data-menu-item onClick={onClick} className={TILE}>
+                      {inside}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className={DIVIDER} />
-            {!hideSettings && (
-              <Link href="/settings" data-menu-item onClick={followLink} className={ITEM}>
-                <Settings strokeWidth={1.75} />
-                {t("settings")}
-              </Link>
-            )}
-            {individualTier && (
-              // Stays inside Settings when already there, so nothing unsaved is lost.
-              <Link
-                href="/settings?tab=addresses"
-                data-menu-item
-                onClick={hideSettings ? () => onOpenChange(false) : followLink}
-                className={ITEM}
-              >
-                <ArrowUpCircle strokeWidth={1.75} />
-                {individualTier === "free" ? t("upgradePlan") : t("useYourOwnDomain")}
-              </Link>
-            )}
-            {isAdmin && (
-              <Link href="/admin" data-menu-item onClick={followLink} className={ITEM}>
-                <Building2 strokeWidth={1.75} />
-                {t("adminConsole")}
-              </Link>
-            )}
-            {isAdmin && onOpenDomains && (
-              <button
-                type="button"
-                data-menu-item
-                onClick={() => {
-                  onOpenChange(false);
-                  onOpenDomains();
-                }}
-                className={ITEM}
-              >
-                <Globe strokeWidth={1.75} />
-                {t("domainsDns")}
-              </button>
-            )}
-            {isOwner &&
-              (onOpenBilling ? (
+            <div className="zq-account-part p-2">
+              {error && (
+                <p role="alert" className="px-2.5 pb-2 text-center text-xs text-[var(--env-danger)]">
+                  {error}
+                </p>
+              )}
+              <div className="flex gap-2">
                 <button
                   type="button"
                   data-menu-item
-                  onClick={() => {
-                    onOpenChange(false);
-                    onOpenBilling();
-                  }}
-                  className={ITEM}
+                  onClick={() => closeThen(() => setHelpOpen(true))}
+                  className={`${PILL} min-w-0 flex-1 px-4`}
                 >
-                  <CreditCard strokeWidth={1.75} />
-                  {tAdmin("planBilling")}
+                  <LifeBuoy strokeWidth={1.75} className="size-4 shrink-0 text-[var(--env-muted)]" />
+                  {t("help")}
                 </button>
-              ) : (
-                <Link href="/admin?billing=open" data-menu-item onClick={followLink} className={ITEM}>
-                  <CreditCard strokeWidth={1.75} />
-                  {tAdmin("planBilling")}
-                </Link>
-              ))}
-            <button
-              type="button"
-              data-menu-item
-              onClick={() => {
-                onOpenChange(false);
-                setHelpOpen(true);
-              }}
-              className={ITEM}
-            >
-              <LifeBuoy strokeWidth={1.75} />
-              {t("help")}
-            </button>
-
-            <div className={DIVIDER} />
-            {error && (
-              <p role="alert" className="px-2.5 py-1.5 text-xs text-red-600 dark:text-red-400">
-                {error}
-              </p>
-            )}
-            <button
-              type="button"
-              data-menu-item
-              onClick={() => void signOut()}
-              className="zq-menu-item text-red-600 dark:text-red-400 [&>svg]:size-4"
-            >
-              <LogOut strokeWidth={1.75} className="rtl:-scale-x-100" />
-              {t("signOut")}
-            </button>
+                <button
+                  type="button"
+                  data-menu-item
+                  onClick={() => void signOut()}
+                  className={`${PILL} min-w-0 flex-1 px-4 text-[var(--env-danger)]`}
+                >
+                  <LogOut strokeWidth={1.75} className="size-4 shrink-0 rtl:-scale-x-100" />
+                  {t("signOut")}
+                </button>
+              </div>
+            </div>
           </div>
         </>
       )}

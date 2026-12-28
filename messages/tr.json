@@ -71,6 +71,8 @@
     "adminConsole": "Yönetici konsolu",
     "addAnotherAccount": "Başka hesap ekle",
     "otherAccounts": "Diğer hesaplar",
+    "hiName": "Merhaba {name}",
+    "manageYourAccount": "Hesabınızı yönetin",
     "switchAccount": "Hesap değiştir",
     "signOut": "Çıkış yap",
     "workspace": "Çalışma alanı",

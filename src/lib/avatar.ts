@@ -14,9 +14,10 @@ export const AVATAR_COLORS = [
 
 export const DEFAULT_AVATAR_COLOR = AVATAR_COLORS[0];
 
+// "#4f46e5" is left out on purpose: new accounts start with it, so nobody chose it,
+// and the address picks the colour instead. Otherwise every new account looks the same.
 const LEGACY_COLOR_MAP: Record<string, string> = {
   "#11151b": "#334155",
-  "#4f46e5": "#4A5D7A",
   "#0284c7": "#4A5D7A",
   "#0d9488": "#3F6251",
   "#16a34a": "#3F6251",

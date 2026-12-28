@@ -71,6 +71,8 @@
     "adminConsole": "Bảng quản trị",
     "addAnotherAccount": "Thêm tài khoản khác",
     "otherAccounts": "Tài khoản khác",
+    "hiName": "Xin chào, {name}",
+    "manageYourAccount": "Quản lý tài khoản",
     "switchAccount": "Chuyển tài khoản",
     "signOut": "Đăng xuất",
     "workspace": "Không gian làm việc",

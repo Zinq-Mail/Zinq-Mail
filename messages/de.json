@@ -71,6 +71,8 @@
     "adminConsole": "Admin-Konsole",
     "addAnotherAccount": "Weiteres Konto hinzufügen",
     "otherAccounts": "Weitere Konten",
+    "hiName": "Hallo, {name}",
+    "manageYourAccount": "Konto verwalten",
     "switchAccount": "Konto wechseln",
     "signOut": "Abmelden",
     "workspace": "Arbeitsbereich",

@@ -71,6 +71,8 @@
     "adminConsole": "Painel do administrador",
     "addAnotherAccount": "Adicionar outra conta",
     "otherAccounts": "Outras contas",
+    "hiName": "Olá, {name}",
+    "manageYourAccount": "Gerenciar sua conta",
     "switchAccount": "Trocar de conta",
     "signOut": "Sair",
     "workspace": "Espaço de trabalho",

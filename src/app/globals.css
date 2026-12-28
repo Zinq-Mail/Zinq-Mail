@@ -1015,6 +1015,35 @@ select {
   :root:not([data-motion="subtle"]) [class*="scale-"]:is(:hover, :active) { transform: none !important; scale: none !important; }
 }
 
+/* Account menu: its parts settle in one after the other. Every button works from the first frame. */
+@keyframes zqAccountIn { from { opacity: 0; transform: scale(0.96) translateY(-4px); } }
+@keyframes zqAccountPart { from { opacity: 0; transform: translateY(8px); } }
+@keyframes zqAccountPhoto { from { transform: scale(0.88); } }
+@keyframes zqAccountFill { from { transform: scaleX(0); } }
+@keyframes zqAccountPop { from { opacity: 0; transform: scale(0.8); } }
+.zq-account.zinq-popover { animation: zqAccountIn 180ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+.zq-account-part { animation: zqAccountPart 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+.zq-account-part:nth-child(2) { animation-delay: 35ms; }
+.zq-account-part:nth-child(3) { animation-delay: 70ms; }
+.zq-account-part:nth-child(4) { animation-delay: 105ms; }
+.zq-account > .zq-account-part { animation-delay: 105ms; }
+.zq-account-photo { animation: zqAccountPhoto 320ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+.zq-account-fill { transform-origin: left; animation: zqAccountFill 600ms cubic-bezier(0.23, 1, 0.32, 1) 120ms backwards; }
+[dir="rtl"] .zq-account-fill { transform-origin: right; }
+.zq-account-pop { animation: zqAccountPop 200ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+.zq-account-press { transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease; }
+.zq-account-press:active { transform: scale(0.97); }
+.zq-account-icon, .zq-account-camera, .zq-account-plus { transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .zq-account-tile:hover .zq-account-icon { transform: translateY(-2px) scale(1.06); }
+  .zq-account-camera:hover { transform: scale(1.1); }
+  .zq-menu-item:hover > .zq-account-plus { transform: rotate(90deg); }
+}
+:root[data-motion="off"] :is(.zq-account-press, .zq-account-icon, .zq-account-camera, .zq-account-plus) { transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="subtle"]) :is(.zq-account-press, .zq-account-icon, .zq-account-camera, .zq-account-plus) { transform: none !important; }
+}
+
 /* Visual compose editor: placeholder while empty. */
 .zinq-visual-editor:empty::before {
   content: attr(data-placeholder);
