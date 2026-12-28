@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Globe, Loader2, Minus, Plus, Users } from "lucide-react";
 import { sendRequest } from "@/lib/client-request";
+import { AddonStoppedText, CancelledPill } from "./AddonStopped";
 import type { SizeAddonKind } from "@/lib/cloud/size-addons";
 
 export interface SizeAddonInfo {
@@ -52,6 +53,8 @@ export function SizeAddonCard({
 
   const paid = current?.units || 0;
   const ending = Boolean(current?.cancelAtPeriodEnd);
+  // While a failed payment is being retried, "you won't be charged again" could be wrong.
+  const stopped = ending && current?.status === "active";
   const planLimit = limit - paid * step;
   const overAfterEnd = Math.max(0, used - planLimit);
   const nextLimit = planLimit + units * step;
@@ -107,10 +110,13 @@ export function SizeAddonCard({
       <h2 className="flex items-center gap-2 text-sm font-bold">
         <Icon className="h-4 w-4" strokeWidth={1.75} />{" "}
         {isMailboxes ? t("extraMailboxesTitle") : t("extraDomainsTitle")}
+        {stopped && <CancelledPill />}
       </h2>
       <p className="mt-1 text-sm text-[var(--env-muted)]">
         {isMailboxes ? t("teamUsesMailboxes", { used, limit }) : t("teamUsesDomains", { used, limit })}{" "}
-        {paid > 0
+        {stopped
+          ? t("includesExtraOnly", { extra: String(paid * step) })
+          : paid > 0
           ? t("includesExtraSizeMonthly", { extra: paid * step, price: paid * priceUsd })
           : step === 1
             ? t("addOneSizeMonthly", { price: priceUsd })
@@ -119,7 +125,9 @@ export function SizeAddonCard({
 
       {ending ? (
         <p className="mt-3 text-sm">
-          {current?.periodEnd
+          {stopped ? (
+            <AddonStoppedText periodEnd={current?.periodEnd ?? null} />
+          ) : current?.periodEnd
             ? isMailboxes
               ? t("extraMailboxesEndOn", { date: current.periodEnd.slice(0, 10) })
               : t("extraDomainsEndOn", { date: current.periodEnd.slice(0, 10) })

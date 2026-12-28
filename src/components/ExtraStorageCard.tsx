@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { HardDrive, Loader2, Minus, Plus } from "lucide-react";
 import { sendRequest } from "@/lib/client-request";
+import { AddonStoppedText, CancelledPill } from "./AddonStopped";
 
 export interface StorageAddonInfo {
   available: boolean;
@@ -45,6 +46,8 @@ export function ExtraStorageCard({
 
   const paid = current?.blocks || 0;
   const ending = Boolean(current?.cancelAtPeriodEnd);
+  // While a failed payment is being retried, "you won't be charged again" could be wrong.
+  const stopped = ending && current?.status === "active";
   const planBytes = totalBytes - paid * addon.blockGb * GB;
   const tooFull = (n: number) => usedBytes > planBytes + n * addon.blockGb * GB;
 
@@ -80,17 +83,20 @@ export function ExtraStorageCard({
     <div className="rounded-2xl border border-[var(--env-card-border)] bg-[var(--env-card-bg)] p-5">
       <h2 className="flex items-center gap-2 text-sm font-bold">
         <HardDrive className="h-4 w-4" strokeWidth={1.75} /> {t("extraStorage")}
+        {stopped && <CancelledPill />}
       </h2>
       <p className="mt-1 text-sm text-[var(--env-muted)]">
         {t("teamUsesOf", { used: size(usedBytes), total: size(totalBytes) })}{" "}
-        {paid > 0
+        {stopped
+          ? t("includesExtraOnly", { extra: size(paid * addon.blockGb * GB) })
+          : paid > 0
           ? t("includesExtra", { extra: size(paid * addon.blockGb * GB), price: paid * addon.blockPriceUsd })
           : t("addBlockOffer", { gb: addon.blockGb, price: addon.blockPriceUsd })}
       </p>
 
       {ending ? (
         <p className="mt-3 text-sm">
-          {current?.periodEnd ? t("endsOnDate", { date: current.periodEnd.slice(0, 10) }) : t("endsWhenMonthOver")}
+          {stopped ? <AddonStoppedText periodEnd={current?.periodEnd ?? null} /> : current?.periodEnd ? t("endsOnDate", { date: current.periodEnd.slice(0, 10) }) : t("endsWhenMonthOver")}
           {tooFull(0) ? ` ${t("freeUpSpaceBeforeThen")}` : ""}
         </p>
       ) : (

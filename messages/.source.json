@@ -4468,7 +4468,10 @@
     "domains.statusConfirmed": "Domain confirmed",
     "domains.headlineConfirmed": "{domain} is confirmed",
     "domains.sublineMxUnknown": "We couldn't look up where its mail goes just now. Please check again in a minute.",
-    "domains.sublineMxChecking": "Checking where its mail goes."
+    "domains.sublineMxChecking": "Checking where its mail goes.",
+    "billing.includesExtraOnly": "That includes {extra} extra.",
+    "billing.addonStoppedUntil": "You won't be charged again. What you paid for stays until {date}.",
+    "billing.addonStoppedNoDate": "You won't be charged again. What you paid for stays until the paid month ends."
   },
   "ar": {
     "webmail.newMessage": "New message",
@@ -8939,7 +8942,10 @@
     "domains.statusConfirmed": "Domain confirmed",
     "domains.headlineConfirmed": "{domain} is confirmed",
     "domains.sublineMxUnknown": "We couldn't look up where its mail goes just now. Please check again in a minute.",
-    "domains.sublineMxChecking": "Checking where its mail goes."
+    "domains.sublineMxChecking": "Checking where its mail goes.",
+    "billing.includesExtraOnly": "That includes {extra} extra.",
+    "billing.addonStoppedUntil": "You won't be charged again. What you paid for stays until {date}.",
+    "billing.addonStoppedNoDate": "You won't be charged again. What you paid for stays until the paid month ends."
   },
   "es": {
     "webmail.newMessage": "New message",
@@ -13410,7 +13416,10 @@
     "domains.statusConfirmed": "Domain confirmed",
     "domains.headlineConfirmed": "{domain} is confirmed",
     "domains.sublineMxUnknown": "We couldn't look up where its mail goes just now. Please check again in a minute.",
-    "domains.sublineMxChecking": "Checking where its mail goes."
+    "domains.sublineMxChecking": "Checking where its mail goes.",
+    "billing.includesExtraOnly": "That includes {extra} extra.",
+    "billing.addonStoppedUntil": "You won't be charged again. What you paid for stays until {date}.",
+    "billing.addonStoppedNoDate": "You won't be charged again. What you paid for stays until the paid month ends."
   },
   "fr": {
     "webmail.newMessage": "New message",
@@ -17881,7 +17890,10 @@
     "domains.statusConfirmed": "Domain confirmed",
     "domains.headlineConfirmed": "{domain} is confirmed",
     "domains.sublineMxUnknown": "We couldn't look up where its mail goes just now. Please check again in a minute.",
-    "domains.sublineMxChecking": "Checking where its mail goes."
+    "domains.sublineMxChecking": "Checking where its mail goes.",
+    "billing.includesExtraOnly": "That includes {extra} extra.",
+    "billing.addonStoppedUntil": "You won't be charged again. What you paid for stays until {date}.",
+    "billing.addonStoppedNoDate": "You won't be charged again. What you paid for stays until the paid month ends."
   },
   "pt": {
     "webmail.newMessage": "New message",
@@ -22352,7 +22364,10 @@
     "domains.statusConfirmed": "Domain confirmed",
     "domains.headlineConfirmed": "{domain} is confirmed",
     "domains.sublineMxUnknown": "We couldn't look up where its mail goes just now. Please check again in a minute.",
-    "domains.sublineMxChecking": "Checking where its mail goes."
+    "domains.sublineMxChecking": "Checking where its mail goes.",
+    "billing.includesExtraOnly": "That includes {extra} extra.",
+    "billing.addonStoppedUntil": "You won't be charged again. What you paid for stays until {date}.",
+    "billing.addonStoppedNoDate": "You won't be charged again. What you paid for stays until the paid month ends."
   },
   "de": {
     "webmail.newMessage": "New message",
@@ -26823,7 +26838,10 @@
     "domains.statusConfirmed": "Domain confirmed",
     "domains.headlineConfirmed": "{domain} is confirmed",
     "domains.sublineMxUnknown": "We couldn't look up where its mail goes just now. Please check again in a minute.",
-    "domains.sublineMxChecking": "Checking where its mail goes."
+    "domains.sublineMxChecking": "Checking where its mail goes.",
+    "billing.includesExtraOnly": "That includes {extra} extra.",
+    "billing.addonStoppedUntil": "You won't be charged again. What you paid for stays until {date}.",
+    "billing.addonStoppedNoDate": "You won't be charged again. What you paid for stays until the paid month ends."
   },
   "_version": 2,
   "it": {
@@ -31295,7 +31313,10 @@
     "domains.statusConfirmed": "Domain confirmed",
     "domains.headlineConfirmed": "{domain} is confirmed",
     "domains.sublineMxUnknown": "We couldn't look up where its mail goes just now. Please check again in a minute.",
-    "domains.sublineMxChecking": "Checking where its mail goes."
+    "domains.sublineMxChecking": "Checking where its mail goes.",
+    "billing.includesExtraOnly": "That includes {extra} extra.",
+    "billing.addonStoppedUntil": "You won't be charged again. What you paid for stays until {date}.",
+    "billing.addonStoppedNoDate": "You won't be charged again. What you paid for stays until the paid month ends."
   },
   "hi": {
     "webmail.newMessage": "New message",
@@ -35766,7 +35787,10 @@
     "domains.statusConfirmed": "Domain confirmed",
     "domains.headlineConfirmed": "{domain} is confirmed",
     "domains.sublineMxUnknown": "We couldn't look up where its mail goes just now. Please check again in a minute.",
-    "domains.sublineMxChecking": "Checking where its mail goes."
+    "domains.sublineMxChecking": "Checking where its mail goes.",
+    "billing.includesExtraOnly": "That includes {extra} extra.",
+    "billing.addonStoppedUntil": "You won't be charged again. What you paid for stays until {date}.",
+    "billing.addonStoppedNoDate": "You won't be charged again. What you paid for stays until the paid month ends."
   },
   "ja": {
     "webmail.newMessage": "New message",
@@ -40237,7 +40261,10 @@
     "domains.statusConfirmed": "Domain confirmed",
     "domains.headlineConfirmed": "{domain} is confirmed",
     "domains.sublineMxUnknown": "We couldn't look up where its mail goes just now. Please check again in a minute.",
-    "domains.sublineMxChecking": "Checking where its mail goes."
+    "domains.sublineMxChecking": "Checking where its mail goes.",
+    "billing.includesExtraOnly": "That includes {extra} extra.",
+    "billing.addonStoppedUntil": "You won't be charged again. What you paid for stays until {date}.",
+    "billing.addonStoppedNoDate": "You won't be charged again. What you paid for stays until the paid month ends."
   },
   "ko": {
     "webmail.newMessage": "New message",
@@ -44708,7 +44735,10 @@
     "domains.statusConfirmed": "Domain confirmed",
     "domains.headlineConfirmed": "{domain} is confirmed",
     "domains.sublineMxUnknown": "We couldn't look up where its mail goes just now. Please check again in a minute.",
-    "domains.sublineMxChecking": "Checking where its mail goes."
+    "domains.sublineMxChecking": "Checking where its mail goes.",
+    "billing.includesExtraOnly": "That includes {extra} extra.",
+    "billing.addonStoppedUntil": "You won't be charged again. What you paid for stays until {date}.",
+    "billing.addonStoppedNoDate": "You won't be charged again. What you paid for stays until the paid month ends."
   },
   "ru": {
     "webmail.newMessage": "New message",
@@ -49179,7 +49209,10 @@
     "domains.statusConfirmed": "Domain confirmed",
     "domains.headlineConfirmed": "{domain} is confirmed",
     "domains.sublineMxUnknown": "We couldn't look up where its mail goes just now. Please check again in a minute.",
-    "domains.sublineMxChecking": "Checking where its mail goes."
+    "domains.sublineMxChecking": "Checking where its mail goes.",
+    "billing.includesExtraOnly": "That includes {extra} extra.",
+    "billing.addonStoppedUntil": "You won't be charged again. What you paid for stays until {date}.",
+    "billing.addonStoppedNoDate": "You won't be charged again. What you paid for stays until the paid month ends."
   },
   "nl": {
     "webmail.newMessage": "New message",
@@ -53650,7 +53683,10 @@
     "domains.statusConfirmed": "Domain confirmed",
     "domains.headlineConfirmed": "{domain} is confirmed",
     "domains.sublineMxUnknown": "We couldn't look up where its mail goes just now. Please check again in a minute.",
-    "domains.sublineMxChecking": "Checking where its mail goes."
+    "domains.sublineMxChecking": "Checking where its mail goes.",
+    "billing.includesExtraOnly": "That includes {extra} extra.",
+    "billing.addonStoppedUntil": "You won't be charged again. What you paid for stays until {date}.",
+    "billing.addonStoppedNoDate": "You won't be charged again. What you paid for stays until the paid month ends."
   },
   "tr": {
     "webmail.newMessage": "New message",
@@ -58121,7 +58157,10 @@
     "domains.statusConfirmed": "Domain confirmed",
     "domains.headlineConfirmed": "{domain} is confirmed",
     "domains.sublineMxUnknown": "We couldn't look up where its mail goes just now. Please check again in a minute.",
-    "domains.sublineMxChecking": "Checking where its mail goes."
+    "domains.sublineMxChecking": "Checking where its mail goes.",
+    "billing.includesExtraOnly": "That includes {extra} extra.",
+    "billing.addonStoppedUntil": "You won't be charged again. What you paid for stays until {date}.",
+    "billing.addonStoppedNoDate": "You won't be charged again. What you paid for stays until the paid month ends."
   },
   "pl": {
     "webmail.newMessage": "New message",
@@ -62592,7 +62631,10 @@
     "domains.statusConfirmed": "Domain confirmed",
     "domains.headlineConfirmed": "{domain} is confirmed",
     "domains.sublineMxUnknown": "We couldn't look up where its mail goes just now. Please check again in a minute.",
-    "domains.sublineMxChecking": "Checking where its mail goes."
+    "domains.sublineMxChecking": "Checking where its mail goes.",
+    "billing.includesExtraOnly": "That includes {extra} extra.",
+    "billing.addonStoppedUntil": "You won't be charged again. What you paid for stays until {date}.",
+    "billing.addonStoppedNoDate": "You won't be charged again. What you paid for stays until the paid month ends."
   },
   "vi": {
     "webmail.newMessage": "New message",
@@ -67063,7 +67105,10 @@
     "domains.statusConfirmed": "Domain confirmed",
     "domains.headlineConfirmed": "{domain} is confirmed",
     "domains.sublineMxUnknown": "We couldn't look up where its mail goes just now. Please check again in a minute.",
-    "domains.sublineMxChecking": "Checking where its mail goes."
+    "domains.sublineMxChecking": "Checking where its mail goes.",
+    "billing.includesExtraOnly": "That includes {extra} extra.",
+    "billing.addonStoppedUntil": "You won't be charged again. What you paid for stays until {date}.",
+    "billing.addonStoppedNoDate": "You won't be charged again. What you paid for stays until the paid month ends."
   },
   "id": {
     "webmail.newMessage": "New message",
@@ -71534,6 +71579,9 @@
     "domains.statusConfirmed": "Domain confirmed",
     "domains.headlineConfirmed": "{domain} is confirmed",
     "domains.sublineMxUnknown": "We couldn't look up where its mail goes just now. Please check again in a minute.",
-    "domains.sublineMxChecking": "Checking where its mail goes."
+    "domains.sublineMxChecking": "Checking where its mail goes.",
+    "billing.includesExtraOnly": "That includes {extra} extra.",
+    "billing.addonStoppedUntil": "You won't be charged again. What you paid for stays until {date}.",
+    "billing.addonStoppedNoDate": "You won't be charged again. What you paid for stays until the paid month ends."
   }
 }
