@@ -120,6 +120,8 @@ import {
   getLabelDotColor,
 } from "@/lib/labels/palette";
 import { SenderAvatar } from "./SenderAvatar";
+import { InboxRowsOutline } from "@/components/InboxOutline";
+import { TEXT_ZOOM } from "@/lib/inbox-boot";
 import { AccountMenu } from "./AccountMenu";
 import { OwnAvatarContext } from "./UserAvatar";
 import { LabelFilterModal } from "./LabelFilterModal";
@@ -231,10 +233,10 @@ const READING_FONTS = [
 type ReadingFontId = (typeof READING_FONTS)[number]["id"];
 
 const TEXT_SIZES = [
-  { id: "small", label: "Small", zoom: 0.92 },
-  { id: "default", label: "Default", zoom: 1 },
-  { id: "large", label: "Large", zoom: 1.12 },
-  { id: "xlarge", label: "Larger", zoom: 1.25 },
+  { id: "small", label: "Small", zoom: TEXT_ZOOM.small },
+  { id: "default", label: "Default", zoom: TEXT_ZOOM.default },
+  { id: "large", label: "Large", zoom: TEXT_ZOOM.large },
+  { id: "xlarge", label: "Larger", zoom: TEXT_ZOOM.xlarge },
 ] as const;
 type TextSizeId = (typeof TEXT_SIZES)[number]["id"];
 
@@ -496,13 +498,14 @@ export function WebmailApp({
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [rightRailOpen, setRightRailOpen] = useState(false);
   // Desktop: hide the left menu (Mail, Calendar, Contacts...) and the folder list for more reading room.
-  const [leftHidden, setLeftHidden] = useState(false);
-  useEffect(() => {
+  const [leftHidden, setLeftHidden] = useState(() => {
+    if (typeof window === "undefined") return false;
     try {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (localStorage.getItem("zinq_left_hidden") === "1") setLeftHidden(true);
-    } catch {}
-  }, []);
+      return localStorage.getItem("zinq_left_hidden") === "1";
+    } catch {
+      return false;
+    }
+  });
   // Full-width reading: the open email takes the whole window (list, folders and menu step aside).
   const [readerWide, setReaderWide] = useState(false);
   function toggleLeftHidden() {
@@ -4377,17 +4380,12 @@ export function WebmailApp({
                     </div>
                   )
                 ) : emptyingHere ? null : loadingList && messages.length === 0 ? (
-                  <div aria-hidden className="divide-y divide-[var(--env-card-border)]">
-                    {[0, 1, 2, 3, 4, 5].map((i) => (
-                      <div key={i} className="px-4 py-3.5 flex gap-3 animate-pulse">
-                        <div className="h-8 w-8 rounded-full bg-[var(--env-row-hover)]" />
-                        <div className="flex-1 space-y-2">
-                          <div className="h-3 w-1/3 rounded bg-[var(--env-row-hover)]" />
-                          <div className="h-3 w-3/4 rounded bg-[var(--env-row-hover)]" />
-                          <div className="h-3 w-2/3 rounded bg-[var(--env-row-hover)]" />
-                        </div>
-                      </div>
-                    ))}
+                  <div
+                    className="h-full"
+                    data-inbox-dense={dense ? "" : undefined}
+                    data-inbox-wide={layoutMode === "row" ? "" : undefined}
+                  >
+                    <InboxRowsOutline />
                   </div>
                 ) : listRows.length === 0 ? (
                   <div className="h-full min-h-[280px] flex flex-col items-center justify-center p-8 text-center">

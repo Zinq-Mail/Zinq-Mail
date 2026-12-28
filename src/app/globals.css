@@ -1050,3 +1050,9 @@ select {
   color: var(--env-muted);
   pointer-events: none;
 }
+
+/* Loading outlines: grey shapes tinted from the text colour, so they fit every palette. The slow pulse starts only when the wait is long enough to notice. */
+.zq-outline-bar { border-radius: 6px; background-color: color-mix(in oklab, currentColor 9%, transparent); }
+.zq-outline-word { border-radius: 6px; color: transparent; background-image: linear-gradient(color-mix(in oklab, var(--env-sidebar-fg) 9%, transparent) 0 0); background-size: 100% 55%; background-position: center; background-repeat: no-repeat; }
+.zq-outline { animation: zqOutlinePulse 1.8s ease-in-out 600ms infinite; }
+@keyframes zqOutlinePulse { 50% { opacity: 0.55; } }

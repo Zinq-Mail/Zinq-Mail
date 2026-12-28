@@ -1,4 +1,5 @@
 import { APPEARANCE_BOOT } from "@/lib/appearance-boot";
+import { INBOX_BOOT } from "@/lib/inbox-boot";
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible, Inter, JetBrains_Mono, Source_Serif_4, Space_Grotesk } from "next/font/google";
 import "./globals.css";
@@ -117,7 +118,7 @@ export default async function RootLayout({
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${atkinson.variable} ${sourceSerif.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <head><script dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOT }} /></head>
+      <head><script dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOT + INBOX_BOOT }} /></head>
       <body className="min-h-full flex flex-col font-sans bg-[#F7F8F4] text-[#11151B] dark:bg-[#0D1014] dark:text-[#EEF1EA]">
         <MotionProvider />
         <PwaManager />

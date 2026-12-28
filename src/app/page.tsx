@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import type {
   DomainSummary,
   LabelItem,
@@ -10,7 +10,9 @@ import type {
 import type { CompanyBranding } from "@/lib/company-look";
 import { applyZinqTheme, resolveActiveTheme, syncCompanyBranding, type ThemeId } from "@/lib/themes";
 import { loadSavedSession, saveSession } from "@/lib/offline/offline-mail";
+import { clearInboxBoot, rememberInbox } from "@/lib/inbox-boot";
 import { AuthView } from "@/components/AuthView";
+import { InboxLoading } from "@/components/InboxOutline";
 import { WebmailApp } from "@/components/WebmailApp";
 
 export default function HomePage() {
@@ -81,6 +83,7 @@ export default function HomePage() {
             }
           } catch {}
         }
+        rememberInbox(Boolean(data.user));
         setUser(data.user || null);
         setDomains(data.domains || []);
         setLabels(data.labels || []);
@@ -110,23 +113,11 @@ export default function HomePage() {
     return () => window.removeEventListener("online", loadSession);
   }, [loadSession]);
 
-  if (loading) {
-    return (
-      <div
-        style={{ backgroundColor: "var(--env-canvas-bg)" }}
-        className="min-h-screen flex flex-col items-center justify-center gap-3 text-sm text-[var(--env-muted)]"
-      >
-        <img
-          src="/zinq-mark.svg"
-          alt="Zinq Mail"
-          className="h-9 w-9 animate-pulse"
-        />
-        <span className="text-[13px] font-medium tracking-tight">
-          Loading Zinq Mail
-        </span>
-      </div>
-    );
-  }
+  useLayoutEffect(() => {
+    if (!loading) clearInboxBoot();
+  }, [loading]);
+
+  if (loading) return <InboxLoading />;
 
   if (!user || addingAccount) {
     return (
