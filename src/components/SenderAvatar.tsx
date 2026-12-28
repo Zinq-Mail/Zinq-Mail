@@ -5,6 +5,9 @@ import { getAvatarColor, getInitials } from "@/lib/avatar";
 import { isPersonalMailDomain } from "@/lib/mail/personal-domains";
 import { OwnAvatarContext, UserAvatar } from "./UserAvatar";
 
+/** Browsers keep a logo for a day. Raise this when bundled logos change, so everyone sees it at once. */
+const LOGO_VERSION = 2;
+
 function extractDomain(email: string): string {
   const clean = (email || "").trim().toLowerCase();
   const at = clean.lastIndexOf("@");
@@ -51,7 +54,7 @@ export function SenderAvatar({
     >
       {showDomainLogo ? (
         <img
-          src={`/api/avatar/domain?domain=${encodeURIComponent(domain)}`}
+          src={`/api/avatar/domain?domain=${encodeURIComponent(domain)}&v=${LOGO_VERSION}`}
           alt=""
           className="h-full w-full object-cover bg-white"
           onError={() => setImgFailed(true)}

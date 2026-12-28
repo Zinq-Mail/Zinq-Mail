@@ -152,7 +152,7 @@ test("home page icons: touch icons first, then large ones; tiny and non-https on
 });
 
 test("bundled logos are safe SVGs, and only for the exact company domain", () => {
-  for (const domain of ["github.com", "google.com", "etsy.com", "medium.com", "stackoverflow.email"]) {
+  for (const domain of ["github.com", "google.com", "etsy.com", "medium.com", "npmjs.com", "stackoverflow.email"]) {
     const svg = bundledLogoSvg(domain);
     assert.ok(svg && cleanExternalSvg(svg) === svg, domain);
   }
