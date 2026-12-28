@@ -97,7 +97,7 @@ export const metadata: Metadata = {
 };
 
 // The public website (homepage, pricing, docs, blog, legal pages) and its
-// structured data live in the mrrifat/zinq-website repository.
+// structured data live in the Zinq-Mail/zinq-website repository.
 
 export const viewport: Viewport = {
   themeColor: "#11151B",

@@ -72,7 +72,7 @@ const WEBSITE_PATHS = [
   "/sitemap.xml",
 ];
 
-/** Pages served by the website (mrrifat/zinq-website), not by this app. */
+/** Pages served by the website (Zinq-Mail/zinq-website), not by this app. */
 function isWebsitePath(pathname: string): boolean {
   return WEBSITE_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
@@ -158,7 +158,7 @@ async function route(req: NextRequest): Promise<NextResponse> {
   const isAppHost = /^(mail|app|webmail)\./.test(host);
 
   // Free-address domains (zinqmail.app, zinq.im): the web server sends "/" to
-  // the website (mrrifat/zinq-website); everything else lives on the main site.
+  // the website (Zinq-Mail/zinq-website); everything else lives on the main site.
   const free = freeHost(host);
   if (free) {
     if (host !== free) return NextResponse.redirect(`https://${free}${pathname}${req.nextUrl.search}`, 308);
@@ -202,7 +202,7 @@ async function route(req: NextRequest): Promise<NextResponse> {
   if (pathname === "/") {
     // The mail host always shows webmail sign-in / inbox, never the homepage.
     if (isAppHost) return NextResponse.next();
-    // The homepage is the website (mrrifat/zinq-website), which the web server
+    // The homepage is the website (Zinq-Mail/zinq-website), which the web server
     // serves on the main domain. Any other host sends visitors there.
     if (marketingHomeEnabled() && !req.cookies.get("zinq_session")?.value && host !== hostOf(mainSiteOrigin())) {
       return NextResponse.redirect(`${mainSiteOrigin()}/${req.nextUrl.search}`, 307);
@@ -210,7 +210,7 @@ async function route(req: NextRequest): Promise<NextResponse> {
     return NextResponse.next();
   }
 
-  // Website pages (pricing, docs, blog, legal) live in mrrifat/zinq-website on
+  // Website pages (pricing, docs, blog, legal) live in Zinq-Mail/zinq-website on
   // the main domain. Links to them from webmail or another host go there.
   if (isWebsitePath(pathname) && host !== hostOf(mainSiteOrigin())) {
     return NextResponse.redirect(`${mainSiteOrigin()}${pathname}${req.nextUrl.search}`, 308);

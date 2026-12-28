@@ -146,7 +146,7 @@ export const DOC_PAGES: DocPage[] = [
           {
             title: "Download and install",
             body: "You need Node.js 22.5 or newer. Without a database URL, Zinq stores data in a SQLite file, so there's nothing else to install.",
-            code: "git clone https://github.com/mrrifat/Zinq-Mail.git && cd Zinq-Mail && npm install",
+            code: "git clone https://github.com/Zinq-Mail/Zinq-Mail.git && cd Zinq-Mail && npm install",
           },
           {
             title: "Start the web app and the mail server",

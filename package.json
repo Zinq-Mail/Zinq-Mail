@@ -1,12 +1,12 @@
 {
   "name": "zinq-mail",
-  "version": "0.1.0",
-  "description": "Self-hosted email server and webmail client with built-in SMTP, DKIM signing, and custom domain DNS checks.",
+  "version": "1.0.0",
+  "description": "Open-source business email on your own domain: webmail, calendar, contacts, admin console and a built-in SMTP and IMAP server.",
   "author": "Zinq Mail <support@zinqmail.com>",
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mrrifat/Zinq-Mail.git"
+    "url": "https://github.com/Zinq-Mail/Zinq-Mail.git"
   },
   "private": true,
   "scripts": {

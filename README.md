@@ -1,36 +1,92 @@
-# Zinq Mail
+<p align="center">
+  <a href="https://zinqmail.com">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./public/zinq-logo-dark.svg">
+      <img src="./public/zinq-logo.svg" alt="Zinq Mail" height="48">
+    </picture>
+  </a>
+</p>
 
-Business email on your own domain, for the whole team at one flat price instead of per user. Zinq Mail is the open-source code behind [zinqmail.com](https://zinqmail.com): webmail, calendar and contacts, a built-in mail server (SMTP, IMAP, CalDAV/CardDAV), and an admin console, written in Next.js and TypeScript.
+<p align="center">
+  Business email on your own domain, for the whole team at one flat price instead of per user.
+</p>
 
-- **Hosted:** [zinqmail.com](https://zinqmail.com), 14-day free trial, from $4/mo for 3 mailboxes or $19/mo for 15 (billed yearly), plus one-time 1-year plans. See [pricing](https://zinqmail.com/pricing).
-- **Self-hosted:** free under AGPL-3.0. Docker Compose with PostgreSQL, or SQLite for a quick test.
-- **Docs:** [zinqmail.com/docs](https://zinqmail.com/docs)
+<p align="center">
+  <a href="https://zinqmail.com">Website</a> ·
+  <a href="https://zinqmail.com/docs">Docs</a> ·
+  <a href="https://zinqmail.com/pricing">Pricing</a> ·
+  <a href="./ROADMAP.md">Roadmap</a> ·
+  <a href="./SECURITY.md">Security</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Zinq-Mail/Zinq-Mail/actions/workflows/ci.yml"><img src="https://github.com/Zinq-Mail/Zinq-Mail/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License: AGPL-3.0"></a>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./public/screens/webmail-dark-3.webp">
+  <img src="./public/screens/webmail-inbox-2.webp" alt="The Zinq Mail inbox">
+</picture>
+
+Zinq Mail is the open-source code behind [zinqmail.com](https://zinqmail.com): webmail, calendar, contacts, an admin console and a built-in mail server (SMTP, IMAP, CalDAV and CardDAV), written in Next.js and TypeScript.
+
+## Ways to use it
+
+| | What you get | Price |
+| --- | --- | --- |
+| **Self-hosted** | This repository on your own server, with as many mailboxes and domains as you like | Free, AGPL-3.0 |
+| **[Zinq Cloud](https://zinqmail.com/pricing)** | We run it for you, on your own domain. 14-day free trial, no card needed | From $4/mo for 3 mailboxes or $19/mo for 15, billed yearly |
+| **[Zinq Free](https://zinqmail.com/free)** | One personal address on `@zinqmail.app` or `@zinq.im` | Free, or $2/mo for more storage and extra addresses |
 
 ## Features
 
-- **Webmail** - conversation view, cursor-based paging, search, labels, stars, drafts, scheduled send, undo send, reminders, templates, attachments, filters and rules, safe/blocked senders, built-in email translation (via self-hosted LibreTranslate), AI assistant, and remote images/styles blocked until you allow them.
-- **Calendar and contacts** - in the web app with one-click iTIP/iMIP calendar invite RSVPs (`Accept` / `Maybe` / `Decline`), and synced to phones and desktop apps over CalDAV and CardDAV.
-- **Works with any mail app** - IMAP4rev1/2 (`993`/`143`) with `IDLE` push, SMTP submission (`465`/`587`), app passwords (required when 2FA or SSO is enabled), and automatic setup for Apple Mail (`.mobileconfig`), Outlook and Thunderbird.
-- **Organisations, Roles & Admin Console (`/admin`)** - `owner`, `admin` and `member` roles (see [ROLES.md](./ROLES.md)), mailboxes, pooled storage, CSV import, aliases, distribution groups, shared inboxes, confirmed forwarding, catch-alls, out-of-office, and resumable migration from Google Workspace, Microsoft 365, Zoho, or any IMAP server (`.mbox`/`.eml` import included).
-- **Domains and DNS** - step-by-step DNS setup (MX, SPF, DKIM, DMARC) with live checks, one-click DNS setup via Domain Connect or Cloudflare, and automatic Mailgun domain provisioning in Cloud mode.
-- **Inbound mail** - SPF/DKIM/DMARC verification, spam scoring (built-in, plus optional `rspamd`), phishing checks and warning banners, S/MIME signature verification, and fail-closed ClamAV virus scanning across inbound SMTP, sending, IMAP `APPEND` and imports.
-- **Outbound mail** - DKIM signing, local delivery between hosted domains, retry queue with exponential backoff and bounce NDRs, direct MX delivery, an SMTP relay, or the Mailgun HTTP API.
-- **Security** - TOTP 2FA (with QR code setup and single-use backup recovery codes), passkeys (WebAuthn), organisation security policies (require 2FA, web & IMAP IP allowlists), sign-in alerts, security log, session list with "log out other devices", rate limiting, sandboxed HTML email rendering, HSTS and hardened headers.
-- **Storage & Backups** - PostgreSQL or SQLite for data; local disk or Backblaze B2 (US or EU region with AES-256 encryption) for messages and attachments; nightly SHA-256 verified backups (`npm run backup` / `npm run restore`).
-- **Zinq Cloud & Enterprise (`/ee`)** - Ed25519 offline license keys, SAML 2.0 & OIDC SSO, SCIM 2.0 provisioning, tamper-evident audit logs, retention & legal hold eDiscovery export, DLP rules, GDPR export and erasure, plus Cloud-gated auto follow-up nudges, shared team calendars, admin deliverability & queue dashboard, and JMAP fast sync.
-- **Themes** - light and dark Zinq themes plus several alternative palettes.
+**Mail**
+
+- Conversations, search, labels, pins, mute, snooze, reminders, scheduled send, undo send, templates, filters and rules.
+- Rich-text writing with inline pictures and designed signatures, plus password-protected emails.
+- Screener for first-time senders, blocked and safe senders, one-click unsubscribe, and remote images and trackers blocked until you allow them.
+- Shared inboxes, aliases, groups, throwaway addresses, forwarding and automatic replies.
+- Email translation on your own server, and optional AI help that each person switches on and that works with the AI provider you choose.
+- The app itself comes in 17 languages, with light and dark mode in nine colours.
+
+**Calendar, contacts and tasks**
+
+- Repeating events, guests, reminders and calendar invites you can answer from the inbox.
+- Booking pages where people pick a free time, with a Google Meet or Zoom link made for each booking.
+- Contacts and contact groups. Calendar and contacts sync to phones and desktop apps over CalDAV and CardDAV.
+
+**Works with other apps**
+
+- Any mail app over IMAP (with push) and SMTP, with app passwords and automatic setup for Apple Mail, Outlook and Thunderbird.
+- An [MCP](https://modelcontextprotocol.io) server at `/api/mcp`, so an AI assistant you choose can read, search and send mail with the access you give it.
+
+**For admins**
+
+- Owner, admin and member roles (see [ROLES.md](./ROLES.md)), CSV import, pooled storage, company logo and colour.
+- Step-by-step DNS setup (MX, SPF, DKIM, DMARC) with live checks, and one-click setup through Domain Connect or Cloudflare.
+- Moving from Google Workspace, Microsoft 365, Zoho or any IMAP server, plus `.mbox` and `.eml` files. An interrupted import picks up where it stopped.
+
+**Security**
+
+- Two-step sign-in, passkeys, sign-in alerts, session list, IP allowlists and organisation password rules.
+- SPF, DKIM and DMARC checks on incoming mail, spam scoring (built in, or with rspamd), phishing warnings and ClamAV virus scanning.
+- OpenPGP, S/MIME signature checks, and an optional zero-knowledge mode where stored message text and attachments open only in your browser. Sender, recipients, subject and dates stay readable in that mode.
+- Nightly backups checked with SHA-256, on local disk or S3-compatible storage.
+
+**Needs a commercial license when self-hosted** (included in some Zinq Cloud plans): single sign-on (SAML and OIDC), audit logs, retention and legal hold, follow-up nudges, shared team calendars and JMAP sync. The deliverability dashboard is on Zinq Cloud only.
 
 ## Quick Start (Docker)
 
 ```bash
-git clone https://github.com/mrrifat/Zinq-Mail.git
+git clone https://github.com/Zinq-Mail/Zinq-Mail.git
 cd Zinq-Mail
 cp .env.example .env
 ```
 
 In `.env`, set at least `ZINQ_DEFAULT_DOMAIN=yourdomain.com`, `ZINQ_MAIL_HOST=mail.yourdomain.com` and `NEXT_PUBLIC_APP_URL=https://mail.yourdomain.com`.
 
-Start the stack (`web`, `mail`, `worker` and `backup` — add `--profile postgres` and set `DATABASE_URL` to include the bundled PostgreSQL container):
+Start everything. To use the bundled PostgreSQL, set `DATABASE_URL` and add `--profile postgres`:
 
 ```bash
 docker compose up -d --build
@@ -40,17 +96,20 @@ docker compose --profile postgres up -d --build
 
 Open the web app, create the first mailbox (it becomes the owner), and open **Domains & DNS** to add your DNS records. Put Caddy or Nginx in front of port 3000 for HTTPS; see the [production guide](https://zinqmail.com/docs/docker-production).
 
-### Backups on Zinq Cloud
-
-On Zinq Cloud (`ZINQ_EDITION=cloud` with PostgreSQL) every night makes two backups of the same moment: `zinq-backup-us-<time>` with the US teams in the US bucket, and `zinq-backup-eu-<time>` with the EU teams, plus Zinq's own shared records, in the EU bucket. The server also keeps the whole database for 7 days.
+The default setup also starts ClamAV, rspamd and email translation, which need several GB of memory. On a small server, start only what you need:
 
 ```bash
-docker compose exec backup npx tsx scripts/backup.ts list-s3
-# Everything back: the US and EU backup of the same night, in any order
-docker compose exec backup npx tsx scripts/backup.ts restore s3://<us-bucket>/<file> s3://<eu-bucket>/<file>
+docker compose up -d --build web mail worker backup
 ```
 
-One of them alone restores only that region's teams, so it is refused while the database still holds teams of the other region.
+### Backups
+
+The `backup` container saves a full backup every night. To make one yourself, or restore one:
+
+```bash
+docker compose exec backup npm run backup
+docker compose exec backup npm run restore -- <archive.tar.gz or s3://bucket/key.tar.gz>
+```
 
 ## Local Development
 
@@ -88,7 +147,7 @@ The full list, with comments, is in [.env.example](./.env.example). The most imp
 | `TRUSTED_PROXY_COUNT` | `1` | Reverse-proxy hops in front of the app |
 | `ZINQ_ALLOW_SIGNUP` | `false` | Allow public signup on verified domains |
 | `ZINQ_DEMO_MODE` | `false` | Show the 1-click demo inbox (community test installs only) |
-| `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` | Public webmail URL. The marketing site URL (sitemap, canonical links) is derived from it, or set `NEXT_PUBLIC_SITE_URL` |
+| `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` | Public webmail URL. |
 
 When you add a new variable, also add it to `x-zinq-env` in `docker-compose.yml`, or it never reaches the containers.
 
@@ -106,10 +165,11 @@ Production runs on PostgreSQL, so changes to SQL, sending, billing, auth or stor
 
 Many cloud providers block outbound port 25 by default. Mail between domains hosted on the same Zinq Mail instance delivers locally without port 25. For external delivery, either request port 25 unblocking from your host or configure an upstream SMTP relay (`SMTP_RELAY_HOST`) such as Mailgun, Postmark, Resend or Amazon SES, or set `MAILGUN_API_KEY` to send over Mailgun's HTTP API (no port 25 needed).
 
-## Docs, Roles & Roadmap
+## More
 
-- [ROADMAP.md](./ROADMAP.md) — completed milestones and upcoming phases
-- [ROLES.md](./ROLES.md) — permission model for superadmin, staff, owner, admin, member, and free/personal users
+- [ROADMAP.md](./ROADMAP.md): what is done and what is next
+- [ROLES.md](./ROLES.md): who can do what
+- [SECURITY.md](./SECURITY.md): how to report a security problem
 - [CONTRIBUTING.md](./CONTRIBUTING.md): how to set up and contribute
 
 ## Licensing & Trademarks

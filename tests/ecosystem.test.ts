@@ -250,7 +250,7 @@ test("Event detection: ignores quoted replies, past timestamps, non-event dates,
   // Smart replies: ignore quoted text & URLs, handle direct requests
   const reqReplies = await generateSmartReplies({
     from_name: "Sam",
-    from_email: "mrrifat612@gmail.com",
+    from_email: "someone@example.com",
     subject: "Re: Hi",
     text_body:
       "Send me the product list\n\nOn Wed, Dec 9, 2026 at 12:43 AM Sam wrote:\n> Can we meet tomorrow at 10am?",

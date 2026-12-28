@@ -7,13 +7,13 @@ Thanks for your interest in contributing to Zinq Mail.
 Requires **Node.js 22.5+** (for built-in `node:sqlite`, used when `DATABASE_URL` is not set).
 
 ```bash
-git clone https://github.com/mrrifat/Zinq-Mail.git
+git clone https://github.com/Zinq-Mail/Zinq-Mail.git
 cd Zinq-Mail
 npm install
 npm run dev
 ```
 
-To run the inbound SMTP server locally (port `2525`):
+To run the mail server locally (SMTP on port `2525`, plus submission and IMAP):
 
 ```bash
 npm run smtp
@@ -43,8 +43,7 @@ Production runs on PostgreSQL but the unit tests use SQLite. If you change SQL, 
 
 ## Translations
 
-The app is translated (English, Spanish, French, German, Brazilian Portuguese,
-Simplified Chinese, Arabic). English text lives in `messages/en.json`; never
+The app is translated into 17 languages (listed in `src/i18n/locales.ts`). English text lives in `messages/en.json`; never
 edit the other language files by hand, CI fills them in.
 
 - In a translated component use `const t = useTranslations("<namespace>")` and
@@ -54,4 +53,3 @@ edit the other language files by hand, CI fills them in.
 - `npm run i18n:check` runs in CI. `npm run i18n:translate` (needs
   `GEMINI_API_KEY`, `DEEPSEEK_API_KEY` or `ZINQ_AI_API_KEY`) translates new or changed text; the Translate workflow runs
   it on every push to main that changes `messages/en.json`.
-- Languages are listed in `src/i18n/locales.ts`.

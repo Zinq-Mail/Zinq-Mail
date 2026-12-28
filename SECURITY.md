@@ -9,7 +9,7 @@ Please don't report security problems in public GitHub issues, discussions or pu
 Report them privately in one of these ways:
 
 - Email [security@zinqmail.com](mailto:security@zinqmail.com) with the steps to reproduce the problem.
-- Or use the **Report a vulnerability** button on this repository's [Security tab](https://github.com/mrrifat/Zinq-Mail/security/advisories/new).
+- Or use the **Report a vulnerability** button on this repository's [Security tab](https://github.com/Zinq-Mail/Zinq-Mail/security/advisories/new).
 
 Helpful details to include:
 
