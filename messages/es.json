@@ -107,6 +107,8 @@
     "deleteEverythingInTrashForever": "Eliminar definitivamente todo lo que hay en la papelera",
     "deleteEverythingInSpamForever": "Eliminar definitivamente todo lo que hay en Spam",
     "emptyTrash": "Vaciar papelera",
+    "trashEmptiesItself": "Los correos de la Papelera se eliminan definitivamente después de 30 días. Para conservar uno, muévelo fuera.",
+    "spamEmptiesItself": "Los correos de Spam se eliminan definitivamente después de 30 días. Para conservar uno, muévelo fuera.",
     "emptySpam": "Vaciar Spam",
     "summarize": "Resumir",
     "summarizing": "Resumiendo...",
