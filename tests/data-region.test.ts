@@ -5,7 +5,8 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { runMigrations } from "../src/lib/migrations";
 import { SqliteAdapter } from "../src/lib/storage/db-adapter";
-import { S3BlobStorage, getUserBlobStorage, resolveS3RegionConfig } from "../src/lib/storage/blob";
+import { getBackupS3Config } from "../src/lib/backup";
+import { S3BlobStorage, getUserBlobStorage, mainS3Config, resolveS3RegionConfig } from "../src/lib/storage/blob";
 
 const US = "https://s3.us-west-004.backblazeb2.com";
 const EU = "https://s3.eu-central-003.backblazeb2.com";
@@ -15,7 +16,7 @@ async function withStorage(env: Record<string, string>, run: () => Promise<void>
   const keep = { ...process.env };
   const globals = globalThis as unknown as Record<string, unknown>;
   const reset = () => ["__zinqBlob", "__zinqBlobByRegion", "__zinqBlobReader"].forEach((k) => delete globals[k]);
-  for (const k of Object.keys(process.env)) if (k.startsWith("ZINQ_S3_")) delete process.env[k];
+  for (const k of Object.keys(process.env)) if (/^ZINQ_(BACKUP_)?S3_/.test(k)) delete process.env[k];
   Object.assign(process.env, env);
   reset();
   try {
@@ -45,13 +46,65 @@ function seed() {
   return db;
 }
 
-test("docker-compose passes every EU storage setting the app reads", () => {
-  const root = path.join(__dirname, "..");
-  const code = fs.readFileSync(path.join(root, "src/lib/storage/blob.ts"), "utf8");
-  const compose = fs.readFileSync(path.join(root, "docker-compose.yml"), "utf8");
-  const names = [...new Set(code.match(/ZINQ_S3_[A-Z_]+_EU\b/g))];
-  assert.equal(names.length, 5);
-  for (const name of names) assert.ok(compose.includes(`  ${name}: \${${name}:-}`), `${name} missing`);
+test("docker-compose passes every storage setting, for both regions", () => {
+  const compose = fs.readFileSync(path.join(__dirname, "..", "docker-compose.yml"), "utf8");
+  const names = ["BUCKET", "ENDPOINT", "REGION", "ACCESS_KEY_ID", "SECRET_ACCESS_KEY"].flatMap((n) => [
+    `ZINQ_S3_${n}_US`,
+    `ZINQ_S3_${n}_EU`,
+  ]);
+  for (const name of [...names, "ZINQ_BACKUP_S3_BUCKET_US"]) {
+    assert.ok(compose.includes(`  ${name}: \${${name}:-}`), `${name} missing`);
+  }
+});
+
+const usNew = {
+  ZINQ_S3_BUCKET_US: "mail",
+  ZINQ_S3_ENDPOINT_US: US,
+  ZINQ_S3_REGION_US: "us-west-004",
+  ZINQ_S3_ACCESS_KEY_ID_US: "new-id",
+  ZINQ_S3_SECRET_ACCESS_KEY_US: "new-secret",
+  ZINQ_BACKUP_S3_BUCKET_US: "backups",
+};
+const usOld = {
+  ZINQ_S3_BUCKET: "mail",
+  ZINQ_S3_ENDPOINT: US,
+  ZINQ_S3_REGION: "us-west-004",
+  ZINQ_S3_ACCESS_KEY_ID: "old-id",
+  ZINQ_S3_SECRET_ACCESS_KEY: "old-secret",
+  ZINQ_BACKUP_S3_BUCKET: "backups",
+};
+
+test("US storage works with the _US names, the older names, or both", async () => {
+  const check = (id: string) => () => {
+    const want = { bucket: "mail", endpoint: US, region: "us-west-004", accessKeyId: `${id}-id`, secretAccessKey: `${id}-secret` };
+    assert.deepEqual(mainS3Config(), want);
+    assert.deepEqual(resolveS3RegionConfig("us"), want);
+    assert.deepEqual(getBackupS3Config(), { ...want, bucket: "backups", prefix: "backups/" });
+  };
+  // Docker fills an empty ZINQ_S3_REGION with "auto".
+  await withStorage({ ...usNew, ZINQ_S3_REGION: "auto", ZINQ_S3_BUCKET: "" }, check("new"));
+  await withStorage(usOld, check("old"));
+  // Both while renaming: the new names win, so an old key can be retired first.
+  await withStorage({ ...usOld, ...usNew }, check("new"));
+  // New lines added but not filled in yet.
+  await withStorage(
+    { ...usOld, ...Object.fromEntries(Object.keys(usNew).map((k) => [k, ""])), ZINQ_S3_ENDPOINT_US: "https://" },
+    check("old")
+  );
+});
+
+test("A main bucket of its own stays the main storage", async () => {
+  await withStorage({ ...usOld, ...usNew, ZINQ_S3_BUCKET: "main" }, () => {
+    assert.equal(mainS3Config()?.bucket, "main");
+    assert.equal(mainS3Config()?.accessKeyId, "old-id");
+    assert.equal(resolveS3RegionConfig("us")?.bucket, "mail");
+  });
+});
+
+test("Without an EU bucket, half-filled EU settings change nothing", async () => {
+  await withStorage({ ...usNew, ZINQ_S3_ENDPOINT_EU: "https://", ZINQ_S3_REGION_EU: "eu-central-003", ZINQ_S3_ACCESS_KEY_ID_EU: "x" }, () => {
+    assert.deepEqual(resolveS3RegionConfig("eu"), mainS3Config());
+  });
 });
 
 test("EU storage never inherits Backblaze's US address or region", async () => {

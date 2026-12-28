@@ -11,7 +11,7 @@ import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { getDatabaseDriver, getDatabaseUrl, getDbPath } from "./db";
-import { s3EncryptionParams } from "./storage/blob";
+import { mainS3Config, s3EncryptionParams } from "./storage/blob";
 
 export interface BackupManifest {
   version: 1;
@@ -314,13 +314,15 @@ export interface BackupS3Config {
 }
 
 export function getBackupS3Config(): BackupS3Config | null {
+  const main = mainS3Config();
   const bucket = (
+    process.env.ZINQ_BACKUP_S3_BUCKET_US ||
     process.env.ZINQ_BACKUP_S3_BUCKET ||
-    process.env.ZINQ_S3_BUCKET ||
+    main?.bucket ||
     ""
   ).trim();
-  const accessKeyId = (process.env.ZINQ_S3_ACCESS_KEY_ID || "").trim();
-  const secretAccessKey = (process.env.ZINQ_S3_SECRET_ACCESS_KEY || "").trim();
+  const accessKeyId = main?.accessKeyId || "";
+  const secretAccessKey = main?.secretAccessKey || "";
   if (!bucket || !accessKeyId || !secretAccessKey) {
     return null;
   }
@@ -328,10 +330,8 @@ export function getBackupS3Config(): BackupS3Config | null {
   const prefix = prefixRaw.endsWith("/") ? prefixRaw : `${prefixRaw}/`;
   return {
     bucket,
-    endpoint:
-      process.env.ZINQ_S3_ENDPOINT?.trim() ||
-      "https://s3.us-west-004.backblazeb2.com",
-    region: process.env.ZINQ_S3_REGION?.trim() || "us-west-004",
+    endpoint: main?.endpoint || "https://s3.us-west-004.backblazeb2.com",
+    region: main?.region || "us-west-004",
     accessKeyId,
     secretAccessKey,
     prefix,
@@ -357,7 +357,7 @@ export async function uploadBackupToS3(
   const cfg = getBackupS3Config();
   if (!cfg) {
     throw new Error(
-      "Backblaze B2 backup is not configured. Set ZINQ_S3_BUCKET, ZINQ_S3_ACCESS_KEY_ID, and ZINQ_S3_SECRET_ACCESS_KEY."
+      "Backblaze B2 backup is not configured. Set ZINQ_S3_BUCKET_US, ZINQ_S3_ACCESS_KEY_ID_US, and ZINQ_S3_SECRET_ACCESS_KEY_US."
     );
   }
   const client = createS3Client(cfg);

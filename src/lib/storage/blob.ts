@@ -178,48 +178,66 @@ function b2RegionOf(endpoint?: string): string {
   return /\bs3\.([a-z0-9-]+)\.backblazeb2\.com/i.exec(endpoint || "")?.[1]?.toLowerCase() || "";
 }
 
-export function resolveS3RegionConfig(region: DataRegion) {
-  if (region === "eu") {
-    const bucket = process.env.ZINQ_S3_BUCKET_EU || process.env.ZINQ_S3_BUCKET;
-    if (!bucket) return null;
-    // An EU bucket never lives at Backblaze's US address, so don't inherit it.
-    const mainEndpoint = process.env.ZINQ_S3_ENDPOINT || "";
-    const inherited = process.env.ZINQ_S3_BUCKET_EU && b2RegionOf(mainEndpoint) ? "" : mainEndpoint;
-    const endpoint =
-      process.env.ZINQ_S3_ENDPOINT_EU || inherited || DATA_REGIONS.eu.defaultEndpoint;
-    return {
-      bucket,
-      endpoint,
-      region:
-        process.env.ZINQ_S3_REGION_EU ||
-        b2RegionOf(endpoint) ||
-        process.env.ZINQ_S3_REGION ||
-        DATA_REGIONS.eu.b2Region,
-      accessKeyId:
-        process.env.ZINQ_S3_ACCESS_KEY_ID_EU || process.env.ZINQ_S3_ACCESS_KEY_ID,
-      secretAccessKey:
-        process.env.ZINQ_S3_SECRET_ACCESS_KEY_EU ||
-        process.env.ZINQ_S3_SECRET_ACCESS_KEY,
-    };
-  }
+/** One storage setting, or "" when it is missing or only half typed ("https://"). */
+function s3Setting(name: string, suffix: "" | "_US" | "_EU" = ""): string {
+  const value = (process.env[`ZINQ_S3_${name}${suffix}`] || "").trim();
+  return /^https?:\/*$/i.test(value) ? "" : value;
+}
 
-  const bucket = process.env.ZINQ_S3_BUCKET_US || process.env.ZINQ_S3_BUCKET;
+/** The US storage: the _US settings, with the names without a region filling any gap. */
+function usS3Config() {
+  const pick = (name: string) => s3Setting(name, "_US") || s3Setting(name);
+  const bucket = pick("BUCKET");
   if (!bucket) return null;
   return {
     bucket,
-    endpoint:
-      process.env.ZINQ_S3_ENDPOINT_US ||
-      process.env.ZINQ_S3_ENDPOINT ||
-      DATA_REGIONS.us.defaultEndpoint,
-    region:
-      process.env.ZINQ_S3_REGION_US ||
-      process.env.ZINQ_S3_REGION ||
-      DATA_REGIONS.us.b2Region,
-    accessKeyId:
-      process.env.ZINQ_S3_ACCESS_KEY_ID_US || process.env.ZINQ_S3_ACCESS_KEY_ID,
-    secretAccessKey:
-      process.env.ZINQ_S3_SECRET_ACCESS_KEY_US ||
-      process.env.ZINQ_S3_SECRET_ACCESS_KEY,
+    endpoint: pick("ENDPOINT") || undefined,
+    region: pick("REGION") || undefined,
+    accessKeyId: pick("ACCESS_KEY_ID") || undefined,
+    secretAccessKey: pick("SECRET_ACCESS_KEY") || undefined,
+  };
+}
+
+/**
+ * The main storage, also used for nightly backups. The names without a region
+ * only win when they point at a bucket of their own.
+ */
+export function mainS3Config() {
+  const bucket = s3Setting("BUCKET");
+  if (!bucket || !s3Setting("BUCKET", "_US") || bucket === s3Setting("BUCKET", "_US")) return usS3Config();
+  return {
+    bucket,
+    endpoint: s3Setting("ENDPOINT") || undefined,
+    region: s3Setting("REGION") || undefined,
+    accessKeyId: s3Setting("ACCESS_KEY_ID") || undefined,
+    secretAccessKey: s3Setting("SECRET_ACCESS_KEY") || undefined,
+  };
+}
+
+export function resolveS3RegionConfig(region: DataRegion) {
+  const euBucket = s3Setting("BUCKET", "_EU");
+  if (region === "eu" && euBucket) {
+    const main = mainS3Config() || usS3Config();
+    // An EU bucket never lives at Backblaze's US address, so don't inherit it.
+    const inherited = b2RegionOf(main?.endpoint) ? "" : main?.endpoint;
+    const endpoint = s3Setting("ENDPOINT", "_EU") || inherited || DATA_REGIONS.eu.defaultEndpoint;
+    return {
+      bucket: euBucket,
+      endpoint,
+      region:
+        s3Setting("REGION", "_EU") || b2RegionOf(endpoint) || main?.region || DATA_REGIONS.eu.b2Region,
+      accessKeyId: s3Setting("ACCESS_KEY_ID", "_EU") || main?.accessKeyId,
+      secretAccessKey: s3Setting("SECRET_ACCESS_KEY", "_EU") || main?.secretAccessKey,
+    };
+  }
+
+  // Without an EU bucket the other EU settings are ignored: EU teams share the main one.
+  const cfg = region === "eu" ? mainS3Config() : usS3Config();
+  if (!cfg) return null;
+  return {
+    ...cfg,
+    endpoint: cfg.endpoint || DATA_REGIONS[region].defaultEndpoint,
+    region: cfg.region || DATA_REGIONS[region].b2Region,
   };
 }
 
@@ -298,17 +316,9 @@ function getDefaultBlobStorage(): BlobStorage {
     if (globalForBlob.__zinqBlob) {
       return globalForBlob.__zinqBlob;
     }
-    const bucket = process.env.ZINQ_S3_BUCKET || process.env.ZINQ_S3_BUCKET_US;
-    if (bucket) {
-      globalForBlob.__zinqBlob = new S3BlobStorage(bucket, {
-        endpoint: process.env.ZINQ_S3_ENDPOINT || process.env.ZINQ_S3_ENDPOINT_US,
-        region: process.env.ZINQ_S3_REGION || process.env.ZINQ_S3_REGION_US || "auto",
-        accessKeyId:
-          process.env.ZINQ_S3_ACCESS_KEY_ID || process.env.ZINQ_S3_ACCESS_KEY_ID_US,
-        secretAccessKey:
-          process.env.ZINQ_S3_SECRET_ACCESS_KEY ||
-          process.env.ZINQ_S3_SECRET_ACCESS_KEY_US,
-      });
+    const main = mainS3Config();
+    if (main) {
+      globalForBlob.__zinqBlob = new S3BlobStorage(main.bucket, { ...main, region: main.region || "auto" });
     } else {
       const dir =
         process.env.ZINQ_STORAGE_DIR || path.join(process.cwd(), "data", "storage");
