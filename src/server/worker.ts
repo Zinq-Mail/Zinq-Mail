@@ -130,6 +130,20 @@ async function main() {
         await runStep("uptime", () => runUptimeChecks());
         await runStep("booking reminders", () => processDueBookingReminders(getDb()));
       }
+      // Every ~10 minutes: look for new phishing lists (downloads at most every six hours).
+      if (tickCount % 120 === 1) {
+        await runStep("link lists", async () => {
+          const { refreshLinkLists } = await import("../lib/mail/link-lists");
+          if ((await refreshLinkLists()) === "updated") console.log("[Zinq Worker] phishing link lists updated");
+        });
+      }
+      // Once a day: delete old spam examples.
+      if (tickCount % 17280 === 1) {
+        await runStep("spam examples", async () => {
+          const { pruneTrappedMail } = await import("../lib/mail/spam-traps");
+          await pruneTrappedMail();
+        });
+      }
       // Every ~10 minutes: purge accounts whose grace period is over.
       if (tickCount % 120 === 1) {
         await runStep("account purge", () => purgeDueAccountDeletions(getDb()));

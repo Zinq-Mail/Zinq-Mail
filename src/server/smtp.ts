@@ -9,6 +9,7 @@ import { getDb } from "../lib/db";
 import { getBlobStorage, normalizeDataRegion } from "../lib/storage/blob";
 import { verifyInboundAuth } from "../lib/mail/inbound-auth";
 import { evaluateSpam } from "../lib/mail/spam";
+import { saveTrappedMail } from "../lib/mail/spam-traps";
 import { pingClamd, scanRawMessage } from "../lib/mail/clamav";
 import { holdMessageInQuarantine } from "../lib/mail/quarantine";
 import { checkSmime, saveSmimeResult } from "../lib/mail/smime";
@@ -125,7 +126,7 @@ return new SMTPServer({
         return callback(smtpError(550, "5.7.1", `Relay access denied for ${domainName}`));
       }
 
-      if (plan.dmarcCollector) return callback();
+      if (plan.dmarcCollector || plan.spamTrap) return callback();
 
       if (plan.localTargets.length === 0 && plan.externalForwards.length === 0) {
         return callback(rcptRejection(recipient, plan));
@@ -346,6 +347,15 @@ return new SMTPServer({
               ingestDmarcForOwner(parsed.attachments || []);
             } catch (err) {
               console.warn("[Zinq SMTP] DMARC report to the shared address not readable:", err);
+            }
+            continue;
+          }
+
+          if (plan.spamTrap) {
+            try {
+              await saveTrappedMail(rawBuffer);
+            } catch (err) {
+              console.warn("[Zinq SMTP] could not keep a spam example:", err);
             }
             continue;
           }

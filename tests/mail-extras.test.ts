@@ -283,3 +283,20 @@ test("a designed signature is hidden from the editor and put back in place", asy
 
   assert.equal(hideSignature("Hello\n\n--\nRokon edited", sig), null);
 });
+
+test("spam trap address: accepted and never delivered; a real mailbox with that address wins", async () => {
+  const { resolveLocalRecipient } = await import("../src/lib/mail/routing");
+  const { db, org } = seedUser("trap");
+  process.env.ZINQ_SPAM_TRAPS = `trap@${org}.test,u@${org}.test`;
+  try {
+    const trap = resolveLocalRecipient(db, `Trap@${org}.test`);
+    assert.equal(trap?.spamTrap, true);
+    assert.equal(trap?.localTargets.length, 0);
+    const real = resolveLocalRecipient(db, `u@${org}.test`);
+    assert.equal(real?.spamTrap, undefined);
+    assert.equal(real?.localTargets.length, 1);
+    assert.equal(resolveLocalRecipient(db, `other@${org}.test`)?.spamTrap, undefined);
+  } finally {
+    delete process.env.ZINQ_SPAM_TRAPS;
+  }
+});

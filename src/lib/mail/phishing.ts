@@ -125,6 +125,16 @@ export function assessMessageRisk(input: MessageRiskInput): MessageRisk {
     );
   }
 
+  // Only exact pages: the list of whole sites has too many mistakes for a warning.
+  const listed = (input.spamReasons || []).find((r) => r.startsWith("phishing-link:"));
+  if (listed) {
+    const host = listed.slice("phishing-link:".length);
+    bump(
+      "danger",
+      `A link in this email goes to ${host}, which is on a public list of phishing pages. Don't enter a password or card number there.`
+    );
+  }
+
   if (level === "none" && dkim !== "pass" && dmarc !== "pass" && (spf === "softfail" || spf === "neutral")) {
     bump("caution", "We couldn't confirm who sent this message.");
   }

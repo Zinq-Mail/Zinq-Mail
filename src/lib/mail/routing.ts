@@ -5,6 +5,7 @@ import { getGroupPostPermission } from "./org-mail-policy";
 import { isAddressRetired } from "../account/deletion";
 import { getIndividualTierById } from "../free/personal";
 import { personalAutoReply, sharedAutoReply, type AutoReply } from "./auto-reply";
+import { isSpamTrap } from "./spam-traps";
 import { lookupThrowawayAddress } from "./throwaway";
 
 /** The address that forwards mail outside Zinq. */
@@ -34,6 +35,8 @@ export interface ResolvedDeliveryPlan {
   postmasterOrgId?: string;
   /** The shared Zinq DMARC report address: reports are filed by their domain, never stored as mail. */
   dmarcCollector?: boolean;
+  /** An address only spammers write to: the message is kept as an example, never delivered. */
+  spamTrap?: boolean;
 }
 
 /**
@@ -98,6 +101,14 @@ export function resolveLocalRecipient(
   // A deleted account's address stays dead forever (account deletion).
   if (isAddressRetired(db, clean)) {
     return { localTargets: [], externalForwards: [], rejectedReason: "Mailbox no longer exists", reject: { code: 550, enhanced: "5.1.1" } };
+  }
+
+  // A real mailbox or alias with the same address always wins over a trap.
+  if (
+    isSpamTrap(clean) &&
+    !db.prepare("SELECT 1 AS x FROM users WHERE lower(email) = ? UNION SELECT 1 AS x FROM aliases WHERE lower(address) = ?").get(clean, clean)
+  ) {
+    return { localTargets: [], externalForwards: [], spamTrap: true, rejectedReason: "Mailbox does not exist on local domain", reject: { code: 550, enhanced: "5.1.1" } };
   }
 
   const localTargets: ResolvedDeliveryPlan["localTargets"] = [];

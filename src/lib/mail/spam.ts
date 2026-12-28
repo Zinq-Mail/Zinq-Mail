@@ -1,4 +1,5 @@
 import type { InboundAuthResult } from "./inbound-auth";
+import { extractLinks, getLinkLists, LISTED_LINK_POINTS, LISTED_SITE_POINTS, matchLinks } from "./link-lists";
 import { FACEBOOK_BUSINESS_SENDER, TESTFLIGHT_SENDER } from "./platform-senders";
 
 export interface SpamEvaluation {
@@ -62,6 +63,9 @@ export function decideFromRspamd(data: {
     reasons: [`rspamd:${action}`, ...topSymbols],
   };
 }
+
+/** rspamd's "add header" limit: mail with this score goes to Spam. */
+const SPAM_SCORE = 6;
 
 const SUSPICIOUS_SUBJECTS = [
   /urgent\s+wire\s+transfer/i,
@@ -131,10 +135,17 @@ export async function evaluateSpam(input: {
     result.score = Number(Math.max(result.score, 10).toFixed(2));
     result.reasons.push(`clamav:${input.clamSpamSignatures[0]}`);
   }
+  const lists = await getLinkLists();
+  const listed = lists && matchLinks(extractLinks(input.textBody, input.htmlBody), lists);
+  if (listed) {
+    result.score = Number((result.score + (listed.kind === "link" ? LISTED_LINK_POINTS : LISTED_SITE_POINTS)).toFixed(2));
+    if (result.score >= SPAM_SCORE) result.isSpam = true;
+    result.reasons.push(`phishing-${listed.kind}:${listed.host}`);
+  }
   const abuse = input.fromEmail ? platformAbuseReason({ ...input, fromEmail: input.fromEmail }) : null;
   if (abuse) {
     result.isSpam = true;
-    result.score = Number(Math.max(result.score, 6).toFixed(2));
+    result.score = Number(Math.max(result.score, SPAM_SCORE).toFixed(2));
     result.reasons.push(abuse);
   }
   for (const name of input.encryptedAttachments || []) {

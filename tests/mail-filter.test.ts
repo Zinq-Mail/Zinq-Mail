@@ -7,6 +7,16 @@ import test from "node:test";
 import { classifySignature, scanRawMessage, type ClamAvScanResult } from "../src/lib/mail/clamav";
 import { decideFromRspamd, platformAbuseReason, rspamdHeaders } from "../src/lib/mail/spam";
 import { learnFromMove, learnKindForMove, rspamdControllerUrl } from "../src/lib/mail/spam-learn";
+import {
+  extractLinks,
+  getLinkLists,
+  LISTED_LINK_POINTS,
+  LISTED_SITE_POINTS,
+  matchLinks,
+  parseLinkLists,
+  refreshLinkLists,
+} from "../src/lib/mail/link-lists";
+import { isSpamTrap, pruneTrappedMail, saveTrappedMail } from "../src/lib/mail/spam-traps";
 import { isFromPlatformSender } from "../src/lib/mail/platform-senders";
 import { getBlobStorage } from "../src/lib/storage/blob";
 import { assessMessageRisk } from "../src/lib/mail/phishing";
@@ -165,4 +175,123 @@ test("Spam button never teaches the filter mail from shared platform senders", (
   assert.equal(isFromPlatformSender(raw('"Growth Frontier via TestFlight"\r\n <testflight_no_reply@email.apple.com>')), true);
   assert.equal(isFromPlatformSender(raw("noreply@business.facebook.com")), true);
   assert.equal(isFromPlatformSender(raw("Apple <no_reply@email.apple.com>")), false);
+});
+
+const lists = parseLinkLists(
+  "bad-bank.example\nWWW.Fake-Login.example\ntelegra.ph\nsites.google.com\n",
+  "https://telegra.ph/ABJ-08-10\nhttp://hacked.example/wp/login.php?id=7\nhttp://lone.example/\nnot a link\n"
+);
+
+test("phishing lists: listed pages and sites match, shared services and other pages do not", () => {
+  assert.deepEqual(matchLinks(["https://bad-bank.example/verify"], lists), { kind: "site", host: "bad-bank.example" });
+  assert.deepEqual(matchLinks(["http://fake-login.example"], lists), { kind: "site", host: "fake-login.example" });
+  assert.deepEqual(matchLinks(["https://lone.example/anything"], lists), { kind: "site", host: "lone.example" });
+  assert.deepEqual(matchLinks(["https://telegra.ph/ABJ-08-10/?email=me#top"], lists), { kind: "link", host: "telegra.ph" });
+  assert.deepEqual(matchLinks(["http://www.hacked.example/wp/login.php?id=7"], lists), { kind: "link", host: "hacked.example" });
+  for (const ok of [
+    "https://telegra.ph/My-holiday",
+    "https://sites.google.com/view/team",
+    "http://hacked.example/",
+    "http://hacked.example/wp/login.php?id=8",
+    "https://notbad-bank.example/",
+    "https://bad-bank.example.org/",
+    "mailto:me@bad-bank.example",
+    "https://",
+  ]) {
+    assert.equal(matchLinks([ok], lists), null, ok);
+  }
+});
+
+test("phishing lists: links are read from HTML and text", () => {
+  assert.deepEqual(
+    extractLinks(
+      "See https://a.example/x. Or (https://b.example/y)",
+      '<a class="b" href="https://c.example/?a=1&amp;b=2">x</a><img src="https://img.example/1.png"><a href=\'mailto:a@b.c\'>m</a><form action=https://d.example/post>'
+    ).sort(),
+    ["https://a.example/x", "https://b.example/y", "https://c.example/?a=1&b=2", "https://d.example/post"]
+  );
+});
+
+test("phishing lists: a match alone never reaches the Spam limit", () => {
+  assert.ok(LISTED_LINK_POINTS < 6 && LISTED_SITE_POINTS < LISTED_LINK_POINTS);
+  const base = { fromEmail: "a@shop.example", fromName: "Shop", authDkim: "pass", ownDomains: [] };
+  const link = assessMessageRisk({ ...base, spamReasons: ["rspamd:no action", "phishing-link:telegra.ph"] });
+  assert.equal(link.level, "danger");
+  assert.match(link.reasons[0], /telegra\.ph/);
+  assert.equal(assessMessageRisk({ ...base, spamReasons: ["phishing-site:bad-bank.example"] }).level, "none");
+  assert.equal(assessMessageRisk({ ...base, spamReasons: ["rspamd:no action"] }).level, "none");
+});
+
+test("phishing lists: a bad download keeps the last good copy", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "zinq-lists-"));
+  process.env.ZINQ_LINK_LISTS_DIR = dir;
+  process.env.ZINQ_LINK_LISTS = "on";
+  const warn = console.warn;
+  console.warn = () => {};
+  const hour = 60 * 60 * 1000;
+  const start = Date.now();
+  const domains = Array.from({ length: 60_000 }, (_, i) => `d${i}.example`).join("\n");
+  const links = Array.from({ length: 6_000 }, (_, i) => `http://l${i}.example/p`).join("\n");
+  const sent: Array<string | null> = [];
+  const answer = (make: (url: string) => Response) =>
+    (async (url: string, init?: RequestInit) => {
+      sent.push(new Headers(init?.headers).get("if-none-match"));
+      return make(String(url));
+    }) as unknown as typeof fetch;
+  const good = answer((url) => new Response(url.includes("domains") ? domains : links, { headers: { etag: '"v1"' } }));
+  try {
+    assert.equal(await getLinkLists(start), null);
+    assert.equal(await refreshLinkLists({ fetchImpl: good, now: start }), "updated");
+    assert.equal(await refreshLinkLists({ fetchImpl: good, now: start + hour }), "skipped");
+    assert.equal(sent.length, 2);
+    assert.equal((await getLinkLists(start + 2 * hour))?.sites.has("d5.example"), true);
+
+    const bad = [
+      answer(() => new Response("<html>Too many requests</html>")),
+      answer(() => new Response("only.example\n")),
+      answer(() => new Response("", { status: 429 })),
+      answer(() => new Response(null, { status: 304 })),
+      answer(() => {
+        throw new Error("no network");
+      }),
+    ];
+    let at = start;
+    for (const fetchImpl of bad) {
+      at += 7 * hour;
+      assert.equal(await refreshLinkLists({ fetchImpl, now: at }), "unchanged");
+      assert.equal((await getLinkLists(at))?.sites.size, 60_000);
+    }
+    assert.equal(sent.at(-1), '"v1"');
+
+    process.env.ZINQ_LINK_LISTS = "off";
+    assert.equal(await getLinkLists(at + hour), null);
+    assert.equal(await refreshLinkLists({ fetchImpl: good, now: at + 9 * hour }), "skipped");
+  } finally {
+    console.warn = warn;
+    delete process.env.ZINQ_LINK_LISTS_DIR;
+    delete process.env.ZINQ_LINK_LISTS;
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("spam traps keep one copy per message for 30 days", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "zinq-traps-"));
+  process.env.ZINQ_SPAM_TRAP_DIR = dir;
+  process.env.ZINQ_SPAM_TRAPS = "Trap.One@zinq.test, , nonsense";
+  const day = 24 * 60 * 60 * 1000;
+  try {
+    assert.equal(isSpamTrap("trap.one@ZINQ.test"), true);
+    assert.equal(isSpamTrap("nonsense"), false);
+    assert.equal(isSpamTrap("someone@zinq.test"), false);
+    const now = Date.now();
+    assert.equal(await saveTrappedMail(Buffer.from("Subject: a\r\n\r\nspam"), now), true);
+    assert.equal(await saveTrappedMail(Buffer.from("Subject: a\r\n\r\nspam"), now + 1), false);
+    assert.equal(await saveTrappedMail(Buffer.alloc(2 * 1024 * 1024, 65), now), false);
+    assert.equal(await pruneTrappedMail(now + 29 * day), 0);
+    assert.equal(await pruneTrappedMail(now + 31 * day), 1);
+  } finally {
+    delete process.env.ZINQ_SPAM_TRAP_DIR;
+    delete process.env.ZINQ_SPAM_TRAPS;
+    await rm(dir, { recursive: true, force: true });
+  }
 });
