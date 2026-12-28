@@ -185,7 +185,7 @@ export const TABLE_REGIONS: Record<string, string> = {
   message_sender_meta: mail,
   message_smime: mail,
   message_translations: mail,
-  message_trash: mail,
+  message_expiry: mail,
   message_unsubscribe_meta: mail,
   zk_attachments: mail,
   zk_snippets: mail,
