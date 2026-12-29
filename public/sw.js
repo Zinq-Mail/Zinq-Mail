@@ -1,5 +1,5 @@
 // Bump the version whenever icons change: activate() deletes older caches.
-const CACHE_NAME = "zinq-mail-v3";
+const CACHE_NAME = "zinq-mail-v4";
 // The app itself (the page at "/" and its scripts, styles and fonts), so it
 // opens without internet. Mail kept for reading offline is stored by the page
 // in its own cache (src/lib/offline/offline-mail.ts), never here.
