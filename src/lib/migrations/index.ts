@@ -1079,6 +1079,19 @@ export const MIGRATIONS: Migration[] = [
       addColumnIfMissing(db, "scheduled_messages", "claimed_at", "TEXT NOT NULL DEFAULT ''");
     },
   },
+  {
+    version: 25,
+    name: "025_inbox_speed",
+    up(db) {
+      // Every open inbox asks these again and again. Without the indexes each
+      // one reads far more rows than it needs, the first one all mail on the server.
+      db.execRaw(`
+        CREATE INDEX IF NOT EXISTS idx_messages_snoozed ON messages(snoozed_until) WHERE folder = 'snoozed';
+        CREATE INDEX IF NOT EXISTS idx_messages_folder_counts ON messages(user_id, folder, is_read);
+        CREATE INDEX IF NOT EXISTS idx_messages_starred ON messages(user_id, folder) WHERE is_starred = 1;
+      `);
+    },
+  },
 ];
 
 export function runMigrations(db: DbAdapter): number[] {

@@ -127,3 +127,11 @@ test("an office behind one address can keep many mail apps open", async () => {
   const edge = read("deploy/mail-edge/haproxy.cfg");
   assert.equal(edge.match(/sc0_conn_cur\(per_ip\) gt 400/g)?.length, 4, "the mail edge allows as many");
 });
+
+test("an open inbox never makes the database read everyone's mail", () => {
+  const db = new DatabaseSync(":memory:");
+  runMigrations(new SqliteAdapter(db));
+  const plan = (sql: string) => (db.prepare("EXPLAIN QUERY PLAN " + sql).all() as Array<{ detail: string }>).map((r) => r.detail).join("; ");
+  assert.match(plan("UPDATE messages SET is_read = 0 WHERE folder = 'snoozed' AND snoozed_until != '' AND snoozed_until <= 'x'"), /idx_messages_snoozed/);
+  assert.match(plan("SELECT folder, COUNT(*), SUM(is_read) FROM messages WHERE user_id = 'u' GROUP BY folder"), /COVERING INDEX idx_messages_folder_counts/);
+});
