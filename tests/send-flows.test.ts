@@ -106,6 +106,45 @@ test("send: a queued send that fails goes back to Drafts with a notice", async (
   assert.equal(db.prepare("SELECT 1 FROM scheduled_messages WHERE id = ?").get(s.id), undefined);
 });
 
+test("send: an email cut off by a crash goes back to Drafts once and is never sent again by itself", async () => {
+  const db = getDb();
+  const domain = db.prepare("SELECT id, org_id, name FROM domains LIMIT 1").get() as { id: string; org_id: string; name: string };
+  const userId = crypto.randomUUID();
+  const email = `cut-${userId.slice(0, 8)}@${domain.name}`;
+  db.prepare(
+    `INSERT INTO users (id, email, name, password_hash, domain_id, org_id, role) VALUES (?, ?, 'Cut', 'hash', ?, ?, 'member')`
+  ).run(userId, email, domain.id, domain.org_id);
+  const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
+  const queue = (subject: string, sendAt: string, claimedAt: string) => {
+    const { id } = sched.scheduleOutgoingMessage({
+      userId, fromEmail: email, fromName: "Cut", to: [email], cc: [], bcc: [],
+      subject, textBody: "Hello", htmlBody: "", attachments: [], sendAt, kind: "scheduled",
+    });
+    db.prepare("UPDATE scheduled_messages SET status = 'sending', claimed_at = ? WHERE id = ?").run(claimedAt, id);
+    return id;
+  };
+  const before = queue("Before it left", ago(45), ago(44));
+  const during = queue("While it left", ago(45), ago(44));
+  const running = queue("Still going", ago(45), ago(2)); // was late, but started just now
+  db.prepare(
+    `INSERT INTO messages (id, user_id, thread_id, folder, from_email, from_name, to_emails, cc_emails, bcc_emails, subject, snippet, text_body, html_body, is_read, is_starred)
+     VALUES (?, ?, 't', 'sent', ?, 'Cut', ?, '[]', '[]', 'While it left', '', 'Hello', '', 1, 0)`
+  ).run(crypto.randomUUID(), userId, email, JSON.stringify([email]));
+
+  assert.equal(await sched.processDueScheduledMessages(5), 0, "nothing is sent");
+  await sched.processDueScheduledMessages(5);
+  const list = (folder: string) =>
+    db.prepare("SELECT subject, text_body FROM messages WHERE user_id = ? AND folder = ? ORDER BY subject").all(userId, folder) as Array<{ subject: string; text_body: string }>;
+  assert.deepEqual(list("drafts").map((m) => m.subject), ["Before it left", "While it left"]);
+  const notices = list("inbox").map((m) => m.text_body);
+  assert.equal(notices.length, 2);
+  assert.equal(notices.filter((n) => /Check your Sent folder/.test(n)).length, 1, "warned only where it may have gone out");
+  const left = (id: string) => db.prepare("SELECT status FROM scheduled_messages WHERE id = ?").get(id) as { status: string } | undefined;
+  assert.equal(left(before), undefined);
+  assert.equal(left(during), undefined);
+  assert.equal(left(running)?.status, "sending", "a send that is still running is left alone");
+});
+
 test("send: a reply carries the whole References chain", async () => {
   const db = getDb();
   const { sendEmail } = require("../src/lib/mail/sender") as typeof import("../src/lib/mail/sender");

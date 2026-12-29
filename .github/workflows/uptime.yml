@@ -1,0 +1,48 @@
+name: Is Zinq up
+
+# Checks Zinq Mail Cloud from outside, so it also notices when the server is
+# gone. A failed run is emailed by GitHub to the person who last changed the
+# schedule below, at their GitHub address (not a Zinq mailbox).
+on:
+  schedule:
+    - cron: "3-59/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    if: github.repository_owner == 'Zinq-Mail'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: App, website and mail answer
+        run: |
+          # Three tries over a minute, so a short hiccup sends no email.
+          try() {
+            name=$1; shift
+            for i in 1 2 3; do
+              if "$@"; then echo "ok    $name"; return; fi
+              [ $i = 3 ] || sleep 25
+            done
+            echo "::error::$name does not answer"; echo "$name" >> failed
+          }
+          health() { curl -fsS -m 20 https://app.zinqmail.com/api/health | grep -q '"status":"ok"'; }
+          page() { curl -fsS -m 20 -o /dev/null "$1"; }
+          mail() { # <port> <expected greeting>
+            { sleep 8; } | timeout 20 openssl s_client -quiet -verify_return_error -verify_hostname mail.zinqmail.com \
+              -servername mail.zinqmail.com -connect "mail.zinqmail.com:$1" 2>/dev/null | head -1 | grep -q "$2"
+          }
+          # Two weeks of warning before the certificate runs out.
+          cert() {
+            openssl s_client -servername mail.zinqmail.com -connect mail.zinqmail.com:993 </dev/null 2>/dev/null |
+              openssl x509 -noout -checkend 1209600 >/dev/null
+          }
+          try "App and database" health &
+          try "Sign-in page" page https://app.zinqmail.com/login &
+          try "Website" page https://zinqmail.com/ &
+          try "Mail apps, reading (993)" mail 993 '^\* OK' &
+          try "Mail apps, sending (465)" mail 465 '^220' &
+          try "Certificate valid for 14 more days" cert &
+          wait
+          [ ! -e failed ]

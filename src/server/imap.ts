@@ -1608,7 +1608,7 @@ class ImapSession {
 }
 
 export function createImapServer(options: ImapServerOptions = {}): net.Server {
-  const maxPerIp = options.maxConnectionsPerIp ?? 30;
+  const maxPerIp = options.maxConnectionsPerIp ?? 400; // a whole office shares one address, several connections each
   const openPerIp = new Map<string, number>();
 
   // Caps simultaneous connections per client IP so one host can't exhaust

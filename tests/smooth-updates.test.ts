@@ -107,3 +107,23 @@ test("draining: no new work, running work finishes, mail apps are told to reconn
   assert.equal(await drain(100), false, "gives up at the limit");
   stuck();
 });
+
+test("an office behind one address can keep many mail apps open", async () => {
+  const imap = createImapServer();
+  await new Promise<void>((r) => imap.listen(0, "127.0.0.1", r));
+  const port = (imap.address() as net.AddressInfo).port;
+  const greetings = await Promise.all(
+    Array.from({ length: 150 }, () =>
+      new Promise<[string, net.Socket]>((resolve, reject) => {
+        const s = net.connect(port, "127.0.0.1");
+        s.once("data", (d) => resolve([String(d), s]));
+        s.once("error", reject);
+      })
+    )
+  );
+  assert.ok(greetings.every(([g]) => g.startsWith("* OK")));
+  greetings.forEach(([, s]) => s.destroy());
+  imap.close();
+  const edge = read("deploy/mail-edge/haproxy.cfg");
+  assert.equal(edge.match(/sc0_conn_cur\(per_ip\) gt 400/g)?.length, 4, "the mail edge allows as many");
+});

@@ -191,6 +191,41 @@ async function returnFailedSendToDrafts(
   db.prepare("DELETE FROM scheduled_messages WHERE id = ?").run(row.id as string);
 }
 
+// Longer than any send takes, so one that is still running is never touched.
+const INTERRUPTED_AFTER_MS = 30 * 60 * 1000;
+
+/**
+ * Emails that were being sent when the server crashed. Part of the recipients
+ * may have them already, so they are never sent again by themselves: they go
+ * back to Drafts and the sender decides.
+ */
+async function returnInterruptedSends(db: ReturnType<typeof getDb>): Promise<void> {
+  const cutoff = new Date(Date.now() - INTERRUPTED_AFTER_MS).toISOString();
+  const rows = db
+    .prepare("SELECT * FROM scheduled_messages WHERE status = 'sending' AND claimed_at < ? AND send_at < ? LIMIT 20")
+    .all(cutoff, cutoff) as Array<Record<string, unknown>>;
+  for (const row of rows) {
+    if (isDraining()) break;
+    // Two web containers run during an update; only one may return it.
+    const mine = db
+      .prepare("UPDATE scheduled_messages SET claimed_at = ? WHERE id = ? AND status = 'sending' AND claimed_at = ?")
+      .run(new Date().toISOString(), row.id as string, row.claimed_at as string);
+    if (mine.changes === 0) continue;
+    // The Sent copy is saved just before the email leaves.
+    const started = String(row.claimed_at || row.send_at).slice(0, 19).replace("T", " ");
+    const left = db
+      .prepare("SELECT 1 FROM messages WHERE user_id = ? AND folder = 'sent' AND subject = ? AND to_emails = ? AND created_at >= ? LIMIT 1")
+      .get(row.user_id as string, (row.subject as string) || "(No subject)", row.to_emails as string, started);
+    await returnFailedSendToDrafts(
+      db,
+      row,
+      left
+        ? "the server stopped while it was going out, so some people may already have it. Check your Sent folder before you send it again"
+        : "the server stopped before it could go out"
+    ).catch((err) => console.error("[Zinq Scheduler] could not return an interrupted send:", err));
+  }
+}
+
 /** Removes old queued copies of mail that already went out (they held full text and attachments). */
 function pruneFinishedQueues(db: ReturnType<typeof getDb>): void {
   if (Date.now() - lastPrune < 60 * 60 * 1000) return;
@@ -214,6 +249,7 @@ export async function processDueScheduledMessages(limit = 20): Promise<number> {
   try {
     const db = getDb();
     pruneFinishedQueues(db);
+    await returnInterruptedSends(db);
     const nowIso = new Date().toISOString();
     const dueRows = db
       .prepare(
@@ -230,9 +266,9 @@ export async function processDueScheduledMessages(limit = 20): Promise<number> {
       // Claim atomically
       const claim = db
         .prepare(
-          "UPDATE scheduled_messages SET status = 'sending' WHERE id = ? AND status = 'pending'"
+          "UPDATE scheduled_messages SET status = 'sending', claimed_at = ? WHERE id = ? AND status = 'pending'"
         )
-        .run(id);
+        .run(new Date().toISOString(), id);
       if (claim.changes === 0) continue;
 
       try {

@@ -1071,6 +1071,14 @@ export const MIGRATIONS: Migration[] = [
       `);
     },
   },
+  {
+    version: 24,
+    name: "024_scheduled_claim_time",
+    up(db) {
+      // When a scheduled email started sending, so one cut off by a crash is found.
+      addColumnIfMissing(db, "scheduled_messages", "claimed_at", "TEXT NOT NULL DEFAULT ''");
+    },
+  },
 ];
 
 export function runMigrations(db: DbAdapter): number[] {
