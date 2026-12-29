@@ -152,6 +152,7 @@ import { AttachmentPreview } from "./AttachmentPreview";
 import { MovePicker } from "./MovePicker";
 import { RecipientLine, SenderCard, type PersonCardActions } from "./SenderCard";
 import { FilesView } from "./FilesView";
+import { QuarantineReasons } from "./QuarantineReasons";
 import { SubscriptionsView } from "./SubscriptionsView";
 import { composeUrlForMailto, parseMailto } from "@/lib/mail/mailto";
 import { RowContextMenu, type ContextMenuItem } from "./RowContextMenu";
@@ -4317,17 +4318,17 @@ export function WebmailApp({
               <div className="flex-1 overflow-y-auto px-2 pb-24 md:pb-2">
                 {folder === "spam" && !activeLabelId && !activeSharedId && !activeDelegateId && quarantineItems.length > 0 && (
                   <div className="border-b border-[var(--env-card-border)] bg-[var(--env-accent-soft)]">
-                    <div className="px-4 py-2 text-[12px] font-semibold text-[var(--env-ink)] flex items-center justify-between">
-                      <span>{t("quarantinedMessagesLength", { length: quarantineItems.length })}</span>
+                    <div className="px-4 py-2 text-[12px] text-[var(--env-ink)]">
+                      <div className="font-semibold">{t("quarantinedMessagesLength", { length: quarantineItems.length })}</div>
+                      <p className="mt-0.5">{t("quarantineRiskNote")}</p>
                     </div>
                     <div className="divide-y divide-[var(--env-card-border)]">
                       {quarantineItems.map((q) => (
-                        <div key={q.id} className="px-4 py-2.5 flex items-center justify-between gap-3">
-                          <div className="min-w-0">
-                            <div className="text-[12.5px] font-medium truncate">{q.subject}</div>
-                            <div className="text-[12px] text-[var(--env-muted)] truncate">{t("fromSenderemailReason", { senderemail: q.sender_email, reason: q.reason })}</div>
-                          </div>
-                          <div className="flex items-center gap-2 shrink-0">
+                        <div key={q.id} className="px-4 py-2.5">
+                          <div className="text-[12.5px] font-medium break-words">{q.subject}</div>
+                          <div className="text-[12px] text-[var(--env-muted)] break-words">{t("quarantineFrom", { sender: q.sender_email })}</div>
+                          <div className="mt-1 text-[12px] text-[var(--env-ink)]"><QuarantineReasons item={q} /></div>
+                          <div className="mt-1.5 flex items-center gap-4">
                             <button
                               type="button"
                               onClick={async () => {

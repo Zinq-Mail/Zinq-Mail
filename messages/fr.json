@@ -127,7 +127,8 @@
     "reminder": "Rappel :",
     "dismiss": "Fermer",
     "quarantinedMessagesLength": "Messages en quarantaine ({length})",
-    "fromSenderemailReason": "De {senderemail} · {reason}",
+    "quarantineRiskNote": "Les e-mails ci-dessous semblent dangereux, nous les avons donc bloqués. N’en libérez un que si vous êtes sûr qu’il est authentique.",
+    "quarantineFrom": "De {sender}",
     "release": "Libérer",
     "noScheduledEmails": "Aucun e-mail programmé",
     "useTheArrowNextTo": "Utilisez la flèche à côté de Envoyer dans l'éditeur pour programmer un e-mail.",
@@ -4556,5 +4557,17 @@
     "connectAppTitle": "Connecter une application",
     "bookATimeTitle": "Réserver un créneau",
     "yourBookingTitle": "Votre réservation"
+  },
+  "quarantine": {
+    "virus": "Il contient un virus ou un autre fichier dangereux.",
+    "reportedLink": "Il contient un lien ou une adresse signalés pour arnaque ou spam.",
+    "fakeBrand": "Il utilise le nom d’une entreprise connue pour paraître authentique.",
+    "misleadingLink": "L’un de ses liens ne mène pas là où il l’indique.",
+    "riskyFile": "Il contient une pièce jointe d’un type souvent utilisé pour diffuser des virus.",
+    "unverifiedSender": "Nous n’avons pas pu confirmer qu’il provient bien de cet expéditeur.",
+    "reportedServer": "Le serveur qui l’a envoyé a été signalé pour spam.",
+    "knownSpam": "Il ressemble fortement à du spam connu.",
+    "lockedFile": "Il contient une pièce jointe verrouillée que nous n’avons pas pu vérifier.",
+    "likelySpam": "Il présente de nombreux signes de spam."
   }
 }

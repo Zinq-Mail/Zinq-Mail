@@ -125,7 +125,8 @@
     "reminder": "Herinnering:",
     "dismiss": "Sluiten",
     "quarantinedMessagesLength": "Berichten in quarantaine ({length})",
-    "fromSenderemailReason": "Van {senderemail} · {reason}",
+    "quarantineRiskNote": "De e-mails hier lijken riskant, daarom hebben we ze tegengehouden. Geef er alleen een vrij als je zeker weet dat die echt is.",
+    "quarantineFrom": "Van {sender}",
     "release": "Vrijgeven",
     "noScheduledEmails": "Geen ingeplande e-mails",
     "useTheArrowNextTo": "Gebruik het pijltje naast Verzenden in het opstelvenster om een e-mail in te plannen.",
@@ -4554,5 +4555,17 @@
     "connectAppTitle": "Een app koppelen",
     "bookATimeTitle": "Tijd boeken",
     "yourBookingTitle": "Je boeking"
+  },
+  "quarantine": {
+    "virus": "Deze e-mail bevat een virus of een ander schadelijk bestand.",
+    "reportedLink": "Deze e-mail bevat een link of adres dat is gemeld wegens oplichting of spam.",
+    "fakeBrand": "Deze e-mail gebruikt de naam van een bekend bedrijf om echt te lijken.",
+    "misleadingLink": "Een link in deze e-mail gaat niet naar de plek die wordt genoemd.",
+    "riskyFile": "Deze e-mail heeft een bijlage van een type dat vaak wordt gebruikt om virussen te verspreiden.",
+    "unverifiedSender": "We konden niet bevestigen dat deze e-mail echt van deze afzender komt.",
+    "reportedServer": "De server die deze e-mail heeft verstuurd, is gemeld wegens spam.",
+    "knownSpam": "Deze e-mail lijkt sterk op bekende spam.",
+    "lockedFile": "Deze e-mail heeft een vergrendelde bijlage die we niet konden controleren.",
+    "likelySpam": "Deze e-mail vertoont veel kenmerken van spam."
   }
 }

@@ -125,7 +125,8 @@
     "reminder": "リマインダー：",
     "dismiss": "閉じる",
     "quarantinedMessagesLength": "隔離されたメッセージ（{length}件）",
-    "fromSenderemailReason": "差出人：{senderemail} · {reason}",
+    "quarantineRiskNote": "ここにあるメールは危険な可能性があるため、保留しました。本物だと確信できる場合にのみ解放してください。",
+    "quarantineFrom": "差出人：{sender}",
     "release": "隔離を解除",
     "noScheduledEmails": "送信予定のメールはありません",
     "useTheArrowNextTo": "作成画面の「送信」ボタン横の矢印から送信日時を指定できます。",
@@ -4554,5 +4555,17 @@
     "connectAppTitle": "アプリを接続",
     "bookATimeTitle": "時間を予約",
     "yourBookingTitle": "ご予約"
+  },
+  "quarantine": {
+    "virus": "ウイルスまたはその他の有害なファイルが含まれています。",
+    "reportedLink": "詐欺や迷惑メールとして報告されたリンクまたはアドレスが含まれています。",
+    "fakeBrand": "本物に見せかけるために有名企業の名前を使っています。",
+    "misleadingLink": "表示とは異なる場所に移動するリンクが含まれています。",
+    "riskyFile": "ウイルスの拡散によく使われる種類の添付ファイルがあります。",
+    "unverifiedSender": "本当にこの差出人から送信されたものか確認できませんでした。",
+    "reportedServer": "送信元のサーバーは迷惑メールの送信で報告されています。",
+    "knownSpam": "既知の迷惑メールとよく似ています。",
+    "lockedFile": "ロックされていて確認できない添付ファイルがあります。",
+    "likelySpam": "迷惑メールの特徴が多く見られます。"
   }
 }

@@ -125,7 +125,8 @@
     "reminder": "알림:",
     "dismiss": "닫기",
     "quarantinedMessagesLength": "격리된 메일 ({length})",
-    "fromSenderemailReason": "보낸 사람: {senderemail} · {reason}",
+    "quarantineRiskNote": "여기 있는 메일은 위험해 보여서 보류했습니다. 진짜 메일이 확실한 경우에만 해제하세요.",
+    "quarantineFrom": "보낸 사람: {sender}",
     "release": "허용",
     "noScheduledEmails": "예약된 메일이 없습니다",
     "useTheArrowNextTo": "메일 작성 시 보내기 버튼 옆의 화살표를 눌러 예약 발송을 설정하세요.",
@@ -4554,5 +4555,17 @@
     "connectAppTitle": "앱 연결",
     "bookATimeTitle": "시간 예약",
     "yourBookingTitle": "예약 정보"
+  },
+  "quarantine": {
+    "virus": "바이러스나 다른 유해한 파일이 들어 있습니다.",
+    "reportedLink": "사기나 스팸으로 신고된 링크 또는 주소가 들어 있습니다.",
+    "fakeBrand": "진짜처럼 보이려고 유명 회사의 이름을 사용합니다.",
+    "misleadingLink": "표시된 곳과 다른 곳으로 연결되는 링크가 있습니다.",
+    "riskyFile": "바이러스를 퍼뜨리는 데 자주 쓰이는 형식의 첨부파일이 있습니다.",
+    "unverifiedSender": "정말 이 발신자가 보낸 메일인지 확인할 수 없었습니다.",
+    "reportedServer": "이 메일을 보낸 서버는 스팸으로 신고된 적이 있습니다.",
+    "knownSpam": "알려진 스팸과 매우 비슷합니다.",
+    "lockedFile": "잠겨 있어서 검사할 수 없는 첨부파일이 있습니다.",
+    "likelySpam": "스팸의 특징이 많이 보입니다."
   }
 }

@@ -127,7 +127,8 @@
     "reminder": "提醒：",
     "dismiss": "关闭",
     "quarantinedMessagesLength": "已隔离邮件 ({length})",
-    "fromSenderemailReason": "发件人：{senderemail} · {reason}",
+    "quarantineRiskNote": "这里的邮件看起来有风险，因此已被拦截。请仅在确定邮件真实可信时才放行。",
+    "quarantineFrom": "发件人：{sender}",
     "release": "放行",
     "noScheduledEmails": "没有定时邮件",
     "useTheArrowNextTo": "在写信窗口点击“发送”旁的箭头即可定时发送邮件。",
@@ -4556,5 +4557,17 @@
     "connectAppTitle": "连接应用",
     "bookATimeTitle": "预约时间",
     "yourBookingTitle": "您的预约"
+  },
+  "quarantine": {
+    "virus": "其中含有病毒或其他有害文件。",
+    "reportedLink": "其中含有曾因诈骗或垃圾邮件被举报的链接或地址。",
+    "fakeBrand": "它冒用知名公司的名称，让自己看起来可信。",
+    "misleadingLink": "其中有链接的实际去向与显示的不一致。",
+    "riskyFile": "附件属于常被用来传播病毒的类型。",
+    "unverifiedSender": "我们无法确认它确实来自该发件人。",
+    "reportedServer": "发送它的服务器曾因垃圾邮件被举报。",
+    "knownSpam": "它与已知的垃圾邮件非常相似。",
+    "lockedFile": "其中有一个加锁的附件，我们无法检查。",
+    "likelySpam": "它有许多垃圾邮件的特征。"
   }
 }

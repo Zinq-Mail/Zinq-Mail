@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { QuarantineReasons } from "./QuarantineReasons";
 import { showNumericDay } from "@/lib/date-display";
 import React, { useEffect, useMemo, useState } from "react";
 import { SendingPausedBanner } from "./SendingPausedBanner";
@@ -2834,13 +2835,11 @@ export function AdminConsole() {
                     <td className="px-4 py-3 whitespace-nowrap text-[12.5px] text-[var(--env-muted)]">
                       {relDate(q.created_at)}
                     </td>
-                    <td className="px-3 py-3 truncate max-w-[180px]">{q.sender_email}</td>
+                    <td className="px-3 py-3 min-w-[160px] [overflow-wrap:anywhere]">{q.sender_email}</td>
                     <td className="px-3 py-3 truncate max-w-[180px]">{q.recipient_email}</td>
                     <td className="px-3 py-3 font-medium truncate max-w-[220px]">{q.subject}</td>
-                    <td className="px-3 py-3">
-                      <StatusPill tone={q.kind === "virus" ? "danger" : "warning"}>
-                        {q.reason}
-                      </StatusPill>
+                    <td className="px-3 py-3 min-w-[220px]">
+                      <QuarantineReasons item={q} />
                     </td>
                     <td className="px-4 py-3 text-right whitespace-nowrap space-x-2">
                       <button

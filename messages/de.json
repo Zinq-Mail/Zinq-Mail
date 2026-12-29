@@ -127,7 +127,8 @@
     "reminder": "Erinnerung:",
     "dismiss": "Schließen",
     "quarantinedMessagesLength": "Nachrichten in Quarantäne ({length})",
-    "fromSenderemailReason": "Von {senderemail} · {reason}",
+    "quarantineRiskNote": "Die E-Mails hier wirken riskant, deshalb haben wir sie zurückgehalten. Gib eine nur frei, wenn du sicher bist, dass sie echt ist.",
+    "quarantineFrom": "Von {sender}",
     "release": "Freigeben",
     "noScheduledEmails": "Keine geplanten E-Mails",
     "useTheArrowNextTo": "Nutze den Pfeil neben „Senden“ im Editor, um eine E-Mail zu planen.",
@@ -4556,5 +4557,17 @@
     "connectAppTitle": "App verbinden",
     "bookATimeTitle": "Termin buchen",
     "yourBookingTitle": "Deine Buchung"
+  },
+  "quarantine": {
+    "virus": "Sie enthält einen Virus oder eine andere schädliche Datei.",
+    "reportedLink": "Sie enthält einen Link oder eine Adresse, die wegen Betrug oder Spam gemeldet wurde.",
+    "fakeBrand": "Sie nutzt den Namen eines bekannten Unternehmens, um echt zu wirken.",
+    "misleadingLink": "Ein Link darin führt nicht dorthin, wo er angeblich hinführt.",
+    "riskyFile": "Sie hat einen Anhang, dessen Dateityp oft zum Verbreiten von Viren genutzt wird.",
+    "unverifiedSender": "Wir konnten nicht bestätigen, dass sie wirklich von diesem Absender stammt.",
+    "reportedServer": "Der Server, der sie gesendet hat, wurde wegen Spam gemeldet.",
+    "knownSpam": "Sie ähnelt bekanntem Spam sehr stark.",
+    "lockedFile": "Sie hat einen gesperrten Anhang, den wir nicht prüfen konnten.",
+    "likelySpam": "Sie zeigt viele Anzeichen von Spam."
   }
 }

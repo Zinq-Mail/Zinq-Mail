@@ -127,7 +127,8 @@
     "reminder": "Reminder:",
     "dismiss": "Dismiss",
     "quarantinedMessagesLength": "Quarantined messages ({length})",
-    "fromSenderemailReason": "From {senderemail} · {reason}",
+    "quarantineRiskNote": "Emails here look risky, so we held them back. Only release one if you are sure it is genuine.",
+    "quarantineFrom": "From {sender}",
     "release": "Release",
     "noScheduledEmails": "No scheduled emails",
     "useTheArrowNextTo": "Use the arrow next to Send in the composer to schedule an email.",
@@ -4556,5 +4557,17 @@
     "connectAppTitle": "Connect an app",
     "bookATimeTitle": "Book a time",
     "yourBookingTitle": "Your booking"
+  },
+  "quarantine": {
+    "virus": "It contains a virus or another harmful file.",
+    "reportedLink": "It contains a link or address that has been reported for scams or spam.",
+    "fakeBrand": "It uses a well-known company's name to look real.",
+    "misleadingLink": "A link in it doesn't go where it says it does.",
+    "riskyFile": "It has an attachment of a kind often used to spread viruses.",
+    "unverifiedSender": "We couldn't confirm that it really came from this sender.",
+    "reportedServer": "The server that sent it has been reported for spam.",
+    "knownSpam": "It closely matches known spam.",
+    "lockedFile": "It has a locked attachment that we couldn't check.",
+    "likelySpam": "It shows many signs of spam."
   }
 }

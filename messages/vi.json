@@ -125,7 +125,8 @@
     "reminder": "Lời nhắc:",
     "dismiss": "Đóng",
     "quarantinedMessagesLength": "Thư bị cách ly ({length})",
-    "fromSenderemailReason": "Từ {senderemail} · {reason}",
+    "quarantineRiskNote": "Các email ở đây có vẻ rủi ro nên chúng tôi đã giữ lại. Chỉ thả một email nếu bạn chắc chắn đó là email thật.",
+    "quarantineFrom": "Từ {sender}",
     "release": "Cho phép vào hộp thư",
     "noScheduledEmails": "Không có email đã lên lịch",
     "useTheArrowNextTo": "Dùng mũi tên cạnh nút Gửi khi soạn thư để lên lịch gửi email.",
@@ -4554,5 +4555,17 @@
     "connectAppTitle": "Kết nối ứng dụng",
     "bookATimeTitle": "Đặt lịch hẹn",
     "yourBookingTitle": "Lịch hẹn của bạn"
+  },
+  "quarantine": {
+    "virus": "Email này chứa vi-rút hoặc tệp gây hại khác.",
+    "reportedLink": "Email này chứa liên kết hoặc địa chỉ từng bị báo cáo lừa đảo hoặc spam.",
+    "fakeBrand": "Email này dùng tên một công ty nổi tiếng để trông như thật.",
+    "misleadingLink": "Một liên kết trong email không dẫn đến nơi được ghi.",
+    "riskyFile": "Email này có tệp đính kèm thuộc loại thường dùng để phát tán vi-rút.",
+    "unverifiedSender": "Chúng tôi không thể xác nhận email này thực sự đến từ người gửi này.",
+    "reportedServer": "Máy chủ gửi email này từng bị báo cáo gửi spam.",
+    "knownSpam": "Email này rất giống thư spam đã biết.",
+    "lockedFile": "Email này có tệp đính kèm bị khóa mà chúng tôi không thể kiểm tra.",
+    "likelySpam": "Email này có nhiều dấu hiệu của spam."
   }
 }

@@ -125,7 +125,8 @@
     "reminder": "Pengingat:",
     "dismiss": "Tutup",
     "quarantinedMessagesLength": "Pesan dikarantina ({length})",
-    "fromSenderemailReason": "Dari {senderemail} · {reason}",
+    "quarantineRiskNote": "Email di sini tampak berisiko, jadi kami menahannya. Lepaskan hanya jika Anda yakin email tersebut asli.",
+    "quarantineFrom": "Dari {sender}",
     "release": "Lepaskan",
     "noScheduledEmails": "Tidak ada email terjadwal",
     "useTheArrowNextTo": "Gunakan panah di samping tombol Kirim pada editor untuk menjadwalkan email.",
@@ -4554,5 +4555,17 @@
     "connectAppTitle": "Hubungkan aplikasi",
     "bookATimeTitle": "Pesan waktu",
     "yourBookingTitle": "Reservasi Anda"
+  },
+  "quarantine": {
+    "virus": "Email ini berisi virus atau file berbahaya lainnya.",
+    "reportedLink": "Email ini berisi tautan atau alamat yang pernah dilaporkan karena penipuan atau spam.",
+    "fakeBrand": "Email ini memakai nama perusahaan terkenal agar tampak asli.",
+    "misleadingLink": "Salah satu tautannya tidak menuju ke alamat yang ditampilkan.",
+    "riskyFile": "Email ini memiliki lampiran dari jenis yang sering dipakai untuk menyebarkan virus.",
+    "unverifiedSender": "Kami tidak dapat memastikan bahwa email ini benar-benar berasal dari pengirim ini.",
+    "reportedServer": "Server yang mengirimnya pernah dilaporkan karena spam.",
+    "knownSpam": "Email ini sangat mirip dengan spam yang sudah dikenal.",
+    "lockedFile": "Email ini memiliki lampiran terkunci yang tidak dapat kami periksa.",
+    "likelySpam": "Email ini menunjukkan banyak tanda spam."
   }
 }

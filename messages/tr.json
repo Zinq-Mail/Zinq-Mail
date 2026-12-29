@@ -125,7 +125,8 @@
     "reminder": "Hatırlatıcı:",
     "dismiss": "Kapat",
     "quarantinedMessagesLength": "Karantinadaki iletiler ({length})",
-    "fromSenderemailReason": "Gönderen: {senderemail} · {reason}",
+    "quarantineRiskNote": "Buradaki e-postalar riskli göründüğü için onları beklettik. Bir e-postayı yalnızca gerçek olduğundan eminseniz serbest bırakın.",
+    "quarantineFrom": "Gönderen: {sender}",
     "release": "Serbest bırak",
     "noScheduledEmails": "Zamanlanmış e-posta yok",
     "useTheArrowNextTo": "Bir e-postayı zamanlamak için oluşturucuda Gönder düğmesinin yanındaki oku kullanın.",
@@ -4554,5 +4555,17 @@
     "connectAppTitle": "Bir uygulama bağlayın",
     "bookATimeTitle": "Zaman ayırtın",
     "yourBookingTitle": "Rezervasyonunuz"
+  },
+  "quarantine": {
+    "virus": "Virüs veya başka bir zararlı dosya içeriyor.",
+    "reportedLink": "Dolandırıcılık veya spam nedeniyle bildirilmiş bir bağlantı ya da adres içeriyor.",
+    "fakeBrand": "Gerçek görünmek için tanınmış bir şirketin adını kullanıyor.",
+    "misleadingLink": "İçindeki bir bağlantı, belirttiği yere gitmiyor.",
+    "riskyFile": "Virüs yaymak için sık kullanılan türde bir ek içeriyor.",
+    "unverifiedSender": "Gerçekten bu gönderenden geldiğini doğrulayamadık.",
+    "reportedServer": "Gönderildiği sunucu spam nedeniyle bildirilmiş.",
+    "knownSpam": "Bilinen spam iletilerine çok benziyor.",
+    "lockedFile": "Denetleyemediğimiz kilitli bir ek içeriyor.",
+    "likelySpam": "Birçok spam belirtisi gösteriyor."
   }
 }
