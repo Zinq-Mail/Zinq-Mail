@@ -381,3 +381,29 @@ test("draft keeps in-text pictures as zinq-inline files and gets them back", asy
   assert.deepEqual(back.files.map((f) => f.filename), ["report.pdf"]);
   assert.equal(back.images.get(1)?.contentBase64, "iVBORw0KGgo=");
 });
+
+test("snooze: a due email comes back to the inbox and open inboxes are told", () => {
+  const db = getDb();
+  const { mailEvents } = require("../src/lib/mail/imap-store") as typeof import("../src/lib/mail/imap-store");
+  const user = db.prepare("SELECT id FROM users LIMIT 1").get() as { id: string };
+  const add = (until: string) => {
+    const id = crypto.randomUUID();
+    db.prepare(
+      `INSERT INTO messages (id, user_id, thread_id, folder, from_email, to_emails, subject, is_read, snoozed_until)
+       VALUES (?, ?, 't', 'snoozed', 'a@x.test', '[]', 'Later', 1, ?)`
+    ).run(id, user.id, until);
+    return id;
+  };
+  const due = add(new Date(Date.now() - 1000).toISOString());
+  const later = add(new Date(Date.now() + 3_600_000).toISOString());
+  let told = 0;
+  const heard = () => told++;
+  mailEvents.on(`mailbox:${user.id}:*`, heard);
+  assert.equal(sched.unsnoozeDueMessages(), 1);
+  assert.equal(sched.unsnoozeDueMessages(), 0);
+  mailEvents.off(`mailbox:${user.id}:*`, heard);
+  assert.equal(told, 1);
+  const folder = (id: string) => (db.prepare("SELECT folder FROM messages WHERE id = ?").get(id) as { folder: string }).folder;
+  assert.equal(folder(due), "inbox");
+  assert.equal(folder(later), "snoozed");
+});

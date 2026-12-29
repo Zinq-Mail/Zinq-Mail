@@ -300,6 +300,9 @@ function formatSize(bytes: number): string {
 /** Folder of each message before "Send & archive" moved it, once that move has landed. */
 type SendArchive = Promise<Record<string, string> | null> | null;
 
+// 4 x 15 s: how often an open list reloads while live updates work.
+const LIVE_REFRESH_TICKS = 4;
+
 export function WebmailApp({
   user,
   edition = "community",
@@ -1568,19 +1571,27 @@ export function WebmailApp({
     return () => clearTimeout(t);
   }, [undoState, fetchMessages]);
 
+  // Live updates only cover your own mailbox, not shared or other people's mail.
+  const liveSourceRef = useRef<EventSource | null>(null);
+  const ownMailOnly = !activeSharedId && !activeDelegateId && !activeOrgLabelId;
   useEffect(() => {
+    let ticks = 0;
     const initTimer = setTimeout(() => {
       void loadList();
     }, 0);
     // Safety net only: new mail normally arrives through the live stream below.
+    // Every open tab does this, so it stays slow while that stream works.
     const timer = setInterval(() => {
-      if (navigator.onLine !== false) void loadList();
+      const live = ownMailOnly && liveSourceRef.current?.readyState === 1; // EventSource.OPEN
+      if (++ticks < (live ? LIVE_REFRESH_TICKS : 1) || navigator.onLine === false) return;
+      ticks = 0;
+      void loadList();
     }, 15000);
     return () => {
       clearTimeout(initTimer);
       clearInterval(timer);
     };
-  }, [loadList]);
+  }, [loadList, ownMailOnly]);
 
   // Live updates: the server says "mailbox changed" the moment mail is stored,
   // and we reload the list. Also reload when the tab becomes visible again,
@@ -1595,6 +1606,14 @@ export function WebmailApp({
     let source: EventSource | null = null;
     if (typeof EventSource !== "undefined") {
       source = new EventSource("/api/mailbox/events");
+      liveSourceRef.current = source;
+      let opened = false;
+      source.addEventListener("ready", () => {
+        // Reconnected: catch up on what arrived in between. After an update
+        // everyone reconnects together, so not all in the same second.
+        if (opened) setTimeout(refreshSoon, Math.random() * 5000);
+        opened = true;
+      });
       source.addEventListener("mailbox", refreshSoon);
     }
 

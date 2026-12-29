@@ -1,3 +1,4 @@
+import { notifyMailboxChange } from "./imap-store";
 import { isDraining, trackWork } from "../shutdown";
 import { canSendAsDelegate } from "./delegation";
 import { canSendAs } from "./mail-auth";
@@ -344,6 +345,10 @@ export async function processDueScheduledMessages(limit = 20): Promise<number> {
 export function unsnoozeDueMessages(): number {
   const db = getDb();
   const nowIso = new Date().toISOString();
+  const owners = db
+    .prepare("SELECT DISTINCT user_id FROM messages WHERE folder = 'snoozed' AND snoozed_until != '' AND snoozed_until <= ?")
+    .all(nowIso) as Array<{ user_id: string }>;
+  if (owners.length === 0) return 0;
   const res = db
     .prepare(
       `UPDATE messages
@@ -351,6 +356,7 @@ export function unsnoozeDueMessages(): number {
        WHERE folder = 'snoozed' AND snoozed_until != '' AND snoozed_until <= ?`
     )
     .run(nowIso);
+  for (const { user_id } of owners) notifyMailboxChange(user_id, "inbox"); // shows up in open inboxes at once
   return Number(res.changes || 0);
 }
 
