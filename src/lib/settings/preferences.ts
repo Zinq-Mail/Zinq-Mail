@@ -38,6 +38,11 @@ export const userPreferencesSchema = z.object({
   readingPane: z.enum(["right", "bottom", "off"]).default("right"),
   density: z.enum(["comfortable", "compact"]).default("comfortable"),
   conversationView: z.boolean().default(true),
+  textSize: z.enum(["small", "default", "large", "xlarge"]).default("default"),
+  // Primary, Updates and Newsletters tabs above the inbox.
+  inboxTabs: z.boolean().default(true),
+  // False until the layout is saved with the account; before that it lived in each browser only.
+  layoutSaved: z.boolean().default(false),
   previewLines: z.union([z.literal(0), z.literal(1), z.literal(2)]).default(1),
   showAvatars: z.boolean().default(true),
   markAsRead: z.enum(["immediate", "3s", "never"]).default("immediate"),
@@ -186,6 +191,15 @@ export function savedLookFor(
 ): Pick<UserPreferences, "themeId" | "followSystemDark" | "appearanceMode"> {
   const { themeId, followSystemDark, appearanceMode } = getUserPreferences(db, userId);
   return { themeId, followSystemDark, appearanceMode };
+}
+
+/** The list layout saved with this account (see lib/mailbox-layout.ts). */
+export function savedLayoutFor(
+  db: DatabaseSync,
+  userId: string
+): Pick<UserPreferences, "readingPane" | "density" | "textSize" | "conversationView" | "inboxTabs" | "layoutSaved"> {
+  const { readingPane, density, textSize, conversationView, inboxTabs, layoutSaved } = getUserPreferences(db, userId);
+  return { readingPane, density, textSize, conversationView, inboxTabs, layoutSaved };
 }
 
 /**

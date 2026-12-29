@@ -8,6 +8,7 @@ import type {
   UserProfile,
 } from "@/lib/types";
 import type { CompanyBranding } from "@/lib/company-look";
+import { syncMailboxLayout } from "@/lib/mailbox-layout";
 import { applyZinqTheme, resolveActiveTheme, syncAccountLook, syncCompanyBranding, type ThemeId } from "@/lib/themes";
 import { loadSavedSession, saveSession } from "@/lib/offline/offline-mail";
 import { clearInboxBoot, rememberInbox } from "@/lib/inbox-boot";
@@ -33,7 +34,7 @@ export default function HomePage() {
   const [passkeysWorkHere, setPasskeysWorkHere] = useState(true);
   const [userAvatarUrl, setUserAvatarUrl] = useState("");
   const [themeId, setThemeId] = useState<ThemeId>("zinq-light");
-  // Whose theme is showing. Later session refreshes leave it alone, or they could undo a theme just picked.
+  // Whose theme and layout are showing. Later session refreshes leave them alone, or they could undo a choice just made.
   const lookUserRef = useRef("");
   // /login?add=1: sign in to another account while keeping this one (account switching).
   const [addingAccount, setAddingAccount] = useState(false);
@@ -100,6 +101,7 @@ export default function HomePage() {
         if (res && data.user && lookUserRef.current !== data.user.id) {
           lookUserRef.current = data.user.id;
           setThemeId(syncAccountLook(data.user.id, data.appearance));
+          if (data.layout) syncMailboxLayout(data.user.id, data.layout);
         }
         syncCompanyBranding(data.companyBranding);
         setUserAvatarUrl(data.userAvatarUrl || "");

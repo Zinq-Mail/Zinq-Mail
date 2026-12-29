@@ -6,7 +6,7 @@ import { getDb } from "@/lib/db";
 import { inboxUnread } from "@/lib/mail/inbox-unread";
 import { isHttps } from "@/lib/security/login-flow";
 import { ACCOUNTS_COOKIE, nextAccountsCookie, parseAccountsCookie, resolveExtraAccounts } from "@/lib/security/account-switch";
-import { savedLookFor } from "@/lib/settings/preferences";
+import { savedLayoutFor, savedLookFor } from "@/lib/settings/preferences";
 import { getErrorT } from "@/lib/i18n-errors";
 
 export const dynamic = "force-dynamic";
@@ -55,7 +55,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: tErr("thatAccountIsNoLongerSigned") }, { status: 404 });
   }
   const rest = await nextAccountsCookie(db, tokens, req.cookies.get(SESSION_COOKIE)?.value, target.userId);
-  const res = NextResponse.json({ ok: true, appearance: savedLookFor(db, target.userId) });
+  const res = NextResponse.json({
+    ok: true,
+    appearance: savedLookFor(db, target.userId),
+    layout: savedLayoutFor(db, target.userId),
+  });
   res.cookies.set(SESSION_COOKIE, target.token, cookieOptions(req));
   res.cookies.set(ACCOUNTS_COOKIE, rest, cookieOptions(req));
   return res;

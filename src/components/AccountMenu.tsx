@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { syncMailboxLayout } from "@/lib/mailbox-layout";
 import { syncAccountLook } from "@/lib/themes";
 import { useTranslations } from "next-intl";
 import { Building2, Camera, Check, Copy, Globe, LifeBuoy, Loader2, LogOut, Palette, Plus, Settings, Shield, type LucideIcon } from "lucide-react";
@@ -137,9 +138,10 @@ export function AccountMenu({
       body: JSON.stringify({ userId }),
     }).catch(() => null);
     if (res?.ok) {
-      // The next page opens in that account's own theme straight away.
+      // The next page opens in that account's own theme and layout straight away.
       const done = await res.json().catch(() => null);
       syncAccountLook(userId, done?.appearance);
+      if (done?.layout) syncMailboxLayout(userId, done.layout);
       return window.location.assign("/");
     }
     setSwitchingTo("");

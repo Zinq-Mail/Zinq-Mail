@@ -102,6 +102,7 @@ import type {
   UserProfile,
 } from "@/lib/types";
 import type { ThemeId } from "@/lib/themes";
+import { saveMailboxLayout } from "@/lib/mailbox-layout";
 import {
   applyStarlightAppearance,
   isThemeDark,
@@ -675,9 +676,7 @@ export function WebmailApp({
 
   function updateLayout(next: "column" | "row") {
     setLayoutMode(next);
-    if (typeof window !== "undefined") {
-      localStorage.setItem("zinq_layout", next);
-    }
+    saveMailboxLayout({ readingPane: next === "row" ? "off" : "right" });
   }
 
   const [density, setDensity] = useState<"comfortable" | "compact">(() => {
@@ -713,23 +712,15 @@ export function WebmailApp({
   const [inboxTab, setInboxTab] = useState<InboxTab>("primary");
   function updateInboxTabsOn(next: boolean) {
     setInboxTabsOn(next);
-    try {
-      localStorage.setItem("zinq_inbox_tabs", next ? "on" : "off");
-    } catch {
-      // private mode: the choice just isn't remembered
-    }
+    saveMailboxLayout({ inboxTabs: next });
   }
 
   function updateConversationView(next: boolean) {
     setConversationView(next);
-    try {
-      localStorage.setItem("zinq_conversations", next ? "on" : "off");
-    } catch {
-      // private mode: the choice just isn't remembered
-    }
+    saveMailboxLayout({ conversationView: next });
   }
 
-  // Reading font and text size, picked in quick settings and kept on this device.
+  // Reading font (kept on this device) and text size (saved with the account).
   const [readingFont, setReadingFont] = useState<ReadingFontId>(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("zinq_font");
@@ -750,7 +741,7 @@ export function WebmailApp({
   }
   function updateTextSize(next: TextSizeId) {
     setTextSize(next);
-    localStorage.setItem("zinq_text_size", next);
+    saveMailboxLayout({ textSize: next });
   }
   const fontStack = READING_FONTS.find((f) => f.id === readingFont)!.stack;
   const textZoom = TEXT_SIZES.find((t) => t.id === textSize)!.zoom;
@@ -782,9 +773,7 @@ export function WebmailApp({
 
   function updateDensity(next: "comfortable" | "compact") {
     setDensity(next);
-    if (typeof window !== "undefined") {
-      localStorage.setItem("zinq_density", next);
-    }
+    saveMailboxLayout({ density: next });
   }
 
   const [newLabelName, setNewLabelName] = useState("");

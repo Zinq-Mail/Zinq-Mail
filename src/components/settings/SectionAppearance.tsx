@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
 import {
   applyStarlightAppearance,
   lookFromSaved,
@@ -21,13 +20,6 @@ export function SectionAppearance({
 }) {
   const t = useTranslations("settings");
   const { palette, mode } = lookFromSaved(prefs);
-  const [textSize, setTextSize] = useState<"small" | "default" | "large">(() => {
-    if (typeof window === "undefined") return "default";
-    const saved = localStorage.getItem("zinq_text_size");
-    if (saved === "small" || saved === "large") return saved;
-    if (saved === "xlarge") return "large";
-    return "default";
-  });
 
   // A preview until Save, so Discard brings the old look back.
   function handleMode(next: StarlightMode) {
@@ -54,17 +46,11 @@ export function SectionAppearance({
           mode={mode}
           palette={palette}
           density={prefs.density}
-          textSize={textSize}
+          textSize={prefs.textSize === "xlarge" ? "large" : prefs.textSize}
           onChangeMode={handleMode}
           onChangePalette={handlePalette}
-          onChangeDensity={(density) => {
-            localStorage.setItem("zinq_density", density);
-            onChange({ density });
-          }}
-          onChangeTextSize={(sz) => {
-            localStorage.setItem("zinq_text_size", sz);
-            setTextSize(sz);
-          }}
+          onChangeDensity={(density) => onChange({ density })}
+          onChangeTextSize={(textSize) => onChange({ textSize })}
         />
       </div>
     </div>

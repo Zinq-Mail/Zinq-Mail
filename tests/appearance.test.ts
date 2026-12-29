@@ -1,5 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
-import { savedLookFor, saveUserPreferences } from "../src/lib/settings/preferences";
+import { syncMailboxLayout } from "../src/lib/mailbox-layout";
+import { savedLayoutFor, savedLookFor, saveUserPreferences } from "../src/lib/settings/preferences";
 import { APPEARANCE_BOOT } from "../src/lib/appearance-boot";
 import { runInNewContext } from "node:vm";
 import test from "node:test";
@@ -202,4 +203,33 @@ test("the light or dark choice is saved per account and cleared by a page that d
   assert.equal(savedLookFor(db, "a").appearanceMode, "dark");
   saveUserPreferences(db, "a", { themeId: "zinq-light", followSystemDark: false });
   assert.equal(savedLookFor(db, "a").appearanceMode, "");
+});
+
+test("each mailbox keeps its own spacing, layout and text size; the browser's old ones go to the first account only", () => {
+  fakeBrowser();
+  const sent: string[] = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (_url: string, init: RequestInit) => {
+    sent.push(String(init.body));
+    return new Response("{}");
+  }) as typeof fetch;
+  try {
+    const db = new DatabaseSync(":memory:");
+    db.exec("CREATE TABLE user_preferences (user_id TEXT PRIMARY KEY, preferences_json TEXT, updated_at TEXT)");
+    const none = savedLayoutFor(db, "a");
+    localStorage.setItem("zinq_density", "compact");
+    localStorage.setItem("zinq_layout", "row");
+    localStorage.setItem("zinq_text_size", "large");
+    const a = syncMailboxLayout("a", none);
+    assert.deepEqual([a.density, a.readingPane, a.textSize], ["compact", "off", "large"]);
+    saveUserPreferences(db, "a", JSON.parse(sent[0]));
+    syncMailboxLayout("b", none);
+    const shown = () => ["zinq_density", "zinq_layout", "zinq_text_size", "zinq_conversations", "zinq_inbox_tabs"].map((k) => localStorage.getItem(k));
+    assert.deepEqual(shown(), ["comfortable", "column", "default", "on", "on"]);
+    syncMailboxLayout("a", savedLayoutFor(db, "a"));
+    assert.deepEqual(shown(), ["compact", "row", "large", "on", "on"]);
+    assert.equal(sent.length, 1);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
 });

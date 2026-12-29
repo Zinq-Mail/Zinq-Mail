@@ -32,6 +32,7 @@ import {
   X,
 } from "lucide-react";
 import { AccountMenu } from "@/components/AccountMenu";
+import { keepMailboxLayout, syncMailboxLayout } from "@/lib/mailbox-layout";
 import { applyStarlightAppearance, applyZinqTheme, lookFromSaved, resolveActiveTheme, resolveStarlightMode, syncAccountLook, syncCompanyBranding } from "@/lib/themes";
 import {
   DEFAULT_USER_PREFERENCES,
@@ -276,7 +277,9 @@ function SettingsPageInner() {
             applyDateDisplay(d.preferences);
             const themeId = syncAccountLook(me.user.id, d.preferences);
             const mode = resolveStarlightMode();
-            const prefs = { ...d.preferences, themeId, followSystemDark: mode === "system", appearanceMode: mode };
+            const layout = syncMailboxLayout(me.user.id, d.preferences);
+            // Saving here saves the layout with the account too.
+            const prefs = { ...d.preferences, ...layout, layoutSaved: true, themeId, followSystemDark: mode === "system", appearanceMode: mode };
             setSavedPrefs(prefs);
             setDraftPrefs(prefs);
           }
@@ -365,15 +368,7 @@ function SettingsPageInner() {
         setSavedPrefs(data.preferences);
         setDraftPrefs(data.preferences);
         syncLocaleCookie(data.preferences.language);
-        localStorage.setItem("zinq_density", data.preferences.density);
-        localStorage.setItem(
-          "zinq_layout",
-          data.preferences.readingPane === "off" ? "row" : "column"
-        );
-        localStorage.setItem(
-          "zinq_conversation_view",
-          String(data.preferences.conversationView)
-        );
+        keepMailboxLayout(data.preferences);
         localStorage.setItem(
           "zinq_shortcuts_enabled",
           String(data.preferences.shortcutsEnabled)
