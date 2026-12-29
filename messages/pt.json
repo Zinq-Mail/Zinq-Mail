@@ -107,6 +107,8 @@
     "deleteEverythingInTrashForever": "Excluir tudo da Lixeira para sempre",
     "deleteEverythingInSpamForever": "Excluir tudo do Spam para sempre",
     "emptyTrash": "Esvaziar Lixeira",
+    "trashEmptiesItself": "Os e-mails na Lixeira são excluídos permanentemente após 30 dias. Para manter algum, mova-o para fora.",
+    "spamEmptiesItself": "Os e-mails no Spam são excluídos permanentemente após 30 dias. Para manter algum, mova-o para fora.",
     "emptySpam": "Esvaziar Spam",
     "summarize": "Resumir",
     "summarizing": "Resumindo...",

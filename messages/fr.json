@@ -107,6 +107,8 @@
     "deleteEverythingInTrashForever": "Supprimer définitivement tout le contenu de la corbeille",
     "deleteEverythingInSpamForever": "Supprimer définitivement tout le contenu du spam",
     "emptyTrash": "Vider la corbeille",
+    "trashEmptiesItself": "Les e-mails dans la corbeille sont définitivement supprimés après 30 jours. Pour en conserver un, déplacez-le.",
+    "spamEmptiesItself": "Les e-mails dans les spams sont définitivement supprimés après 30 jours. Pour en conserver un, déplacez-le.",
     "emptySpam": "Vider le spam",
     "summarize": "Résumer",
     "summarizing": "Résumé en cours...",

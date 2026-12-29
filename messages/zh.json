@@ -107,6 +107,8 @@
     "deleteEverythingInTrashForever": "永久删除废纸篓中的所有邮件",
     "deleteEverythingInSpamForever": "永久删除垃圾邮件中的所有邮件",
     "emptyTrash": "清空废纸篓",
+    "trashEmptiesItself": "回收站中的邮件会在 30 天后被永久删除。若您想保留某封邮件，请将其移出。",
+    "spamEmptiesItself": "垃圾邮件中的邮件会在 30 天后被永久删除。若您想保留某封邮件，请将其移出。",
     "emptySpam": "清空垃圾邮件",
     "summarize": "生成摘要",
     "summarizing": "正在生成摘要...",
