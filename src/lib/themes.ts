@@ -352,6 +352,58 @@ export function applyZinqTheme(
   }
 }
 
+/** The theme and light/dark choice saved with an account. */
+export interface SavedLook {
+  themeId: string;
+  followSystemDark: boolean;
+  appearanceMode?: "" | StarlightMode;
+}
+
+export function lookFromSaved(saved: SavedLook): { palette: StarlightPalette; mode: StarlightMode } {
+  const theme = ZINQ_THEMES.find((t) => t.id === saved.themeId) || ZINQ_THEMES[0];
+  const palette = paletteForThemeId(theme.id);
+  if (saved.appearanceMode) return { palette, mode: saved.appearanceMode };
+  if (saved.followSystemDark) return { palette, mode: "system" };
+  if (!paletteHasOneThemeId(palette)) return { palette, mode: theme.isDark ? "dark" : "light" };
+  // Saved before the mode was kept with the account: only this device can know it.
+  return { palette, mode: resolveStarlightPalette() === palette ? resolveStarlightMode() : "light" };
+}
+
+/** Saves the look with the signed-in account, so each mailbox keeps its own. */
+export function saveAccountLook(themeId: ThemeId, mode: StarlightMode) {
+  void fetch("/api/settings/preferences", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ themeId, followSystemDark: mode === "system", appearanceMode: mode }),
+    // Finishes even when the page is left right after the choice.
+    keepalive: true,
+  }).catch(() => {});
+}
+
+/** The account whose look this browser holds. */
+const LOOK_USER_KEY = "zinq_look_user";
+
+/**
+ * Shows the account's own theme. The browser keeps a copy only so the next page
+ * can paint at once (appearance-boot.ts); the account's saved choice always wins.
+ */
+export function syncAccountLook(userId: string, saved: SavedLook | null | undefined): ThemeId {
+  if (!saved) return resolveActiveTheme();
+  const firstTime = !localStorage.getItem(LOOK_USER_KEY);
+  localStorage.setItem(LOOK_USER_KEY, userId);
+  // Themes used to be kept per browser only. The first account opened here takes
+  // that theme over when it has none of its own, so nobody's look changes.
+  const neverChosen = !saved.appearanceMode && !saved.followSystemDark && saved.themeId === "zinq-light";
+  if (firstTime && neverChosen && localStorage.getItem("zinq_theme_id")) {
+    const mode = resolveStarlightMode();
+    const themeId = applyStarlightAppearance(resolveStarlightPalette(), mode);
+    if (themeId !== "zinq-light" || mode !== "light") saveAccountLook(themeId, mode);
+    return themeId;
+  }
+  const { palette, mode } = lookFromSaved(saved);
+  return applyStarlightAppearance(palette, mode);
+}
+
 /** The theme id to show when following the device: keeps the colour of `themeId`, takes light or dark from the device. */
 export function systemThemeIdFor(themeId: ThemeId): ThemeId {
   const systemDark =

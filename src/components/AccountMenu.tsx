@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { syncAccountLook } from "@/lib/themes";
 import { useTranslations } from "next-intl";
 import { Building2, Camera, Check, Copy, Globe, LifeBuoy, Loader2, LogOut, Palette, Plus, Settings, Shield, type LucideIcon } from "lucide-react";
 import { AVATAR_COLORS, getAvatarColor } from "@/lib/avatar";
@@ -135,7 +136,12 @@ export function AccountMenu({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ userId }),
     }).catch(() => null);
-    if (res?.ok) return window.location.assign("/");
+    if (res?.ok) {
+      // The next page opens in that account's own theme straight away.
+      const done = await res.json().catch(() => null);
+      syncAccountLook(userId, done?.appearance);
+      return window.location.assign("/");
+    }
     setSwitchingTo("");
     const data = res ? await res.json().catch(() => ({})) : {};
     setError(data?.error || t("couldNotSwitchAccount"));

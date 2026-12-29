@@ -140,6 +140,9 @@ export const userPreferencesSchema = z.object({
   // 14. Appearance
   themeId: z.string().max(40).default("zinq-light"),
   followSystemDark: z.boolean().default(false),
+  // Light, Dark or System as picked. Some themes share one id for light and dark, so themeId
+  // alone can't say which. Empty = saved before this setting existed.
+  appearanceMode: z.enum(["", "light", "dark", "system"]).default(""),
   motion: z.enum(["system", "subtle", "off"]).default("system"),
 
   // 15. Keyboard shortcuts
@@ -176,6 +179,15 @@ export function getUserPreferences(
   }
 }
 
+/** The theme and light/dark choice saved with this account. */
+export function savedLookFor(
+  db: DatabaseSync,
+  userId: string
+): Pick<UserPreferences, "themeId" | "followSystemDark" | "appearanceMode"> {
+  const { themeId, followSystemDark, appearanceMode } = getUserPreferences(db, userId);
+  return { themeId, followSystemDark, appearanceMode };
+}
+
 /**
  * Checks a partial update and returns only the settings the caller sent.
  * The schema fills in a default for every setting that is missing, so
@@ -201,7 +213,12 @@ export function saveUserPreferences(
   patch: Partial<UserPreferences>
 ): UserPreferences {
   const current = getUserPreferences(db, userId);
-  const merged = userPreferencesSchema.parse({ ...current, ...patch });
+  const next = { ...current, ...patch };
+  // A page opened before appearanceMode existed sends only the theme; the old mode no longer fits it.
+  if ((patch.themeId !== undefined || patch.followSystemDark !== undefined) && patch.appearanceMode === undefined) {
+    next.appearanceMode = "";
+  }
+  const merged = userPreferencesSchema.parse(next);
   db.prepare(
     `INSERT INTO user_preferences (user_id, preferences_json, updated_at)
      VALUES (?, ?, datetime('now'))

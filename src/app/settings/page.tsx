@@ -32,7 +32,7 @@ import {
   X,
 } from "lucide-react";
 import { AccountMenu } from "@/components/AccountMenu";
-import { applyZinqTheme, resolveActiveTheme, resolveStarlightMode, syncCompanyBranding, systemThemeIdFor, type ThemeId } from "@/lib/themes";
+import { applyStarlightAppearance, applyZinqTheme, lookFromSaved, resolveActiveTheme, resolveStarlightMode, syncAccountLook, syncCompanyBranding } from "@/lib/themes";
 import {
   DEFAULT_USER_PREFERENCES,
   type UserPreferences,
@@ -222,20 +222,18 @@ function SettingsPageInner() {
 
   useEffect(() => {
     if (loading) return;
-    const previewId: ThemeId = draftPrefs.followSystemDark
-      ? systemThemeIdFor(draftPrefs.themeId as ThemeId)
-      : (draftPrefs.themeId as ThemeId);
-    applyZinqTheme(previewId, { persist: false });
-  }, [loading, draftPrefs.themeId, draftPrefs.followSystemDark]);
+    const { themeId, followSystemDark, appearanceMode } = draftPrefs;
+    const look = lookFromSaved({ themeId, followSystemDark, appearanceMode });
+    applyStarlightAppearance(look.palette, look.mode, { persist: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, draftPrefs.themeId, draftPrefs.followSystemDark, draftPrefs.appearanceMode]);
 
   useEffect(() => {
     return () => {
       const p = savedPrefsRef.current;
       applyMotion(p.motion);
-      const savedId: ThemeId = p.followSystemDark
-        ? systemThemeIdFor(p.themeId as ThemeId)
-        : (p.themeId as ThemeId);
-      applyZinqTheme(savedId, { persist: false });
+      const look = lookFromSaved(p);
+      applyStarlightAppearance(look.palette, look.mode, { persist: false });
     };
   }, []);
 
@@ -276,20 +274,11 @@ function SettingsPageInner() {
           if (active && d.preferences) {
             syncLocaleCookie(d.preferences.language);
             applyDateDisplay(d.preferences);
-            // Match the inbox's device appearance rather than an older account preference.
-            const deviceAppearance = localStorage.getItem("zinq_theme_id")
-              ? { themeId: resolveActiveTheme(), followSystemDark: resolveStarlightMode() === "system" }
-              : null;
-            const prefs = deviceAppearance ? { ...d.preferences, ...deviceAppearance } : d.preferences;
+            const themeId = syncAccountLook(me.user.id, d.preferences);
+            const mode = resolveStarlightMode();
+            const prefs = { ...d.preferences, themeId, followSystemDark: mode === "system", appearanceMode: mode };
             setSavedPrefs(prefs);
             setDraftPrefs(prefs);
-            if (deviceAppearance && (deviceAppearance.themeId !== d.preferences.themeId || deviceAppearance.followSystemDark !== Boolean(d.preferences.followSystemDark))) {
-              void fetch("/api/settings/preferences", {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(deviceAppearance),
-              }).catch(() => {});
-            }
           }
         }
       } finally {
@@ -389,15 +378,8 @@ function SettingsPageInner() {
           "zinq_shortcuts_enabled",
           String(data.preferences.shortcutsEnabled)
         );
-        localStorage.setItem(
-          "zinq_follow_system_dark",
-          String(Boolean(data.preferences.followSystemDark))
-        );
-        if (data.preferences.followSystemDark) {
-          applyZinqTheme(systemThemeIdFor(data.preferences.themeId));
-        } else if (data.preferences.themeId) {
-          applyZinqTheme(data.preferences.themeId);
-        }
+        const look = lookFromSaved(data.preferences);
+        applyStarlightAppearance(look.palette, look.mode);
       }
 
       setBanner({ type: "ok", text: t("settingsSaved") });

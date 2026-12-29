@@ -106,6 +106,7 @@ import {
   applyStarlightAppearance,
   isThemeDark,
   resolveStarlightMode,
+  saveAccountLook,
   resolveStarlightPalette,
   type StarlightMode,
   type StarlightPalette,
@@ -756,25 +757,17 @@ export function WebmailApp({
   const [motion, setMotion] = useState<MotionPreference>("system");
   const [slMode, setSlMode] = useState<StarlightMode>(() => resolveStarlightMode());
   const [slPalette, setSlPalette] = useState<StarlightPalette>(() => resolveStarlightPalette());
-  // Save the choice with the account too, so Settings and other pages show the same look.
-  function saveAppearance(themeId: ThemeId, mode: StarlightMode) {
-    void fetch("/api/settings/preferences", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ themeId, followSystemDark: mode === "system" }),
-    }).catch(() => {});
-  }
   function handleChangeSlMode(next: StarlightMode) {
     setSlMode(next);
     const nextTheme = applyStarlightAppearance(slPalette, next);
     onSelectTheme(nextTheme);
-    saveAppearance(nextTheme, next);
+    saveAccountLook(nextTheme, next);
   }
   function handleChangeSlPalette(next: StarlightPalette) {
     setSlPalette(next);
     const nextTheme = applyStarlightAppearance(next, slMode);
     onSelectTheme(nextTheme);
-    saveAppearance(nextTheme, slMode);
+    saveAccountLook(nextTheme, slMode);
   }
   // With a larger text size the screen holds less, so the list and an open
   // email no longer fit side by side; then the email gets the whole width.

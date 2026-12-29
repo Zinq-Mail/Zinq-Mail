@@ -50,7 +50,7 @@ import {
   type DnsLookups,
   type RecordState,
 } from "@/lib/mail/domain-setup";
-import { applyZinqTheme, resolveActiveTheme, syncCompanyBranding } from "@/lib/themes";
+import { applyZinqTheme, resolveActiveTheme, syncAccountLook, syncCompanyBranding } from "@/lib/themes";
 import { DnsSetupCard } from "./DnsSetupCard";
 import { DomainAddForm } from "./DomainAddForm";
 import { MigrationPanel } from "./MigrationPanel";
@@ -427,7 +427,10 @@ export function AdminConsole() {
       ]);
       const jobsData = jobsRes && jobsRes.ok ? await jobsRes.json().catch(() => ({})) : {};
       const meData = meRes && meRes.ok ? await meRes.json().catch(() => null) : null;
-      if (meData?.user) syncCompanyBranding(meData.companyBranding);
+      if (meData?.user) {
+        syncAccountLook(meData.user.id, meData.appearance);
+        syncCompanyBranding(meData.companyBranding);
+      }
       const policyData = policyRes && policyRes.ok ? await policyRes.json().catch(() => null) : null;
       const brandData = brandRes && brandRes.ok ? await brandRes.json().catch(() => null) : null;
       const quarData = quarRes && quarRes.ok ? await quarRes.json().catch(() => ({})) : {};

@@ -1,10 +1,12 @@
+import { DatabaseSync } from "node:sqlite";
+import { savedLookFor, saveUserPreferences } from "../src/lib/settings/preferences";
 import { APPEARANCE_BOOT } from "../src/lib/appearance-boot";
 import { runInNewContext } from "node:vm";
 import test from "node:test";
 import { applyMotion, motionDisabled, normalizeMotion, readMotion } from "../src/lib/motion";
 import assert from "node:assert/strict";
 
-import { applyStarlightAppearance, applyZinqTheme, isThemeDark, resolveActiveTheme, STARLIGHT_PALETTES } from "../src/lib/themes";
+import { applyStarlightAppearance, applyZinqTheme, isThemeDark, resolveActiveTheme, STARLIGHT_PALETTES, syncAccountLook } from "../src/lib/themes";
 
 // Minimal browser stand-ins: the theme helpers only touch localStorage, matchMedia and <html>.
 function fakeBrowser(systemDark = false) {
@@ -149,4 +151,55 @@ test("a device that saved Sand opens in Cream, which took its place", () => {
   applyZinqTheme(resolveActiveTheme());
   assert.equal(page.palette(), "cream");
   assert.equal(page.isDark(), true);
+});
+
+test("each mailbox shows its own theme, not the one the browser had before", () => {
+  const page = fakeBrowser();
+  const forest = { themeId: "forest", followSystemDark: false, appearanceMode: "dark" as const };
+  const plain = { themeId: "zinq-light", followSystemDark: false, appearanceMode: "" as const };
+  syncAccountLook("a", forest);
+  assert.deepEqual([page.palette(), page.isDark()], ["forest", true]);
+  syncAccountLook("b", { themeId: "obsidian", followSystemDark: false, appearanceMode: "light" });
+  assert.deepEqual([page.palette(), page.isDark()], ["ocean", false]);
+  syncAccountLook("c", plain);
+  assert.deepEqual([page.palette(), page.isDark()], ["copper", false], "a mailbox without a choice gets the default");
+  syncAccountLook("a", forest);
+  applyZinqTheme("zinq-light", { persist: false });
+  runInNewContext(APPEARANCE_BOOT, { location: { pathname: "/" }, localStorage, window, document });
+  assert.deepEqual([page.palette(), page.isDark()], ["forest", true], "the next page paints in it too");
+});
+
+test("a theme kept only in the browser moves to the first account opened, once", () => {
+  const page = fakeBrowser();
+  const sent: string[] = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (_url: string, init: RequestInit) => {
+    sent.push(String(init.body));
+    return new Response("{}");
+  }) as typeof fetch;
+  try {
+    const none = { themeId: "zinq-light", followSystemDark: false, appearanceMode: "" as const };
+    applyStarlightAppearance("cream", "dark");
+    syncAccountLook("a", none);
+    assert.deepEqual([page.palette(), page.isDark()], ["cream", true]);
+    assert.deepEqual(JSON.parse(sent[0]), { themeId: "cream", followSystemDark: false, appearanceMode: "dark" });
+    syncAccountLook("b", none);
+    assert.deepEqual([page.palette(), page.isDark()], ["copper", false]);
+    assert.equal(sent.length, 1);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test("the light or dark choice is saved per account and cleared by a page that doesn't know it", () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec("CREATE TABLE user_preferences (user_id TEXT PRIMARY KEY, preferences_json TEXT, updated_at TEXT)");
+  saveUserPreferences(db, "a", { themeId: "cream", followSystemDark: false, appearanceMode: "dark" });
+  saveUserPreferences(db, "b", { themeId: "nordic" });
+  assert.deepEqual(savedLookFor(db, "a"), { themeId: "cream", followSystemDark: false, appearanceMode: "dark" });
+  assert.equal(savedLookFor(db, "b").themeId, "nordic");
+  saveUserPreferences(db, "a", { density: "compact" });
+  assert.equal(savedLookFor(db, "a").appearanceMode, "dark");
+  saveUserPreferences(db, "a", { themeId: "zinq-light", followSystemDark: false });
+  assert.equal(savedLookFor(db, "a").appearanceMode, "");
 });

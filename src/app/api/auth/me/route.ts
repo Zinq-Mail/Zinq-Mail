@@ -17,6 +17,7 @@ import { listUserLabelsWithCounts } from "@/app/api/labels/route";
 import { listOrgLabels } from "@/lib/labels/org-labels";
 import { FREE_ORG_ID } from "@/lib/free/constants";
 import { getIndividualTier } from "@/lib/free/personal";
+import { savedLookFor } from "@/lib/settings/preferences";
 import { getOrgUsageSummary } from "@/lib/cloud/plans";
 
 export async function GET(req: NextRequest) {
@@ -107,6 +108,7 @@ export async function GET(req: NextRequest) {
     isPlatformAdmin: isPlatformUser(db, user),
     user,
     companyBranding: companyBrandingFor(db, user.org_id || "org-default"),
+    appearance: savedLookFor(db, user.id),
     userAvatarUrl,
     orgStorage,
     hasUsers: true,

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type {
   DomainSummary,
   LabelItem,
@@ -8,7 +8,7 @@ import type {
   UserProfile,
 } from "@/lib/types";
 import type { CompanyBranding } from "@/lib/company-look";
-import { applyZinqTheme, resolveActiveTheme, syncCompanyBranding, type ThemeId } from "@/lib/themes";
+import { applyZinqTheme, resolveActiveTheme, syncAccountLook, syncCompanyBranding, type ThemeId } from "@/lib/themes";
 import { loadSavedSession, saveSession } from "@/lib/offline/offline-mail";
 import { clearInboxBoot, rememberInbox } from "@/lib/inbox-boot";
 import { AuthView } from "@/components/AuthView";
@@ -33,6 +33,8 @@ export default function HomePage() {
   const [passkeysWorkHere, setPasskeysWorkHere] = useState(true);
   const [userAvatarUrl, setUserAvatarUrl] = useState("");
   const [themeId, setThemeId] = useState<ThemeId>("zinq-light");
+  // Whose theme is showing. Later session refreshes leave it alone, or they could undo a theme just picked.
+  const lookUserRef = useRef("");
   // /login?add=1: sign in to another account while keeping this one (account switching).
   const [addingAccount, setAddingAccount] = useState(false);
   useEffect(() => {
@@ -95,6 +97,10 @@ export default function HomePage() {
         setIsPlatformAdmin(data.isPlatformAdmin === true);
         setPasskeysWorkHere(data.passkeysWorkHere !== false);
         setCompanyBranding(data.companyBranding || null);
+        if (res && data.user && lookUserRef.current !== data.user.id) {
+          lookUserRef.current = data.user.id;
+          setThemeId(syncAccountLook(data.user.id, data.appearance));
+        }
         syncCompanyBranding(data.companyBranding);
         setUserAvatarUrl(data.userAvatarUrl || "");
         if (data.edition) setEdition(data.edition);

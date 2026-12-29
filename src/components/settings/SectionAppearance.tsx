@@ -4,11 +4,9 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
   applyStarlightAppearance,
-  paletteForThemeId,
-  isThemeDark,
+  lookFromSaved,
   type StarlightMode,
   type StarlightPalette,
-  type ThemeId,
 } from "@/lib/themes";
 import type { UserPreferences } from "@/lib/settings/preferences";
 import { AppearanceControls } from "@/components/AppearanceControls";
@@ -22,7 +20,7 @@ export function SectionAppearance({
   onChange: (patch: Partial<UserPreferences>) => void;
 }) {
   const t = useTranslations("settings");
-  const mode: StarlightMode = prefs.followSystemDark ? "system" : isThemeDark(prefs.themeId as ThemeId) ? "dark" : "light";
+  const { palette, mode } = lookFromSaved(prefs);
   const [textSize, setTextSize] = useState<"small" | "default" | "large">(() => {
     if (typeof window === "undefined") return "default";
     const saved = localStorage.getItem("zinq_text_size");
@@ -30,16 +28,16 @@ export function SectionAppearance({
     if (saved === "xlarge") return "large";
     return "default";
   });
-  const palette: StarlightPalette = paletteForThemeId(prefs.themeId as ThemeId);
 
+  // A preview until Save, so Discard brings the old look back.
   function handleMode(next: StarlightMode) {
-    const themeId = applyStarlightAppearance(palette, next);
-    onChange({ themeId, followSystemDark: next === "system" });
+    const themeId = applyStarlightAppearance(palette, next, { persist: false });
+    onChange({ themeId, followSystemDark: next === "system", appearanceMode: next });
   }
 
   function handlePalette(next: StarlightPalette) {
-    const themeId = applyStarlightAppearance(next, mode);
-    onChange({ themeId, followSystemDark: mode === "system" });
+    const themeId = applyStarlightAppearance(next, mode, { persist: false });
+    onChange({ themeId, followSystemDark: mode === "system", appearanceMode: mode });
   }
 
   return (
