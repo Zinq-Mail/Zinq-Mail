@@ -1,3 +1,4 @@
+import { drain, trackDelivery } from "../lib/shutdown";
 import { answerIncoming } from "../lib/mail/auto-reply";
 import { sealIfZk } from "../lib/crypto/zk";
 import { pushNewMail } from "../lib/mail/new-mail-push";
@@ -155,7 +156,8 @@ return new SMTPServer({
     }
   },
 
-  onData(stream, session, callback) {
+  onData(stream, session, reply) {
+    const callback = trackDelivery(stream, reply);
     const chunks: Buffer[] = [];
     stream.on("data", (chunk: Buffer) => chunks.push(chunk));
     stream.on("error", (err) => callback(err));
@@ -731,6 +733,7 @@ return new SMTPServer({
 }
 
 const server = createInboundServer();
+const listeners: { close: (done?: () => void) => unknown }[] = [server];
 
 // Say plainly at start-up whether virus scanning works.
 void pingClamd().then((state) => {
@@ -757,6 +760,7 @@ const submissionServer = createSubmissionServer({
   secure: false,
   tls,
 });
+listeners.push(submissionServer);
 submissionServer.on("error", (err) => {
   console.error("[Zinq Submission] Server error:", err);
 });
@@ -775,6 +779,7 @@ if (tls) {
     secure: true,
     tls,
   });
+  listeners.push(smtpsServer);
   smtpsServer.on("error", (err) => {
     console.error("[Zinq SMTPS] Server error:", err);
   });
@@ -787,6 +792,7 @@ const imapPort = Number(
   process.env.IMAP_PORT || (port === 25 ? 143 : 2143)
 );
 const imapServer = createImapServer({ secure: false, tls });
+listeners.push(imapServer);
 imapServer.on("error", (err) => {
   console.error("[Zinq IMAP] Server error:", err);
 });
@@ -801,6 +807,7 @@ if (tls) {
     process.env.IMAPS_PORT || (port === 25 ? 993 : 2993)
   );
   const imapsServer = createImapServer({ secure: true, tls });
+  listeners.push(imapsServer);
   imapsServer.on("error", (err) => {
     console.error("[Zinq IMAPS] Server error:", err);
   });
@@ -815,7 +822,8 @@ if (tls) {
 if (mailProxyPortsEnabled()) {
   const useProxy = smtpUseProxyOption();
   const name = process.env.ZINQ_DEFAULT_DOMAIN || "zinq.local";
-  const listen = (label: string, srv: { listen: (p: number, h: string, cb: () => void) => unknown; on: (e: "error", cb: (err: Error) => void) => unknown }, p: number) => {
+  const listen = (label: string, srv: { close: (done?: () => void) => unknown; listen: (p: number, h: string, cb: () => void) => unknown; on: (e: "error", cb: (err: Error) => void) => unknown }, p: number) => {
+    listeners.push(srv);
     srv.on("error", (err) => console.error(`[Zinq Relay] ${label} error:`, err));
     srv.listen(p, host, () => console.log(`[Zinq Relay] ${label} (PROXY protocol) listening on ${host}:${p}`));
   };
@@ -830,9 +838,25 @@ if (mailProxyPortsEnabled()) {
   }
 }
 
-startOutboundQueueWorker(Number(process.env.ZINQ_QUEUE_INTERVAL_MS || 30_000));
-setInterval(sendForwardsNow, Number(process.env.ZINQ_QUEUE_INTERVAL_MS || 30_000)).unref();
-console.log("[Zinq Queue] Outbound retry queue worker started");
+// An update tries the new version beside the running one first
+// (ZINQ_TRIAL_START): the servers start, but the running one keeps the queues.
+if (process.env.ZINQ_TRIAL_START !== "true") {
+  startOutboundQueueWorker(Number(process.env.ZINQ_QUEUE_INTERVAL_MS || 30_000));
+  setInterval(sendForwardsNow, Number(process.env.ZINQ_QUEUE_INTERVAL_MS || 30_000)).unref();
+  console.log("[Zinq Queue] Outbound retry queue worker started");
+  startHousekeeping();
+  console.log("[Zinq Housekeeping] Old-row clean-up scheduled every 6 hours");
+}
 startMailboxEventListener();
-startHousekeeping();
-console.log("[Zinq Housekeeping] Old-row clean-up scheduled every 6 hours");
+
+// Stopping: take no new connections, finish messages being received or sent
+// (a cut one would arrive twice), then exit so the new version can start.
+process.once("SIGTERM", () => {
+  console.log("[Zinq Mail] Stopping: finishing messages in progress");
+  for (const listener of listeners) listener.close();
+  void drain(20_000).then((clean) => {
+    if (!clean) console.warn("[Zinq Mail] Some messages were still in progress; the senders will try again");
+    // Give the last replies a moment to leave.
+    setTimeout(() => process.exit(0), 300);
+  });
+});

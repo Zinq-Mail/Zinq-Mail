@@ -1,3 +1,4 @@
+import { isDraining, trackWork } from "../shutdown";
 import crypto from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { getDb } from "../db";
@@ -381,6 +382,7 @@ export async function processForwardQueue(options?: {
     .all(nowStr, options?.limit ?? 20) as unknown as ForwardRow[];
 
   for (const row of due) {
+    if (isDraining()) break;
     const claimed = db
       .prepare("UPDATE forward_queue SET status = 'processing', updated_at = ? WHERE id = ? AND status = 'pending'")
       .run(nowStr, row.id);
@@ -462,11 +464,12 @@ let again = false;
 
 /** Sends waiting copies now, one run at a time. Never throws. */
 export function sendForwardsNow(): void {
+  if (isDraining()) return;
   if (running) {
     again = true;
     return;
   }
-  running = processForwardQueue()
+  running = trackWork(processForwardQueue())
     .catch((err) => console.error("[Zinq Forward] queue run failed:", err))
     .finally(() => {
       running = null;

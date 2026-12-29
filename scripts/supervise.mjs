@@ -71,7 +71,7 @@ function shutdown(signal) {
       child.kill("SIGKILL");
     }
     process.exit(0);
-  }, 10_000);
+  }, 25_000);
   forceTimer.unref();
 
   const checkDone = setInterval(() => {

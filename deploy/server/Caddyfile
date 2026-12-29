@@ -19,23 +19,25 @@
 	# (CNAME to mail.zinqmail.com, which the mail edge passes to this Caddy on
 	# 443). Issued on first visit, only for names the app allows.
 	on_demand_tls {
-		ask http://web:3000/api/tls/allowed
+		ask http://{$ZINQ_WEB_UPSTREAM:web:3000}/api/tls/allowed
 	}
 }
 
 # Pass the app exactly one, trusted client IP (rate limits, sign-in alerts,
 # IP allowlists read X-Forwarded-For).
 (app) {
+	# An update moves visitors to a second web container for a moment by reloading
+	# with ZINQ_WEB_UPSTREAM set (deploy/server/UPDATES.md). Normally it is unset.
 	# Payment notices from Creem wait while a deploy restarts the app, so a plan
 	# isn't late. The buffer keeps the body so it can be sent again.
 	@creem path /api/webhooks/creem
-	reverse_proxy @creem web:3000 {
+	reverse_proxy @creem {$ZINQ_WEB_UPSTREAM:web:3000} {
 		header_up X-Forwarded-For {client_ip}
 		header_up X-Real-IP {client_ip}
 		lb_try_duration 30s
 		request_buffers 1MiB
 	}
-	reverse_proxy web:3000 {
+	reverse_proxy {$ZINQ_WEB_UPSTREAM:web:3000} {
 		header_up X-Forwarded-For {client_ip}
 		header_up X-Real-IP {client_ip}
 	}

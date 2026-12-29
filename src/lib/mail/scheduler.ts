@@ -1,3 +1,4 @@
+import { isDraining, trackWork } from "../shutdown";
 import { canSendAsDelegate } from "./delegation";
 import { canSendAs } from "./mail-auth";
 import crypto from "node:crypto";
@@ -224,6 +225,7 @@ export async function processDueScheduledMessages(limit = 20): Promise<number> {
       .all(nowIso, limit) as Array<Record<string, unknown>>;
 
     for (const row of dueRows) {
+      if (isDraining()) break;
       const id = row.id as string;
       // Claim atomically
       const claim = db
@@ -326,7 +328,8 @@ export function ensureBackgroundScheduler(): void {
   if (process.env.NODE_ENV === "test") return;
 
   const timer = setInterval(() => {
-    void processDueScheduledMessages().catch((err) => {
+    if (isDraining()) return;
+    void trackWork(processDueScheduledMessages()).catch((err) => {
       console.error("[Zinq Scheduler] Scheduled send error:", err);
     });
     try {

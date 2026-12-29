@@ -1,3 +1,4 @@
+import { beginWork, drain, isDraining } from "../lib/shutdown";
 import { pruneZkSessionSecrets, sealPendingMessages } from "../lib/crypto/zk";
 import { processDueReminders, startStoredReminders } from "../lib/calendar/reminders";
 import { getDb } from "../lib/db";
@@ -79,6 +80,8 @@ function registerBuiltinHandlers() {
 const MAINTENANCE_ONLY = process.env.ZINQ_WORKER_MAINTENANCE_ONLY === "true";
 
 async function runStep(name: string, fn: () => unknown): Promise<void> {
+  // An update is stopping this worker: the new one picks up the remaining steps.
+  if (isDraining()) return;
   try {
     await fn();
   } catch (err) {
@@ -99,10 +102,16 @@ async function main() {
   let tickCount = 0;
   let running = false;
 
+  // Finish the step that is running (it may be sending an email), then stop.
+  process.once("SIGTERM", () => {
+    void drain(45_000).then(() => process.exit(0));
+  });
+
   const tick = async () => {
     // A slow tick (big abuse scan, slow database) must not overlap the next.
-    if (running) return;
+    if (running || isDraining()) return;
     running = true;
+    const finished = beginWork();
     tickCount++;
     try {
       await runStep("jobs", () => processNextJobs(20, workerId));
@@ -200,6 +209,7 @@ async function main() {
       }
     } finally {
       running = false;
+      finished();
     }
   };
 

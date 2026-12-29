@@ -133,6 +133,7 @@ services:
   web:
     build: .
     container_name: zinq-web
+    stop_grace_period: 60s
     command: ["node", "server.js"]
     restart: unless-stopped
     ports:
@@ -155,7 +156,8 @@ services:
   mail:
     build: .
     container_name: zinq-mail
-    command: ["./node_modules/.bin/tsx", "src/server/smtp.ts"]
+    stop_grace_period: 30s
+    command: ["node", "--import", "tsx", "src/server/smtp.ts"]
     restart: unless-stopped
     ports:
       - "25:25"
@@ -188,7 +190,8 @@ services:
   worker:
     build: .
     container_name: zinq-worker
-    command: ["./node_modules/.bin/tsx", "src/server/worker.ts"]
+    stop_grace_period: 60s
+    command: ["node", "--import", "tsx", "src/server/worker.ts"]
     restart: unless-stopped
     environment:
       <<: *zinq-env

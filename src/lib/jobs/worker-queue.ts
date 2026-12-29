@@ -1,3 +1,4 @@
+import { isDraining } from "../shutdown";
 import crypto from "node:crypto";
 import { getDb } from "../db";
 
@@ -169,6 +170,7 @@ export async function processNextJobs(
   let failed = 0;
 
   for (let i = 0; i < limit; i++) {
+    if (isDraining()) break;
     const job = claimNextJob(workerId, queues);
     if (!job) break;
     processed++;

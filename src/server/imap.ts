@@ -1,3 +1,4 @@
+import { beginWork, isDraining, onDrain } from "../lib/shutdown";
 import crypto from "node:crypto";
 import net from "node:net";
 import tls from "node:tls";
@@ -370,11 +371,21 @@ class ImapSession {
     // running must not start a parallel loop over the same buffer.
     if (this.processing) return;
     this.processing = true;
+    const finished = beginWork();
     try {
       await this.processBufferLoop();
     } finally {
       this.processing = false;
+      finished();
+      if (isDraining()) this.closeForUpdate();
     }
+  }
+
+  /** The server is being updated: say goodbye once no command is running, so the app reconnects. */
+  closeForUpdate() {
+    if (this.processing || this.state === "LOGOUT") return;
+    this.sendLine("* BYE Server is restarting, please reconnect");
+    this.disconnect();
   }
 
   private async processBufferLoop() {
@@ -1616,7 +1627,8 @@ export function createImapServer(options: ImapServerOptions = {}): net.Server {
       if (n <= 0) openPerIp.delete(ip);
       else openPerIp.set(ip, n);
     });
-    new ImapSession(socket, options, isTls, ip);
+    const session = new ImapSession(socket, options, isTls, ip);
+    socket.once("close", onDrain(() => session.closeForUpdate()));
   };
 
   if (options.proxyProtocol) {

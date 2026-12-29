@@ -1,3 +1,4 @@
+import { trackDelivery } from "../lib/shutdown";
 import { SMTPServer, type SMTPServerSession } from "smtp-server";
 import { simpleParser, type AddressObject } from "mailparser";
 import { getDb } from "../lib/db";
@@ -92,7 +93,8 @@ export function createSubmissionServer(
       return callback();
     },
 
-    onData(stream, session, callback) {
+    onData(stream, session, reply) {
+      const callback = trackDelivery(stream, reply);
       const user = (session as SMTPServerSession & { user?: AuthenticatedMailUser })
         .user;
       if (!user) {

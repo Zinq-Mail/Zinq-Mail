@@ -1,3 +1,4 @@
+import { isDraining, trackWork } from "../shutdown";
 import crypto from "node:crypto";
 import dns from "node:dns/promises";
 import nodemailer from "nodemailer";
@@ -499,6 +500,7 @@ export async function processOutboundQueue(options?: {
   let failed = 0;
 
   for (const row of dueRows) {
+    if (isDraining()) break;
     const claimed = db
       .prepare(
         `UPDATE outbound_queue SET status = 'processing', updated_at = ?
@@ -663,7 +665,8 @@ export function startOutboundQueueWorker(intervalMs = 30_000): () => void {
   }
 
   const timer = setInterval(() => {
-    void processOutboundQueue().catch((err) => {
+    if (isDraining()) return;
+    void trackWork(processOutboundQueue()).catch((err) => {
       console.error("[Zinq Queue] Worker tick failed:", err);
     });
   }, intervalMs);

@@ -1,4 +1,5 @@
 import { getSessionUser } from "@/lib/auth";
+import { onDrain } from "@/lib/shutdown";
 import { mailEvents, startMailboxEventListener } from "@/lib/mail/imap-store";
 
 // Live "your mailbox changed" signal for the webmail (Server-Sent Events).
@@ -22,6 +23,7 @@ export async function GET(req: Request) {
   const encoder = new TextEncoder();
   const eventKey = `mailbox:${user.id}:*`;
   let cleanup = () => {};
+  let forgetDrain = () => {};
 
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
@@ -41,6 +43,7 @@ export async function GET(req: Request) {
       cleanup = () => {
         if (closed) return;
         closed = true;
+        forgetDrain();
         clearInterval(heartbeat);
         clearTimeout(maxAge);
         mailEvents.off(eventKey, onChange);
@@ -56,6 +59,8 @@ export async function GET(req: Request) {
       req.signal.addEventListener("abort", cleanup);
       // Retry after 5 s if the connection drops; confirm the stream is open.
       send("retry: 5000\nevent: ready\ndata: {}\n\n");
+      // An update is replacing this server: the browser reconnects to the new one.
+      forgetDrain = onDrain(() => cleanup());
     },
     cancel() {
       cleanup();
