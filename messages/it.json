@@ -107,6 +107,8 @@
     "deleteEverythingInTrashForever": "Elimina definitivamente tutto nel Cestino",
     "deleteEverythingInSpamForever": "Elimina definitivamente tutto nello Spam",
     "emptyTrash": "Svuota Cestino",
+    "trashEmptiesItself": "Le email nel Cestino vengono eliminate definitivamente dopo 30 giorni. Per conservarne una, spostala altrove.",
+    "spamEmptiesItself": "Le email nello Spam vengono eliminate definitivamente dopo 30 giorni. Per conservarne una, spostala altrove.",
     "emptySpam": "Svuota Spam",
     "summarize": "Riassumi",
     "summarizing": "Riepilogo in corso...",
