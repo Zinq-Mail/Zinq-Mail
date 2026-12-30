@@ -62,6 +62,7 @@ import {
   quoteStart,
   swapSignature,
 } from "@/lib/mail/quote";
+import { FREE_FOOTER_LINE } from "@/lib/mail/sent-with-footer";
 import { signatureHtml, type SignatureDesign } from "@/lib/mail/signature-design";
 import { AiWriterPanel, splitComposeBody, useAiWriterStatus } from "./AiWriterPanel";
 import { EmailAutocompleteInput } from "./EmailAutocompleteInput";
@@ -132,6 +133,8 @@ interface ComposeModalProps {
   signatureOnReply?: boolean;
   /** Set by the company: shown, but not removable or swappable here. */
   signatureLocked?: boolean;
+  /** Zinq Free: show the line added under every email, and how to remove it. */
+  freeFooter?: boolean;
   alwaysShowCcBcc?: boolean;
   askNoSubject?: boolean;
   askMissingAttachment?: boolean;
@@ -192,6 +195,7 @@ export function ComposeModal({
   defaultReplySignatureId = "",
   signatureOnReply = true,
   signatureLocked = false,
+  freeFooter = false,
   alwaysShowCcBcc = false,
   askNoSubject = true,
   askMissingAttachment = true,
@@ -1266,6 +1270,22 @@ export function ComposeModal({
           )}
           {!visualEditor && sigPreviewHtml && (
             <SignaturePreview html={sigPreviewHtml} onRemove={signatureLocked ? undefined : () => setBody(shownBody)} label={t("removeSignature")} />
+          )}
+
+          {freeFooter && !phoneView?.keyboard && (
+            <div className="px-4 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[var(--env-border-subtle)] text-[12px] text-[var(--env-muted)]">
+              {/* Shown exactly as it is sent, so not translated. */}
+              <span lang="en" dir="ltr">{FREE_FOOTER_LINE}</span>
+              {/* New tab, so the email being written stays open. */}
+              <a
+                href="/settings?tab=addresses"
+                target="_blank"
+                rel="noopener"
+                className="font-medium text-[var(--env-accent-ink)] hover:underline"
+              >
+                {t("removeThisFooter")}
+              </a>
+            </div>
           )}
 
           {bigUploads.length > 0 && (

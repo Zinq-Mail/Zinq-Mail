@@ -345,3 +345,40 @@ test("domain DNS health and blocklists read answers correctly", async () => {
   assert.equal(ip?.results.find((x) => x.list === "bl.spamcop.net")?.state, "clean");
   assert.equal(lists.find((r) => r.target === "zinqmail.app")?.kind, "domain");
 });
+
+test("free and trial footers: right words and link, no fixed text colour", async () => {
+  const { FREE_FOOTER_HTML, FREE_FOOTER_TEXT } = await import("../src/lib/free/personal");
+  const { TRIAL_FOOTER_HTML, TRIAL_FOOTER_TEXT } = await import("../src/lib/cloud/plans");
+  assert.equal(FREE_FOOTER_TEXT, "Sent with Zinq Mail, free and business email: https://zinqmail.app");
+  assert.match(FREE_FOOTER_HTML, /href="https:\/\/zinqmail\.app"[^>]*>Zinq Mail<\/a>, free and business email/);
+  assert.match(TRIAL_FOOTER_TEXT, /business email at one flat price/);
+  for (const html of [FREE_FOOTER_HTML, TRIAL_FOOTER_HTML]) {
+    // A fixed grey was hard to read in dark mode.
+    assert.doesNotMatch(html, /[^-]color:(?!inherit)/);
+  }
+});
+
+test("a free account's email goes out with the footer, a paid Personal one without", async () => {
+  const db = setup();
+  const { savePersonalPlan } = await import("../src/lib/free/personal");
+  const { sendEmail } = await import("../src/lib/mail/sender");
+  const send = async () => {
+    const { messageId } = await sendEmail({
+      senderUserId: "u-f2",
+      fromName: "Kim",
+      fromEmail: "kim@zinqmail.app",
+      to: ["boss@acme.test"],
+      subject: "Footer",
+      textBody: "Hello",
+      htmlBody: "<p>Hello</p>",
+    });
+    const row = db.prepare("SELECT text_body, html_body FROM messages WHERE id = ?").get(messageId) as {
+      text_body: string;
+      html_body: string;
+    };
+    return `${row.text_body}\n${row.html_body}`;
+  };
+  assert.equal((await send()).match(/free and business email/g)?.length, 2);
+  savePersonalPlan(db, "u-f2", { status: "active" });
+  assert.doesNotMatch(await send(), /Sent with/);
+});

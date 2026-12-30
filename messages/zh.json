@@ -731,6 +731,7 @@
     "protectNeedsPassword": "请输入至少 8 个字符的密码，或关闭密码保护。",
     "protectRestored": "这封邮件曾设置密码保护。请重新输入密码以保持保护。",
     "removeSignature": "移除签名",
+    "removeThisFooter": "移除此页脚",
     "underline": "下划线",
     "strikethrough": "删除线",
     "numberedList": "编号列表",

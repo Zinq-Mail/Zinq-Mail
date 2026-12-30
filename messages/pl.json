@@ -729,6 +729,7 @@
     "protectNeedsPassword": "Wpisz hasło o długości co najmniej 8 znaków lub wyłącz ochronę hasłem.",
     "protectRestored": "Ta wiadomość była chroniona hasłem. Wpisz hasło ponownie, aby zachować ochronę.",
     "removeSignature": "Usuń podpis",
+    "removeThisFooter": "Usuń tę stopkę",
     "underline": "Podkreślenie",
     "strikethrough": "Przekreślenie",
     "numberedList": "Lista numerowana",

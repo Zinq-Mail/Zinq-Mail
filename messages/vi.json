@@ -729,6 +729,7 @@
     "protectNeedsPassword": "Nhập mật khẩu ít nhất 8 ký tự, hoặc tắt bảo vệ bằng mật khẩu.",
     "protectRestored": "Email này đã được bảo vệ bằng mật khẩu. Nhập lại mật khẩu để tiếp tục bảo vệ.",
     "removeSignature": "Xóa chữ ký",
+    "removeThisFooter": "Xóa chân trang này",
     "underline": "Gạch chân",
     "strikethrough": "Gạch ngang",
     "numberedList": "Danh sách đánh số",

@@ -731,6 +731,7 @@
     "protectNeedsPassword": "Enter a password of at least 8 characters, or turn off password protection.",
     "protectRestored": "This email was password-protected. Enter the password again to keep it protected.",
     "removeSignature": "Remove signature",
+    "removeThisFooter": "Remove this footer",
     "underline": "Underline",
     "strikethrough": "Strikethrough",
     "numberedList": "Numbered list",

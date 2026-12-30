@@ -731,6 +731,7 @@
     "protectNeedsPassword": "Gib ein Passwort mit mindestens 8 Zeichen ein oder schalte den Passwortschutz aus.",
     "protectRestored": "Diese E-Mail war passwortgeschützt. Gib das Passwort erneut ein, um sie geschützt zu lassen.",
     "removeSignature": "Signatur entfernen",
+    "removeThisFooter": "Diese Fußzeile entfernen",
     "underline": "Unterstrichen",
     "strikethrough": "Durchgestrichen",
     "numberedList": "Nummerierte Liste",

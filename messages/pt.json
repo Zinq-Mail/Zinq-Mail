@@ -731,6 +731,7 @@
     "protectNeedsPassword": "Digite uma senha com pelo menos 8 caracteres ou desative a proteção.",
     "protectRestored": "Este e-mail estava protegido. Digite a senha de novo para mantê-lo protegido.",
     "removeSignature": "Remover assinatura",
+    "removeThisFooter": "Remover este rodapé",
     "underline": "Sublinhado",
     "strikethrough": "Tachado",
     "numberedList": "Lista numerada",

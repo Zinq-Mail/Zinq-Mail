@@ -6088,6 +6088,7 @@ export function WebmailApp({
           defaultReplySignatureId={composePrefs.defaultReplySignatureId}
           signatureOnReply={composePrefs.signatureOnReply}
           signatureLocked={Boolean(composePrefs.signatureLocked)}
+          freeFooter={individualTier === "free"}
           alwaysShowCcBcc={composePrefs.alwaysShowCcBcc}
           visualEditor={Boolean(composePrefs.visualEditor)}
           askNoSubject={composePrefs.askNoSubject}

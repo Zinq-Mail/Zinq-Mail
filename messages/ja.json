@@ -729,6 +729,7 @@
     "protectNeedsPassword": "8文字以上のパスワードを入力するか、パスワード保護をオフにしてください。",
     "protectRestored": "このメールはパスワードで保護されていました。保護を続ける場合はパスワードを再入力してください。",
     "removeSignature": "署名を削除",
+    "removeThisFooter": "このフッターを削除",
     "underline": "下線",
     "strikethrough": "取り消し線",
     "numberedList": "番号付きリスト",

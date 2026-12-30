@@ -731,6 +731,7 @@
     "protectNeedsPassword": "أدخل كلمة مرور من 8 أحرف على الأقل أو أوقف الحماية.",
     "protectRestored": "كان هذا البريد محميًا. أدخل كلمة المرور مرة أخرى لإبقائه محميًا.",
     "removeSignature": "إزالة التوقيع",
+    "removeThisFooter": "إزالة هذا التذييل",
     "underline": "تسطير",
     "strikethrough": "يتوسطه خط",
     "numberedList": "قائمة مرقّمة",

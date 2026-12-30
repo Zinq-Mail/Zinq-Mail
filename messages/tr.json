@@ -729,6 +729,7 @@
     "protectNeedsPassword": "En az 8 karakterli bir parola girin veya parola korumasını kapatın.",
     "protectRestored": "Bu e-posta parolayla korunuyordu. Korumayı sürdürmek için parolayı tekrar girin.",
     "removeSignature": "İmzayı kaldır",
+    "removeThisFooter": "Bu altbilgiyi kaldır",
     "underline": "Altı çizili",
     "strikethrough": "Üstü çizili",
     "numberedList": "Numaralı liste",

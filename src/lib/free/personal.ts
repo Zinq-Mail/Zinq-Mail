@@ -18,6 +18,7 @@ import { FREE_ORG_ID, RESERVED_ALIAS_TYPE } from "./constants";
 import { getActiveFreeDomains, getAllFreeDomainNames } from "./domains-store";
 import { isAddressRetired } from "../account/deletion";
 import { isReservedFreeName } from "./abuse-controls";
+import { FREE_FOOTER_TAGLINE, sentWithHtml, sentWithText } from "../mail/sent-with-footer";
 
 export type IndividualTier = "free" | "personal";
 
@@ -51,10 +52,10 @@ export function personalCheckoutSuccessUrl(origin: string): string {
   return url.toString();
 }
 
-export const FREE_FOOTER_TEXT =
-  "Sent with Zinq Mail, free email at https://zinqmail.app";
-export const FREE_FOOTER_HTML =
-  '<p style="margin-top:16px;color:#6b7280;font-size:12px">Sent with <a href="https://zinqmail.app" style="color:#6b7280">Zinq Mail</a>, free email</p>';
+/** The free sign-up page, which also links to business email. */
+const FREE_FOOTER_URL = "https://zinqmail.app";
+export const FREE_FOOTER_TEXT = sentWithText(FREE_FOOTER_TAGLINE, FREE_FOOTER_URL);
+export const FREE_FOOTER_HTML = sentWithHtml(FREE_FOOTER_TAGLINE, FREE_FOOTER_URL);
 
 let ensured = false;
 export function ensurePersonalTable(db: DatabaseSync) {

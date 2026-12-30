@@ -731,6 +731,7 @@
     "protectNeedsPassword": "Escribe una contraseña de al menos 8 caracteres o desactiva la protección.",
     "protectRestored": "Este correo estaba protegido. Escribe de nuevo la contraseña para mantenerlo protegido.",
     "removeSignature": "Quitar firma",
+    "removeThisFooter": "Quitar este pie de página",
     "underline": "Subrayado",
     "strikethrough": "Tachado",
     "numberedList": "Lista numerada",

@@ -2,6 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { getOrgBillingAccess } from "./billing-access";
 import { endedAddonSendBlock } from "./size-addons";
 import { SITE_URL } from "../marketing/site";
+import { sentWithHtml, sentWithText, TRIAL_FOOTER_TAGLINE } from "../mail/sent-with-footer";
 
 export type PlanId =
   | "free"
@@ -233,8 +234,8 @@ export const TRIAL_DAILY_SEND_PER_MAILBOX = 50;
 export const TRIAL_DAILY_SEND_PER_ORG = 150;
 
 /** Added to mail sent from an organisation on its free trial; gone once a plan is paid. */
-export const TRIAL_FOOTER_TEXT = `Sent with Zinq Mail, business email at one flat price: ${SITE_URL}`;
-export const TRIAL_FOOTER_HTML = `<p style="margin-top:16px;color:#6b7280;font-size:12px">Sent with <a href="${SITE_URL}" style="color:#6b7280">Zinq Mail</a>, business email at one flat price</p>`;
+export const TRIAL_FOOTER_TEXT = sentWithText(TRIAL_FOOTER_TAGLINE, SITE_URL);
+export const TRIAL_FOOTER_HTML = sentWithHtml(TRIAL_FOOTER_TAGLINE, SITE_URL);
 
 /** The shared Free organisation and the platform's own organisation are never "on trial". */
 function isTrialOrg(orgId?: string | null, planId?: string | null, billingStatus?: string | null): boolean {
