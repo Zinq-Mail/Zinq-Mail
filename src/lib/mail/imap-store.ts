@@ -151,6 +151,11 @@ export interface MailboxState {
  * Ensures `imap_mailboxes` exists for `(userId, dbFolder)` and assigns
  * monotonically increasing `imap_uid` values to any messages with `imap_uid = 0`.
  */
+/**
+ * The folder's numbering for mail apps. Every folder change must set
+ * `imap_uid = 0` (or allocate a number); messages without one get the next
+ * free number here, because a number is never used twice in a folder.
+ */
 export function ensureMailbox(
   db: DatabaseSync,
   userId: string,
@@ -177,6 +182,19 @@ export function ensureMailbox(
       .get(userId, dbFolder) as MailboxState;
   }
 
+  // Mail moved here by older versions kept the number of its old folder.
+  const { top } = db
+    .prepare("SELECT MAX(imap_uid) AS top FROM messages WHERE user_id = ? AND folder = ?")
+    .get(userId, dbFolder) as { top: number | null };
+  if (Number(top ?? 0) >= box.next_uid) {
+    box = { ...box, next_uid: Number(top) + 1 };
+    db.prepare("UPDATE imap_mailboxes SET next_uid = ? WHERE user_id = ? AND folder = ?").run(
+      box.next_uid,
+      userId,
+      dbFolder
+    );
+  }
+
   const unassigned = db
     .prepare(
       `SELECT id FROM messages
@@ -200,6 +218,27 @@ export function ensureMailbox(
   }
 
   return box;
+}
+
+/** Two messages with one number: the first keeps it, the others get a new one. */
+export function repairDuplicateUids(
+  db: DatabaseSync,
+  userId: string,
+  dbFolder: string,
+  messages: Array<{ id: string; imap_uid: number }>
+): boolean {
+  const seen = new Set<number>();
+  const clear = db.prepare("UPDATE messages SET imap_uid = 0 WHERE id = ?");
+  let repaired = false;
+  for (const msg of messages) {
+    if (seen.has(msg.imap_uid)) {
+      clear.run(msg.id);
+      repaired = true;
+    }
+    seen.add(msg.imap_uid);
+  }
+  if (repaired) ensureMailbox(db, userId, dbFolder);
+  return repaired;
 }
 
 export function allocateImapUid(
@@ -275,8 +314,6 @@ const CLEAN_CACHE_MAX_BYTES = 512 * 1024;
 const cleanCache = new Map<string, Buffer>();
 
 function cleanWithCache(key: string, raw: Buffer): Buffer {
-  const cached = cleanCache.get(key);
-  if (cached) return cached;
   const cleaned = cleanRawMessageTrackers(raw);
   if (cleaned.length > CLEAN_CACHE_MAX_BYTES) return cleaned;
   cleanCache.set(key, cleaned);
@@ -301,6 +338,8 @@ export async function getRawMessageBuffer(
 ): Promise<Buffer> {
   const clean = !options.original && wantsTrackerCleaning(msg);
   if (msg.raw_storage_key) {
+    const cached = clean ? cleanCache.get(msg.raw_storage_key) : undefined;
+    if (cached) return cached;
     const raw = await blob.get(msg.raw_storage_key);
     if (raw && raw.length > 0) {
       return clean ? cleanWithCache(msg.raw_storage_key, raw) : raw;

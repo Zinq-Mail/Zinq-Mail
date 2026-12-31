@@ -352,7 +352,7 @@ export function unsnoozeDueMessages(): number {
   const res = db
     .prepare(
       `UPDATE messages
-       SET folder = 'inbox', snoozed_until = '', is_read = 0
+       SET folder = 'inbox', snoozed_until = '', is_read = 0, imap_uid = 0
        WHERE folder = 'snoozed' AND snoozed_until != '' AND snoozed_until <= ?`
     )
     .run(nowIso);

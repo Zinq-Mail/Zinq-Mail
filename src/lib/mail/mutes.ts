@@ -76,7 +76,7 @@ export function setThreadMuted(db: DatabaseSync, userId: string, threadId: strin
     );
   }
   db.prepare(
-    "UPDATE messages SET folder = 'archive' WHERE user_id = ? AND thread_id = ? AND folder = 'inbox' AND (shared_alias_id IS NULL OR shared_alias_id = '')"
+    "UPDATE messages SET folder = 'archive', imap_uid = 0 WHERE user_id = ? AND thread_id = ? AND folder = 'inbox' AND (shared_alias_id IS NULL OR shared_alias_id = '')"
   ).run(userId, threadId);
   return null;
 }

@@ -307,7 +307,7 @@ export function applyRulesToExistingMessages(
 
     let changed = false;
     if (outcome.folder !== row.folder) {
-      db.prepare("UPDATE messages SET folder = ? WHERE id = ?").run(
+      db.prepare("UPDATE messages SET folder = ?, imap_uid = 0 WHERE id = ?").run(
         outcome.folder,
         row.id
       );

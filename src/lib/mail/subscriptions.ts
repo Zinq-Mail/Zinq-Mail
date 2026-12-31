@@ -113,7 +113,7 @@ export function archiveAllFromSender(db: DatabaseSync, userId: string, sender: s
   if (!key) return 0;
   const result = db
     .prepare(
-      `UPDATE messages SET folder = 'archive'
+      `UPDATE messages SET folder = 'archive', imap_uid = 0
        WHERE user_id = ? AND COALESCE(shared_alias_id, '') = '' AND folder = 'inbox' AND LOWER(from_email) = ?`
     )
     .run(userId, key);

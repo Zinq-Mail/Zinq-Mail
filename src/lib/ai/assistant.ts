@@ -387,10 +387,10 @@ export async function unsubscribeAndCleanupSender(
   const res = db
     .prepare(
       `UPDATE messages
-       SET folder = ?
+       SET folder = ?, imap_uid = CASE WHEN folder = ? THEN imap_uid ELSE 0 END
        WHERE user_id = ? AND LOWER(from_email) = ? AND folder NOT IN ('trash', 'sent')`
     )
-    .run(cleanupAction, userId, fromEmail.trim().toLowerCase());
+    .run(cleanupAction, cleanupAction, userId, fromEmail.trim().toLowerCase());
 
   return {
     unsubscribedHttp,

@@ -19,6 +19,7 @@ import {
   messageDate,
   normalizeImapFolder,
   notifyMailboxChange,
+  repairDuplicateUids,
   type ImapFolderDef,
   type StoredMessageRow,
 } from "../lib/mail/imap-store";
@@ -60,6 +61,9 @@ export interface ImapServerOptions {
 const MAX_LINE_BYTES = 64 * 1024;
 const MAX_LITERAL_BYTES_PRE_AUTH = 8 * 1024;
 const MAX_LITERAL_BYTES = 25 * 1024 * 1024;
+
+// Emails loaded from storage at the same time while answering one FETCH.
+const FETCH_AHEAD = 8;
 
 type ImapState = "NOT_AUTHENTICATED" | "AUTHENTICATED" | "SELECTED" | "LOGOUT";
 
@@ -362,6 +366,21 @@ class ImapSession {
     if (!this.socket.destroyed) {
       this.socket.write(data);
     }
+  }
+
+  /** Waits for a slow client, so a big sync doesn't pile up in memory. */
+  private async flushed() {
+    const sock = this.socket;
+    if (sock.destroyed || !sock.writableNeedDrain) return;
+    await new Promise<void>((resolve) => {
+      const done = () => {
+        sock.off("drain", done);
+        sock.off("close", done);
+        resolve();
+      };
+      sock.on("drain", done);
+      sock.on("close", done);
+    });
   }
 
   private sendLine(line: string) {
@@ -870,8 +889,9 @@ class ImapSession {
     this.state = "SELECTED";
 
     const db = getDb();
+    let msgs = this.loadSelectedMessages();
+    if (repairDuplicateUids(db, this.user.id, folderDef.dbFolder, msgs)) msgs = this.loadSelectedMessages();
     const box = ensureMailbox(db, this.user.id, folderDef.dbFolder);
-    const msgs = this.loadSelectedMessages();
     const firstUnseen = msgs.find((m) => !m.is_read);
 
     this.sendLine("* FLAGS (\\Seen \\Flagged \\Deleted \\Answered \\Draft)");
@@ -1096,26 +1116,21 @@ class ImapSession {
     const db = getDb();
     const blob = getBlobStorage();
 
-    for (const msg of targets) {
+    const needsRaw = items.some((i) => /^(BODY$|BODYSTRUCTURE$|RFC822|BODY\[|BODY\.PEEK\[)/i.test(i));
+    const loading: Array<Promise<Buffer>> = [];
+
+    for (const [index, msg] of targets.entries()) {
+      if (this.socket.destroyed) return;
       const parts: string[] = [];
       const literalParts: Array<{ prefix: string; data: Buffer }> = [];
       let markSeen = false;
 
-      const needsRaw = items.some((i) => {
-        const u = i.toUpperCase();
-        return (
-          u === "BODY" ||
-          u === "BODYSTRUCTURE" ||
-          u === "RFC822" ||
-          u === "RFC822.SIZE" ||
-          u === "RFC822.HEADER" ||
-          u === "RFC822.TEXT" ||
-          u.startsWith("BODY[") ||
-          u.startsWith("BODY.PEEK[")
-        );
-      });
-
-      const raw = needsRaw ? await getRawMessageBuffer(db, blob, msg) : Buffer.alloc(0);
+      while (needsRaw && loading.length < FETCH_AHEAD && index + loading.length < targets.length) {
+        const load = getRawMessageBuffer(db, blob, targets[index + loading.length]);
+        load.catch(() => {}); // reported when its turn comes
+        loading.push(load);
+      }
+      const raw = (await loading.shift()) ?? Buffer.alloc(0);
       let parsed: MimeEntity | null = null;
       const structure = () => (parsed ??= parseMimeStructure(raw));
 
@@ -1172,6 +1187,7 @@ class ImapSession {
         this.send(lp.data);
       }
       this.send(")\r\n");
+      await this.flushed();
     }
 
     this.sendLine(`${tag} OK ${byUid ? "UID " : ""}FETCH completed`);

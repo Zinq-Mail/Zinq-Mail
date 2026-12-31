@@ -179,3 +179,50 @@ test("a sent email without a stored copy is rebuilt with the same bytes every ti
   const second = await getRawMessageBuffer(getDb(), getBlobStorage(), row);
   assert.equal(first.toString(), second.toString());
 });
+
+test("IMAP: moved mail gets its own number, old duplicates are repaired, big fetches stay in order", async () => {
+  const db = getDb();
+  const { ensureMailbox } = await import("../src/lib/mail/imap-store");
+  const { archiveAllFromSender } = await import("../src/lib/mail/subscriptions");
+  const { id: user } = db.prepare("SELECT id FROM users WHERE email = 'ann@example.com'").get() as { id: string };
+  const add = (id: string, folder: string, uid: number, from = "x@example.org") =>
+    db
+      .prepare(
+        `INSERT INTO messages (id, user_id, thread_id, folder, from_email, from_name, to_emails, subject, snippet, text_body, html_body, imap_uid)
+         VALUES (?, ?, ?, ?, ?, '', '[]', ?, '', ?, '', ?)`
+      )
+      .run(id, user, id, folder, from, `s-${id}`, `body ${id}`, uid);
+  const uidOf = (id: string) => (db.prepare("SELECT imap_uid FROM messages WHERE id = ?").get(id) as { imap_uid: number }).imap_uid;
+
+  // Two emails share number 63, and the folder's counter is behind.
+  add("a1", "archive", 3);
+  add("a2", "archive", 63);
+  add("a3", "archive", 63);
+  // Archiving in webmail must not carry the inbox number over.
+  add("m1", "inbox", 903, "news@example.org");
+  assert.equal(archiveAllFromSender(db, user, "news@example.org"), 1);
+  assert.equal(uidOf("m1"), 0);
+
+  for (let i = 0; i < 30; i += 1) add(`t${i}`, "trash", i + 1);
+
+  const server = createImapServer({ secure: false, tls: null });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const out = await imapCommands((server.address() as net.AddressInfo).port, [
+      'LOGIN "ann@example.com" "SecretPass123!"',
+      "SELECT Archive",
+      "SELECT Trash",
+      "FETCH 1:* (RFC822.SIZE BODY.PEEK[1])",
+    ]);
+    const got = [...out.matchAll(/\r\nbody t(\d+)/g)].map((m) => Number(m[1]));
+    assert.deepEqual(got, Array.from({ length: 30 }, (_, i) => i));
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+
+  const uids = ["a1", "a2", "a3", "m1"].map(uidOf);
+  assert.equal(new Set(uids).size, 4);
+  assert.equal(uids[0], 3);
+  assert.ok(uids.slice(2).every((uid) => uid >= 63) && uids[3] > 63, String(uids));
+  assert.ok(ensureMailbox(db, user, "archive").next_uid > Math.max(...uids));
+});

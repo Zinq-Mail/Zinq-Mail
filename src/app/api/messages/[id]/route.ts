@@ -292,7 +292,10 @@ export async function PATCH(
     );
   }
   if (folder) {
-    db.prepare("UPDATE messages SET folder = ? WHERE id = ?").run(folder, id);
+    // imap_uid 0: mail apps get a fresh number for it in the new folder.
+    db.prepare(
+      "UPDATE messages SET folder = ?, imap_uid = CASE WHEN folder = ? THEN imap_uid ELSE 0 END WHERE id = ?"
+    ).run(folder, folder, id);
     // Moving a message by hand answers the Screener for that message.
     ensureScreenerTables(db);
     db.prepare("DELETE FROM screener_pending WHERE message_id = ?").run(id);
@@ -305,7 +308,7 @@ export async function PATCH(
   if (snoozedUntil !== undefined) {
     if (snoozedUntil === null || snoozedUntil === "") {
       db.prepare(
-        "UPDATE messages SET folder = 'inbox', snoozed_until = '' WHERE id = ?"
+        "UPDATE messages SET folder = 'inbox', snoozed_until = '', imap_uid = CASE WHEN folder = 'inbox' THEN imap_uid ELSE 0 END WHERE id = ?"
       ).run(id);
     } else {
       const dt = new Date(snoozedUntil);
@@ -313,7 +316,7 @@ export async function PATCH(
         return NextResponse.json({ error: tErr("invalidSnoozeDate") }, { status: 400 });
       }
       db.prepare(
-        "UPDATE messages SET folder = 'snoozed', snoozed_until = ? WHERE id = ?"
+        "UPDATE messages SET folder = 'snoozed', snoozed_until = ?, imap_uid = 0 WHERE id = ?"
       ).run(dt.toISOString(), id);
     }
   }
