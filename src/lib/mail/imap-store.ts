@@ -345,7 +345,10 @@ export async function getRawMessageBuffer(
     }
   }
 
+  // Mail apps load a message in pieces, so every build must give the same bytes.
+  const stableId = crypto.createHash("sha256").update(msg.id).digest("hex").slice(0, 32);
   const composer = new MailComposer({
+    baseBoundary: stableId.slice(0, 16),
     from: msg.from_name
       ? `"${msg.from_name.replace(/"/g, '\\"')}" <${msg.from_email}>`
       : msg.from_email,
@@ -358,7 +361,7 @@ export async function getRawMessageBuffer(
       (msg.html_body && clean
         ? rewriteEmailHtmlForPrivacy(msg.html_body, { blockTrackers: true, proxyImages: false }).html
         : msg.html_body) || undefined,
-    messageId: msg.message_id_header || `<${crypto.randomUUID()}@zinq.local>`,
+    messageId: msg.message_id_header || `<${stableId}@zinq.local>`,
     inReplyTo: msg.in_reply_to || undefined,
     date: messageDate(msg),
     attachments: mailAttachments,

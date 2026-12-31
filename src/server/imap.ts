@@ -16,11 +16,20 @@ import {
   getRawMessageBuffer,
   IMAP_FOLDERS,
   mailEvents,
+  messageDate,
   normalizeImapFolder,
   notifyMailboxChange,
   type ImapFolderDef,
   type StoredMessageRow,
 } from "../lib/mail/imap-store";
+import {
+  findBodyStart,
+  findMimeSection,
+  formatBodyStructure,
+  imapString,
+  parseMimeStructure,
+  type MimeEntity,
+} from "../lib/mail/mime-structure";
 import { ByteQueue } from "../lib/mail/byte-queue";
 import { addStorageUsage } from "../lib/mail/routing";
 import { permanentlyDeleteMessage } from "../lib/mail/message-cleanup";
@@ -77,6 +86,11 @@ function formatImapDate(isoOrDate: string | Date): string {
   return `${day}-${mon}-${yr} ${hh}:${mm}:${ss} +0000`;
 }
 
+/** ENVELOPE dates look like an email's Date line, not like INTERNALDATE. */
+function formatEnvelopeDate(msg: StoredMessageRow): string {
+  return messageDate(msg).toUTCString().replace("GMT", "+0000");
+}
+
 function messageFlags(msg: StoredMessageRow): string[] {
   const flags: string[] = [];
   if (msg.is_read) flags.push("\\Seen");
@@ -130,7 +144,7 @@ function parseSequenceSet(
 }
 
 function quoteImapString(s: string): string {
-  return `"${(s || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+  return imapString(s || "");
 }
 
 function formatAddressTuple(email: string, name = ""): string {
@@ -202,22 +216,10 @@ function tokenizeImapArgs(input: string): string[] {
   return tokens;
 }
 
+/** The header block ends with its blank line, so headers + body is the whole message. */
 function splitHeadersAndBody(raw: Buffer): { headers: Buffer; body: Buffer } {
-  const idxCrlf = raw.indexOf("\r\n\r\n");
-  if (idxCrlf !== -1) {
-    return {
-      headers: raw.subarray(0, idxCrlf + 2),
-      body: raw.subarray(idxCrlf + 4),
-    };
-  }
-  const idxLf = raw.indexOf("\n\n");
-  if (idxLf !== -1) {
-    return {
-      headers: raw.subarray(0, idxLf + 1),
-      body: raw.subarray(idxLf + 2),
-    };
-  }
-  return { headers: raw, body: Buffer.alloc(0) };
+  const bodyStart = findBodyStart(raw);
+  return { headers: raw.subarray(0, bodyStart), body: raw.subarray(bodyStart) };
 }
 
 function filterHeaderFields(
@@ -1102,6 +1104,8 @@ class ImapSession {
       const needsRaw = items.some((i) => {
         const u = i.toUpperCase();
         return (
+          u === "BODY" ||
+          u === "BODYSTRUCTURE" ||
           u === "RFC822" ||
           u === "RFC822.SIZE" ||
           u === "RFC822.HEADER" ||
@@ -1112,6 +1116,8 @@ class ImapSession {
       });
 
       const raw = needsRaw ? await getRawMessageBuffer(db, blob, msg) : Buffer.alloc(0);
+      let parsed: MimeEntity | null = null;
+      const structure = () => (parsed ??= parseMimeStructure(raw));
 
       for (const item of items) {
         const upper = item.toUpperCase();
@@ -1126,7 +1132,7 @@ class ImapSession {
         } else if (upper === "ENVELOPE") {
           parts.push(`ENVELOPE ${this.buildEnvelope(msg)}`);
         } else if (upper === "BODY" || upper === "BODYSTRUCTURE") {
-          parts.push(`${upper} ("TEXT" "PLAIN" ("CHARSET" "UTF-8") NIL NIL "7BIT" ${Buffer.byteLength(msg.text_body || "", "utf8")} 1)`);
+          parts.push(`${upper} ${formatBodyStructure(raw, structure(), upper === "BODYSTRUCTURE")}`);
         } else if (upper === "RFC822") {
           if (!this.readOnly) markSeen = true;
           literalParts.push({ prefix: "RFC822", data: raw });
@@ -1140,8 +1146,9 @@ class ImapSession {
         } else if (upper.startsWith("BODY[") || upper.startsWith("BODY.PEEK[")) {
           const isPeek = upper.startsWith("BODY.PEEK[");
           if (!isPeek && !this.readOnly) markSeen = true;
-          const { sectionLabel, data } = this.extractBodySection(item, raw);
-          literalParts.push({ prefix: sectionLabel, data });
+          const { sectionLabel, data } = this.extractBodySection(item, raw, structure);
+          if (data) literalParts.push({ prefix: sectionLabel, data });
+          else parts.push(`${sectionLabel} NIL`);
         }
       }
 
@@ -1207,40 +1214,41 @@ class ImapSession {
 
   private extractBodySection(
     item: string,
-    raw: Buffer
-  ): { sectionLabel: string; data: Buffer } {
+    raw: Buffer,
+    structure: () => MimeEntity
+  ): { sectionLabel: string; data: Buffer | null } {
     const openIdx = item.indexOf("[");
     const closeIdx = item.indexOf("]", openIdx);
     const section = item.slice(openIdx + 1, closeIdx).trim();
     const partialMatch = item.slice(closeIdx + 1).match(/^<(\d+)\.(\d+)>$/);
 
-    const { headers, body } = splitHeadersAndBody(raw);
-    let data: Buffer;
-    const secUpper = section.toUpperCase();
+    // "1.2.HEADER" is about one part; "HEADER" and "" are about the whole message.
+    const numbered = /^\d/.test(section);
+    const found = numbered
+      ? findMimeSection(raw, structure(), section)
+      : { ...splitHeadersAndBody(raw), rest: section };
+    const wanted = found?.rest.toUpperCase() ?? "";
+    let data: Buffer | null = null;
 
-    if (secUpper === "") {
-      data = raw;
-    } else if (secUpper === "HEADER") {
-      data = headers;
-    } else if (secUpper === "TEXT" || secUpper === "1") {
-      data = body;
-    } else if (secUpper.startsWith("HEADER.FIELDS.NOT")) {
-      const m = section.match(/\(([^)]*)\)/);
+    if (!found) {
+      data = null;
+    } else if (wanted === "") {
+      data = numbered ? found.body : raw;
+    } else if (wanted === "HEADER" || (numbered && wanted === "MIME")) {
+      data = found.headers;
+    } else if (wanted === "TEXT") {
+      data = found.body;
+    } else if (wanted.startsWith("HEADER.FIELDS")) {
+      const m = found.rest.match(/\(([^)]*)\)/);
       const fields = m ? m[1].split(/\s+/).filter(Boolean) : [];
-      data = filterHeaderFields(headers, fields, true);
-    } else if (secUpper.startsWith("HEADER.FIELDS")) {
-      const m = section.match(/\(([^)]*)\)/);
-      const fields = m ? m[1].split(/\s+/).filter(Boolean) : [];
-      data = filterHeaderFields(headers, fields, false);
-    } else {
-      data = raw;
+      data = filterHeaderFields(found.headers, fields, wanted.startsWith("HEADER.FIELDS.NOT"));
     }
 
     let label = `BODY[${section}]`;
     if (partialMatch) {
       const offset = Number(partialMatch[1]);
       const length = Number(partialMatch[2]);
-      data = data.subarray(offset, offset + length);
+      data = data && data.subarray(offset, offset + length);
       label = `BODY[${section}]<${offset}>`;
     }
 
@@ -1248,7 +1256,7 @@ class ImapSession {
   }
 
   private buildEnvelope(msg: StoredMessageRow): string {
-    const date = quoteImapString(formatImapDate(msg.created_at));
+    const date = quoteImapString(formatEnvelopeDate(msg));
     const subject = quoteImapString(msg.subject || "(No subject)");
     const from = `(${formatAddressTuple(msg.from_email, msg.from_name)})`;
     const to = formatAddressList(msg.to_emails);
