@@ -1900,6 +1900,7 @@
     "settings.backupCodesFileHeading": "Zinq Mail backup codes",
     "settings.backupCodesFileNote": "Keep these somewhere safe. Each code works once, if you can't use your authenticator app.",
     "settingsNav.account": "Account",
+    "settingsNav.plan": "Plan & billing",
     "settingsNav.appearance": "Appearance",
     "settingsNav.notifications": "Notifications",
     "settingsNav.shortcuts": "Keyboard shortcuts",
