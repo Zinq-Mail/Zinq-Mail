@@ -11,6 +11,7 @@ import {
   ArrowLeft,
   AtSign,
   Check,
+  CreditCard,
   Ban,
   Bell,
   ChevronRight,
@@ -39,6 +40,7 @@ import {
   type UserPreferences,
 } from "@/lib/settings/preferences";
 import { SectionAccount } from "@/components/settings/SectionAccount";
+import { SectionPersonalPlan } from "@/components/settings/SectionPersonalPlan";
 import { SectionMailLayout } from "@/components/settings/SectionMailLayout";
 import { SectionComposeReply } from "@/components/settings/SectionComposeReply";
 import { SectionAddresses } from "@/components/settings/SectionAddresses";
@@ -61,6 +63,7 @@ import { sendRequest } from "@/lib/client-request";
 
 type SectionId =
   | "account"
+  | "plan"
   | "layout"
   | "compose"
   | "addresses"
@@ -105,6 +108,7 @@ const GROUP_KEYS: Record<SectionGroup, string> = {
 
 const SECTIONS: SectionDef[] = [
   { id: "account", label: "Account", group: "General", keywords: "name avatar timezone language date time plan storage", icon: User },
+  { id: "plan", label: "Plan & billing", group: "General", keywords: "plan billing upgrade payment subscription personal free annual yearly 24 invoices card cancel renew storage reactivate", icon: CreditCard },
   { id: "appearance", label: "Appearance", group: "General", keywords: "theme dark mode accent cream motion animation reduced movement", icon: Palette },
   { id: "notifications", label: "Notifications", group: "General", keywords: "desktop sound digest important", icon: Bell },
   { id: "shortcuts", label: "Keyboard shortcuts", group: "General", keywords: "keys hotkeys navigation", icon: Keyboard },
@@ -393,13 +397,14 @@ function SettingsPageInner() {
   }
 
   const filteredSections = useMemo(() => {
+    const visible = SECTIONS.filter((s) => s.id !== "plan" || individualTier !== null);
     const words = searchQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    if (words.length === 0) return SECTIONS;
-    return SECTIONS.filter((s) => {
+    if (words.length === 0) return visible;
+    return visible.filter((s) => {
       const haystack = `${s.label} ${tNav(s.id)} ${s.keywords}`.toLowerCase();
       return words.every((word) => haystack.includes(word));
     });
-  }, [searchQuery]);
+  }, [searchQuery, individualTier, tNav]);
 
   if (loading) {
     return (
@@ -622,6 +627,12 @@ function SettingsPageInner() {
               onProfileChange={updateDraftProfile}
               prefs={draftPrefs}
               onPrefsChange={updateDraftPrefs}
+            />
+          )}
+          {activeSection === "plan" && individualTier !== null && (
+            <SectionPersonalPlan
+              storageUsedBytes={user.storage_used_bytes}
+              storageQuotaBytes={user.storage_quota_bytes}
             />
           )}
           {activeSection === "layout" && (

@@ -3912,14 +3912,14 @@ export function WebmailApp({
 
             {individualTier === "free" && (
               <Link
-                href="/settings?tab=addresses"
+                href="/settings?tab=plan"
                 className="block p-2 rounded-lg border border-[var(--env-sidebar-border)] text-[12px] text-[var(--env-sidebar-muted)] hover:bg-[var(--env-row-hover)] transition"
               >
                 {t.rich("upgradeToPersonalOffer", { b: (chunks) => <span className="font-semibold text-[var(--env-sidebar-fg)]">{chunks}</span> })}</Link>
             )}
             {individualTier === "personal" && (
               <Link
-                href="/settings?tab=addresses"
+                href="/settings?tab=plan"
                 className="block p-2 rounded-lg border border-[var(--env-sidebar-border)] text-[12px] text-[var(--env-sidebar-muted)] hover:bg-[var(--env-row-hover)] transition"
               >{t("useYourOwnDomainFor")}</Link>
             )}

@@ -282,7 +282,7 @@ export function AccountMenu({
                     {planLabel || (edition === "free" ? t("freePlan") : t("businessPlan"))}
                   </span>
                   {individualTier ? (
-                    <Link href="/settings?tab=addresses" data-menu-item onClick={followToSettings} className={`${PILL} px-3.5`}>
+                    <Link href="/settings?tab=plan" data-menu-item onClick={followToSettings} className={`${PILL} px-3.5`}>
                       {individualTier === "free" ? t("upgradePlan") : t("useYourOwnDomain")}
                     </Link>
                   ) : isOwner && onOpenBilling ? (

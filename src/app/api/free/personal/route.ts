@@ -3,6 +3,7 @@ import { getSessionUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { createCreemPortalLink, createPersonalCheckout, getPersonalProductId } from "@/lib/cloud/creem";
 import {
+  applyIndividualTier,
   getIndividualTier,
   getPersonalPlan,
   listPersonalAliases,
@@ -22,13 +23,19 @@ export async function GET() {
   const tier = getIndividualTier(db, user);
   if (!tier) return NextResponse.json({ tier: null });
   const plan = getPersonalPlan(db, user.id);
+  // Heal accounts that were downgraded immediately by the older cancel bug while still in their paid period.
+  if (tier === "personal" && user.storage_quota_bytes !== TIER_LIMITS.personal.storageBytes) {
+    applyIndividualTier(db, user.id, "personal");
+  }
+  const cancelAtPeriodEnd = Boolean(plan?.cancel_at_period_end || (tier === "personal" && plan?.status === "canceled"));
   return NextResponse.json({
     tier,
+    status: plan?.status ?? "inactive",
     priceMonthlyUsd: PERSONAL_PRICE_MONTHLY_USD,
     priceYearlyUsd: PERSONAL_PRICE_YEARLY_USD,
     limits: TIER_LIMITS,
     periodEnd: plan?.current_period_end ?? null,
-    cancelAtPeriodEnd: Boolean(plan?.cancel_at_period_end),
+    cancelAtPeriodEnd,
     canManage: Boolean(plan?.creem_customer_id),
     aliases: listPersonalAliases(db, user.email),
     checkoutReady: Boolean(process.env.CREEM_API_KEY && getPersonalProductId()),
@@ -54,7 +61,8 @@ export async function POST(req: NextRequest) {
       }
       return NextResponse.json({ url: await createCreemPortalLink(plan.creem_customer_id) });
     }
-    if (tier === "personal") {
+    const existingPlan = getPersonalPlan(db, user.id);
+    if (tier === "personal" && existingPlan?.status !== "canceled" && !existingPlan?.cancel_at_period_end) {
       return NextResponse.json({ error: tErr("youAlreadyHaveZinqPersonal") }, { status: 409 });
     }
     const origin = req.headers.get("origin") || new URL(req.url).origin;
