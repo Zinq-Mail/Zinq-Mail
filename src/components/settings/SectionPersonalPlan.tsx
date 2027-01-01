@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Building2, Check } from "lucide-react";
+import { Building2, Check, Minus } from "lucide-react";
 import {
   Notice,
   SectionHeader,
@@ -103,25 +103,26 @@ export function SectionPersonalPlan({
   }
 
   const yearlyUsd = info?.priceYearlyUsd ?? 24;
+  const monthlyEquivalent = (yearlyUsd / 12).toFixed(yearlyUsd % 12 === 0 ? 0 : 2);
   const pct = storageQuotaBytes > 0 ? Math.min(100, Math.round((storageUsedBytes / storageQuotaBytes) * 100)) : 0;
 
   return (
     <div className="space-y-5">
       <SectionHeader
         title="Plan & billing"
-        description="Your personal plan, storage, and options to upgrade."
+        description="Manage your plan, storage, and billing details."
       />
 
       <SettingCard
-        title="Current plan"
-        description="Your mailbox storage and active tier."
+        title="Your plan"
+        description="Active subscription and mailbox storage."
       >
         <SettingRow label="Plan">
           {loading ? (
             <div className="h-6 w-24 rounded-full bg-[var(--env-row-hover)] animate-pulse" />
           ) : (
             <StatusPill tone={info?.tier === "personal" ? "ok" : "neutral"}>
-              {info?.tier === "personal" ? "Personal plan" : "Free plan"}
+              {info?.tier === "personal" ? `Personal ($${yearlyUsd}/year)` : "Free plan"}
             </StatusPill>
           )}
         </SettingRow>
@@ -153,28 +154,65 @@ export function SectionPersonalPlan({
 
       {!loading && info?.tier === "free" && (
         <SettingCard
-          title={`Zinq Personal, $${yearlyUsd}/year`}
-          description="Annual billing only. Keep your same inbox, mail, contacts, and password."
+          title="Choose your plan"
+          description="Upgrade in seconds. Your address, messages, contacts, and password stay the same."
         >
-          <div className="py-3 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl bg-[var(--sl-muted,var(--env-row-hover))] p-4 space-y-2.5">
-              <div className="flex items-baseline justify-between gap-2">
-                <h3 className="text-sm font-semibold text-[var(--env-text)]">Free</h3>
-                <span className="text-sm font-medium text-[var(--env-muted)]">$0</span>
+          <div className="py-4 grid gap-4 sm:grid-cols-2 items-stretch">
+            <div className="flex flex-col rounded-2xl bg-[var(--sl-muted,var(--env-row-hover))] p-5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-[15px] font-semibold text-[var(--env-text)]">Free</h3>
+                <StatusPill>Current plan</StatusPill>
               </div>
-              <ul className="space-y-1.5 text-[13px] text-[var(--env-muted)]">
-                <li>1 GB mailbox storage</li>
-                <li>10 MB attachment limit</li>
-                <li>1 working address</li>
-                <li>Sent with Zinq Mail footer</li>
+              <div className="mt-3 flex items-baseline gap-1">
+                <span className="text-3xl font-semibold tracking-tight tabular-nums text-[var(--env-text)]">$0</span>
+                <span className="text-[13px] text-[var(--env-muted)]">/year</span>
+              </div>
+              <p className="mt-1 text-[13px] text-[var(--env-muted)]">Everyday personal email.</p>
+
+              <ul className="mt-5 space-y-2.5 text-[13px] text-[var(--env-muted)] flex-1">
+                <li className="flex items-start gap-2">
+                  <Check className="mt-0.5 size-4 shrink-0 text-[var(--env-muted)]" strokeWidth={2} />
+                  <span>1 GB mailbox storage</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="mt-0.5 size-4 shrink-0 text-[var(--env-muted)]" strokeWidth={2} />
+                  <span>10 MB attachment limit</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="mt-0.5 size-4 shrink-0 text-[var(--env-muted)]" strokeWidth={2} />
+                  <span>1 working address</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Minus className="mt-0.5 size-4 shrink-0 opacity-60" strokeWidth={2} />
+                  <span>Sent with Zinq Mail footer</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Minus className="mt-0.5 size-4 shrink-0 opacity-60" strokeWidth={2} />
+                  <span>No extra aliases or throwaway addresses</span>
+                </li>
               </ul>
-            </div>
-            <div className="rounded-2xl bg-[var(--sl-muted,var(--env-row-hover))] p-4 space-y-2.5 ring-1 ring-[var(--env-card-border)]">
-              <div className="flex items-baseline justify-between gap-2">
-                <h3 className="text-sm font-semibold text-[var(--env-text)]">Personal</h3>
-                <span className="text-sm font-semibold text-[var(--env-text)]">${yearlyUsd}/year</span>
+
+              <div className="mt-6">
+                <span className={buttonClass("secondary", "md", "w-full justify-center opacity-70 pointer-events-none")}>
+                  Current plan
+                </span>
               </div>
-              <ul className="space-y-1.5 text-[13px] text-[var(--env-text)]">
+            </div>
+
+            <div className="flex flex-col rounded-2xl bg-[var(--env-card-bg)] p-5 ring-1 ring-[var(--env-card-border)] shadow-[var(--sl-shadow-soft)]">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-[15px] font-semibold text-[var(--env-text)]">Personal</h3>
+                <span className="text-[12px] font-medium text-[var(--env-muted)]">Annual plan</span>
+              </div>
+              <div className="mt-3 flex items-baseline gap-1">
+                <span className="text-3xl font-semibold tracking-tight tabular-nums text-[var(--env-text)]">${yearlyUsd}</span>
+                <span className="text-[13px] text-[var(--env-muted)]">/year</span>
+              </div>
+              <p className="mt-1 text-[13px] text-[var(--env-muted)]">
+                ${monthlyEquivalent}/month, billed annually.
+              </p>
+
+              <ul className="mt-5 space-y-2.5 text-[13px] text-[var(--env-text)] flex-1">
                 {[
                   "10 GB mailbox storage",
                   "25 MB attachment limit",
@@ -183,45 +221,47 @@ export function SectionPersonalPlan({
                   "Throwaway addresses & booking page",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2">
-                    <Check className="mt-0.5 size-3.5 shrink-0 text-[var(--sl-success)]" strokeWidth={2.25} />
+                    <Check className="mt-0.5 size-4 shrink-0 text-[var(--sl-success)]" strokeWidth={2.25} />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
+
+              <div className="mt-6">
+                <button
+                  type="button"
+                  disabled={busy || !info.checkoutReady}
+                  onClick={() => void personalAction("checkout")}
+                  className={buttonClass("primary", "md", "w-full justify-center")}
+                >
+                  {busy
+                    ? "Opening checkout..."
+                    : info.checkoutReady
+                      ? `Upgrade to Personal`
+                      : "Coming soon"}
+                </button>
+              </div>
             </div>
           </div>
-          <div className="py-3 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              disabled={busy || !info.checkoutReady}
-              onClick={() => void personalAction("checkout")}
-              className={buttonClass("primary")}
-            >
-              {busy
-                ? "Opening..."
-                : info.checkoutReady
-                  ? `Upgrade to Personal ($${yearlyUsd}/year)`
-                  : "Coming soon"}
-            </button>
-            <span className="text-[13px] text-[var(--env-muted)]">
-              Billed annually. Payments are not refunded; you keep access until the end of the year if you cancel.
-            </span>
-            {error && <Notice tone="err" className="w-full">{error}</Notice>}
-          </div>
+
+          {error && <div className="pb-2"><Notice tone="err">{error}</Notice></div>}
+          <p className="pb-3 text-[13px] text-[var(--env-muted)]">
+            Cancel anytime from your billing portal. Payments are not refunded; your Personal features stay active until the end of your billing year.
+          </p>
         </SettingCard>
       )}
 
       {!loading && info?.tier === "personal" && (
         <SettingCard
-          title="Your Personal plan"
-          description={`$${yearlyUsd}/year. Your storage, attachment, and alias limits are active.`}
+          title="Subscription & invoices"
+          description={`Zinq Personal at $${yearlyUsd}/year ($${monthlyEquivalent}/month billed annually).`}
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
             <div>
               <StatusPill tone="ok">Active</StatusPill>
               {info.periodEnd && (
                 <p className="mt-2 text-[13px] text-[var(--env-muted)]">
-                  {info.cancelAtPeriodEnd ? "Ends" : "Renews"} on {info.periodEnd.slice(0, 10)}
+                  {info.cancelAtPeriodEnd ? "Access ends" : "Renews"} on {info.periodEnd.slice(0, 10)}
                 </p>
               )}
             </div>
@@ -246,8 +286,8 @@ export function SectionPersonalPlan({
       )}
 
       <SettingCard
-        title="Use your own domain"
-        description="Start an organization to add a custom domain, team mailboxes, and business plans."
+        title="Need your own domain or team mailboxes?"
+        description="Start an organization to connect a custom domain and choose a business plan."
       >
         <form onSubmit={createOrg} className="py-3 flex flex-wrap items-center gap-2">
           <input

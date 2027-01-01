@@ -224,23 +224,14 @@ export function SectionAddresses({
       )}
 
       {personal?.tier === "free" && !upgradeRequested && (
-        <SettingCard
-          title={t("zinqPersonalPricemonthlyusdMonth", { priceMonthlyUsd: personal.priceYearlyUsd ?? 24 })}
-          description={t("bothAddressesInOneInbox")}
-        >
-          <div className="py-3 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              disabled={personalBusy || !personal.checkoutReady}
-              onClick={() => void personalAction("checkout")}
-              className={buttonClass("primary")}
-            >
-              {personalBusy ? t("opening") : personal.checkoutReady ? t("upgradeToPersonal") : t("comingSoon")}
-            </button>
-            {personalError && <Notice tone="err" className="w-full">{personalError}</Notice>}
-            <div className="w-full text-[13px] text-[var(--env-muted)]">{t("paymentsAreNotRefundedYou")}</div>
+        <div className="rounded-2xl bg-[var(--sl-muted,var(--env-row-hover))] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-[13px] text-[var(--env-muted)] min-w-0 flex-1 basis-[14rem]">
+            Want both free domains and 5 extra aliases? Upgrade to Zinq Personal for ${personal.priceYearlyUsd ?? 24}/year.
           </div>
-        </SettingCard>
+          <Link href="/settings?tab=plan" className={buttonClass("secondary", "sm", "shrink-0")}>
+            View plans
+          </Link>
+        </div>
       )}
 
       {personal?.tier === "personal" && (
