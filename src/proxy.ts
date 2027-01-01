@@ -247,6 +247,21 @@ async function route(req: NextRequest): Promise<NextResponse> {
     });
   }
 
+  // Outlook / Autodiscover v2 requests use mixed casing (e.g. /Autodiscover/Autodiscover.xml)
+  // and Next.js routes are case-sensitive. Rewrite internally so POST bodies and 200 responses
+  // are preserved without a redirect.
+  const lowerPath = pathname.toLowerCase();
+  if (lowerPath === "/autodiscover/autodiscover.xml" && pathname !== "/autodiscover/autodiscover.xml") {
+    const url = req.nextUrl.clone();
+    url.pathname = "/autodiscover/autodiscover.xml";
+    return NextResponse.rewrite(url);
+  }
+  if (lowerPath === "/autodiscover/autodiscover.json" && pathname !== "/autodiscover/autodiscover.json") {
+    const url = req.nextUrl.clone();
+    url.pathname = "/autodiscover/autodiscover.json";
+    return NextResponse.rewrite(url);
+  }
+
   return NextResponse.next();
 }
 

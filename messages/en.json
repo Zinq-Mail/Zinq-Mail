@@ -1140,7 +1140,7 @@
     "scanTheCodeWithYour": "Scan the code with your phone's camera and install the profile it opens. On this computer, download it instead.",
     "downloadSetupProfile": "Download setup profile",
     "setUpByHand": "Set up by hand",
-    "mostAppsFindTheseOn": "Most apps find these on their own from your email address. If yours asks, use these.",
+    "mostAppsFindTheseOn": "Most apps find these on their own from your email address. If yours asks (or if Outlook mobile pre-fills imap.zinqmail.com and smtp.zinqmail.com, which also work for Zinq domains), use these.",
     "server": "Server",
     "port": "Port",
     "username": "Username",

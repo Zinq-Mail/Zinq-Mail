@@ -23,6 +23,7 @@ import {
 } from "../src/lib/mail/mail-auth";
 import {
   buildAppleMobileConfig,
+  buildOutlookAutodiscoverJson,
   buildOutlookAutodiscoverXml,
   buildThunderbirdAutoconfigXml,
   resolveMailClientConfig,
@@ -342,6 +343,16 @@ test("Phase 2: Autoconfig, Autodiscover, and Apple .mobileconfig generation", ()
   assert.match(outlook, /<Type>IMAP<\/Type>/);
   assert.match(outlook, /<Type>SMTP<\/Type>/);
   assert.match(outlook, /Alice &lt;Test&gt;/);
+
+  const outlookV1 = buildOutlookAutodiscoverJson(cfg, "AutodiscoverV1");
+  assert.deepEqual(outlookV1, {
+    Protocol: "AutodiscoverV1",
+    Url: "https://mail.example.com/autodiscover/autodiscover.xml",
+  });
+  const outlookImap = buildOutlookAutodiscoverJson(cfg, "imap");
+  assert.equal(outlookImap?.Protocol, "IMAP");
+  assert.equal(outlookImap?.Url, "imap://mail.example.com:993");
+  assert.equal(buildOutlookAutodiscoverJson(cfg, "ActiveSync"), null);
 
   const mobile = buildAppleMobileConfig(cfg);
   assert.match(mobile, /com\.apple\.mail\.managed/);

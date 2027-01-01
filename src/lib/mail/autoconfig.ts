@@ -144,6 +144,44 @@ export function buildOutlookAutodiscoverXml(cfg: MailClientConfig): string {
 }
 
 /**
+ * Microsoft Outlook Autodiscover v2 JSON.
+ * Supports AutodiscoverV1 (pointing to our POX XML on mailHost) and IMAP.
+ * Unsupported Exchange protocols (ActiveSync, EWS, REST) return null so the
+ * caller responds with InvalidProtocol and Outlook falls back cleanly.
+ */
+export function buildOutlookAutodiscoverJson(
+  cfg: MailClientConfig,
+  protocol?: string,
+): Record<string, unknown> | null {
+  const proto = (protocol || "AutodiscoverV1").trim().toLowerCase();
+  if (proto === "autodiscoverv1") {
+    return {
+      Protocol: "AutodiscoverV1",
+      Url: `https://${cfg.mailHost}/autodiscover/autodiscover.xml`,
+    };
+  }
+  if (proto === "imap") {
+    return {
+      Protocol: "IMAP",
+      Url: `imap://${cfg.mailHost}:${cfg.imapsPort}`,
+      Imap: {
+        Hostname: cfg.mailHost,
+        Port: cfg.imapsPort,
+        Encryption: "SSL",
+        Username: cfg.email,
+      },
+      Smtp: {
+        Hostname: cfg.mailHost,
+        Port: cfg.smtpPort,
+        Encryption: "STARTTLS",
+        Username: cfg.email,
+      },
+    };
+  }
+  return null;
+}
+
+/**
  * Apple iOS / macOS .mobileconfig profile for Apple Mail.
  */
 export function buildAppleMobileConfig(cfg: MailClientConfig): string {

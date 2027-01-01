@@ -62,7 +62,11 @@ const OPEN_PREFIXES = [
 ];
 
 export function isOpenPath(pathname: string): boolean {
-  return OPEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(p));
+  const lower = pathname.toLowerCase();
+  return OPEN_PREFIXES.some((p) => {
+    const lp = p.toLowerCase();
+    return lower === lp || lower.startsWith(lp);
+  });
 }
 
 /** Only allow a same-site path as the place to go back to after the gate. */
