@@ -17,6 +17,7 @@ import { sendRequest } from "@/lib/client-request";
 
 interface PersonalPlanInfo {
   tier: "free" | "personal";
+  status?: string;
   priceYearlyUsd?: number;
   priceMonthlyUsd: number;
   periodEnd: string | null;
@@ -121,8 +122,12 @@ export function SectionPersonalPlan({
           {loading ? (
             <div className="h-6 w-24 rounded-full bg-[var(--env-row-hover)] animate-pulse" />
           ) : (
-            <StatusPill tone={info?.tier === "personal" ? "ok" : "neutral"}>
-              {info?.tier === "personal" ? `Personal ($${yearlyUsd}/year)` : "Free plan"}
+            <StatusPill tone={info?.tier === "personal" ? (info.cancelAtPeriodEnd ? "warn" : "ok") : "neutral"}>
+              {info?.tier === "personal"
+                ? info.cancelAtPeriodEnd
+                  ? `Personal (cancels ${info.periodEnd?.slice(0, 10) || "soon"})`
+                  : `Personal ($${yearlyUsd}/year)`
+                : "Free plan"}
             </StatusPill>
           )}
         </SettingRow>
@@ -258,14 +263,28 @@ export function SectionPersonalPlan({
         >
           <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
             <div>
-              <StatusPill tone="ok">Active</StatusPill>
+              <StatusPill tone={info.cancelAtPeriodEnd ? "warn" : "ok"}>
+                {info.cancelAtPeriodEnd ? "Cancelled · grace period" : "Active"}
+              </StatusPill>
               {info.periodEnd && (
                 <p className="mt-2 text-[13px] text-[var(--env-muted)]">
-                  {info.cancelAtPeriodEnd ? "Access ends" : "Renews"} on {info.periodEnd.slice(0, 10)}
+                  {info.cancelAtPeriodEnd
+                    ? `You keep Personal access until ${info.periodEnd.slice(0, 10)}. Reactivate anytime before then to keep it going.`
+                    : `Renews on ${info.periodEnd.slice(0, 10)}`}
                 </p>
               )}
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              {info.cancelAtPeriodEnd && (info.status === "canceled" ? info.checkoutReady : info.canManage) && (
+                <button
+                  type="button"
+                  onClick={() => void personalAction(info.status === "canceled" ? "checkout" : "portal")}
+                  disabled={busy}
+                  className={buttonClass("primary", "sm")}
+                >
+                  {busy ? "Opening..." : "Reactivate plan"}
+                </button>
+              )}
               <Link href="/settings?tab=addresses" className={buttonClass("secondary", "sm")}>
                 Manage aliases ({info.aliases.length}/5)
               </Link>
