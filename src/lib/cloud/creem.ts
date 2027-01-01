@@ -456,8 +456,16 @@ export function handleCreemWebhookEvent(
     return { handled: true, eventType, orgId };
   }
 
-  if (eventType === "subscription.canceled" || eventType === "subscription.expired") {
+  if (eventType === "subscription.canceled") {
     db.prepare("UPDATE organisations SET billing_status = 'canceled' WHERE id = ?").run(orgId);
+    saveOrgBilling(db, orgId, { periodEnd, cancelAtPeriodEnd: true, eventType });
+    recordAuditEvent(db, { orgId, action: "billing.creem.canceled", target: orgId, metadata: { eventType, subscriptionId, periodEnd } });
+    markSeen();
+    return { handled: true, eventType, orgId };
+  }
+
+  if (eventType === "subscription.expired") {
+    db.prepare("UPDATE organisations SET billing_status = 'expired' WHERE id = ?").run(orgId);
     saveOrgBilling(db, orgId, { periodEnd, cancelAtPeriodEnd: false, eventType });
     recordAuditEvent(db, { orgId, action: "billing.creem.canceled", target: orgId, metadata: { eventType, subscriptionId } });
     markSeen();
@@ -536,8 +544,17 @@ function handlePersonalEvent(
     savePersonalPlan(db, userId, { status: row?.status === "active" ? "active" : "inactive", periodEnd: ids.periodEnd, cancelAtPeriodEnd: true });
     return { handled: true, userId };
   }
-  if (["subscription.canceled", "subscription.expired", "subscription.unpaid", "subscription.paused"].includes(eventType)) {
-    savePersonalPlan(db, userId, { status: "canceled", periodEnd: ids.periodEnd });
+  if (eventType === "subscription.canceled") {
+    const row = getPersonalPlan(db, userId);
+    savePersonalPlan(db, userId, {
+      status: "canceled",
+      periodEnd: ids.periodEnd ?? row?.current_period_end ?? null,
+      cancelAtPeriodEnd: true,
+    });
+    return { handled: true, userId };
+  }
+  if (["subscription.expired", "subscription.unpaid", "subscription.paused"].includes(eventType)) {
+    savePersonalPlan(db, userId, { status: "inactive", periodEnd: ids.periodEnd, cancelAtPeriodEnd: false });
     return { handled: true, userId };
   }
   if (eventType === "subscription.past_due") {

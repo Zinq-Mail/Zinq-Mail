@@ -102,7 +102,12 @@ export function getIndividualTier(
 ): IndividualTier | null {
   if (user.org_id !== FREE_ORG_ID) return null;
   const row = getPersonalPlan(db, user.id);
-  if (row && row.status === "active" && !periodOver(row.current_period_end)) return "personal";
+  if (!row) return "free";
+  if (row.status === "active" && !periodOver(row.current_period_end)) return "personal";
+  // A cancelled plan stays active until the end of the period already paid for.
+  if (row.status === "canceled" && row.current_period_end && !periodOver(row.current_period_end)) {
+    return "personal";
+  }
   return "free";
 }
 
@@ -203,7 +208,11 @@ export function savePersonalPlan(
       userId
     );
   }
-  applyIndividualTier(db, userId, fields.status === "active" ? "personal" : "free");
+  const effectiveEnd = fields.periodEnd ?? existing?.current_period_end ?? null;
+  const keepPersonal =
+    fields.status === "active" ||
+    (fields.status === "canceled" && Boolean(effectiveEnd) && !periodOver(effectiveEnd));
+  applyIndividualTier(db, userId, keepPersonal ? "personal" : "free");
 }
 
 /** Find the Personal subscriber a Creem event is about, if any. */
@@ -300,15 +309,17 @@ export function addPersonalAlias(
 }
 
 /**
- * Personal given by Zinq staff has no Creem subscription, so
- * no webhook ends them: switch those users back to Free once the date passes.
- * Returns how many were ended.
+ * Personal given by Zinq staff (no Creem subscription) and cancelled Personal
+ * plans whose paid period has now ended: switch those users back to Free once
+ * the date passes. Returns how many were ended.
  */
 export function expireUnpaidPersonalPlans(db: DatabaseSync): number {
   ensurePersonalTable(db);
   const rows = db
     .prepare(
-      "SELECT user_id, current_period_end FROM personal_plans WHERE status = 'active' AND creem_subscription_id IS NULL AND current_period_end IS NOT NULL"
+      `SELECT user_id, current_period_end FROM personal_plans
+       WHERE current_period_end IS NOT NULL
+         AND ((status = 'active' AND creem_subscription_id IS NULL) OR status = 'canceled')`
     )
     .all() as Array<{ user_id: string; current_period_end: string }>;
   let ended = 0;
