@@ -107,6 +107,8 @@
     "deleteEverythingInTrashForever": "Çöp Kutusundaki her şeyi kalıcı olarak sil",
     "deleteEverythingInSpamForever": "Spamdaki her şeyi kalıcı olarak sil",
     "emptyTrash": "Çöp Kutusunu boşalt",
+    "trashEmptiesItself": "Çöp Kutusu'ndaki e-postalar 30 gün sonra kalıcı olarak silinir. Birini saklamak için buradan taşıyın.",
+    "spamEmptiesItself": "Spam'deki e-postalar 30 gün sonra kalıcı olarak silinir. Birini saklamak için buradan taşıyın.",
     "emptySpam": "Spam klasörünü boşalt",
     "summarize": "Özetle",
     "summarizing": "Özetleniyor...",

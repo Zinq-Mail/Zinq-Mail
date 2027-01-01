@@ -875,6 +875,8 @@
     "settings.openInName": "Open in {name}",
     "settings.copyAddress": "Copy address",
     "settings.nameOpensAndAsksYou": "{name} opens and asks you to confirm. The first time it uses Zinq Mail, a sign-in page opens: sign in and choose Allow. Nothing happens? Make sure {name2} is installed and up to date.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?",
     "settings.copyYourZinqMailAddress": "Copy your Zinq Mail address and open Claude's connector settings.",
     "settings.copiedClaudeIsOpening": "Copied, Claude is opening",
     "settings.copyAndOpenClaude": "Copy and open Claude",
@@ -4485,9 +4487,7 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam.",
-    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
-    "settings.usingYourOwnServer": "Self-hosted or custom address?"
+    "quarantine.likelySpam": "It shows many signs of spam."
   },
   "ar": {
     "webmail.newMessage": "New message",
@@ -5365,6 +5365,8 @@
     "settings.openInName": "Open in {name}",
     "settings.copyAddress": "Copy address",
     "settings.nameOpensAndAsksYou": "{name} opens and asks you to confirm. The first time it uses Zinq Mail, a sign-in page opens: sign in and choose Allow. Nothing happens? Make sure {name2} is installed and up to date.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?",
     "settings.copyYourZinqMailAddress": "Copy your Zinq Mail address and open Claude's connector settings.",
     "settings.copiedClaudeIsOpening": "Copied, Claude is opening",
     "settings.copyAndOpenClaude": "Copy and open Claude",
@@ -8975,9 +8977,7 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam.",
-    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
-    "settings.usingYourOwnServer": "Self-hosted or custom address?"
+    "quarantine.likelySpam": "It shows many signs of spam."
   },
   "es": {
     "webmail.newMessage": "New message",
@@ -9855,6 +9855,8 @@
     "settings.openInName": "Open in {name}",
     "settings.copyAddress": "Copy address",
     "settings.nameOpensAndAsksYou": "{name} opens and asks you to confirm. The first time it uses Zinq Mail, a sign-in page opens: sign in and choose Allow. Nothing happens? Make sure {name2} is installed and up to date.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?",
     "settings.copyYourZinqMailAddress": "Copy your Zinq Mail address and open Claude's connector settings.",
     "settings.copiedClaudeIsOpening": "Copied, Claude is opening",
     "settings.copyAndOpenClaude": "Copy and open Claude",
@@ -13465,9 +13467,7 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam.",
-    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
-    "settings.usingYourOwnServer": "Self-hosted or custom address?"
+    "quarantine.likelySpam": "It shows many signs of spam."
   },
   "fr": {
     "webmail.newMessage": "New message",
@@ -14345,6 +14345,8 @@
     "settings.openInName": "Open in {name}",
     "settings.copyAddress": "Copy address",
     "settings.nameOpensAndAsksYou": "{name} opens and asks you to confirm. The first time it uses Zinq Mail, a sign-in page opens: sign in and choose Allow. Nothing happens? Make sure {name2} is installed and up to date.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?",
     "settings.copyYourZinqMailAddress": "Copy your Zinq Mail address and open Claude's connector settings.",
     "settings.copiedClaudeIsOpening": "Copied, Claude is opening",
     "settings.copyAndOpenClaude": "Copy and open Claude",
@@ -17955,9 +17957,7 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam.",
-    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
-    "settings.usingYourOwnServer": "Self-hosted or custom address?"
+    "quarantine.likelySpam": "It shows many signs of spam."
   },
   "pt": {
     "webmail.newMessage": "New message",
@@ -18835,6 +18835,8 @@
     "settings.openInName": "Open in {name}",
     "settings.copyAddress": "Copy address",
     "settings.nameOpensAndAsksYou": "{name} opens and asks you to confirm. The first time it uses Zinq Mail, a sign-in page opens: sign in and choose Allow. Nothing happens? Make sure {name2} is installed and up to date.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?",
     "settings.copyYourZinqMailAddress": "Copy your Zinq Mail address and open Claude's connector settings.",
     "settings.copiedClaudeIsOpening": "Copied, Claude is opening",
     "settings.copyAndOpenClaude": "Copy and open Claude",
@@ -22445,9 +22447,7 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam.",
-    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
-    "settings.usingYourOwnServer": "Self-hosted or custom address?"
+    "quarantine.likelySpam": "It shows many signs of spam."
   },
   "de": {
     "webmail.newMessage": "New message",
@@ -23325,6 +23325,8 @@
     "settings.openInName": "Open in {name}",
     "settings.copyAddress": "Copy address",
     "settings.nameOpensAndAsksYou": "{name} opens and asks you to confirm. The first time it uses Zinq Mail, a sign-in page opens: sign in and choose Allow. Nothing happens? Make sure {name2} is installed and up to date.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?",
     "settings.copyYourZinqMailAddress": "Copy your Zinq Mail address and open Claude's connector settings.",
     "settings.copiedClaudeIsOpening": "Copied, Claude is opening",
     "settings.copyAndOpenClaude": "Copy and open Claude",
@@ -26935,9 +26937,7 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam.",
-    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
-    "settings.usingYourOwnServer": "Self-hosted or custom address?"
+    "quarantine.likelySpam": "It shows many signs of spam."
   },
   "_version": 2,
   "it": {
@@ -27816,6 +27816,8 @@
     "settings.openInName": "Open in {name}",
     "settings.copyAddress": "Copy address",
     "settings.nameOpensAndAsksYou": "{name} opens and asks you to confirm. The first time it uses Zinq Mail, a sign-in page opens: sign in and choose Allow. Nothing happens? Make sure {name2} is installed and up to date.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?",
     "settings.copyYourZinqMailAddress": "Copy your Zinq Mail address and open Claude's connector settings.",
     "settings.copiedClaudeIsOpening": "Copied, Claude is opening",
     "settings.copyAndOpenClaude": "Copy and open Claude",
@@ -31426,9 +31428,7 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam.",
-    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
-    "settings.usingYourOwnServer": "Self-hosted or custom address?"
+    "quarantine.likelySpam": "It shows many signs of spam."
   },
   "hi": {
     "webmail.newMessage": "New message",
@@ -32306,6 +32306,8 @@
     "settings.openInName": "Open in {name}",
     "settings.copyAddress": "Copy address",
     "settings.nameOpensAndAsksYou": "{name} opens and asks you to confirm. The first time it uses Zinq Mail, a sign-in page opens: sign in and choose Allow. Nothing happens? Make sure {name2} is installed and up to date.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?",
     "settings.copyYourZinqMailAddress": "Copy your Zinq Mail address and open Claude's connector settings.",
     "settings.copiedClaudeIsOpening": "Copied, Claude is opening",
     "settings.copyAndOpenClaude": "Copy and open Claude",
@@ -35916,9 +35918,7 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam.",
-    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
-    "settings.usingYourOwnServer": "Self-hosted or custom address?"
+    "quarantine.likelySpam": "It shows many signs of spam."
   },
   "ja": {
     "webmail.newMessage": "New message",
@@ -36794,6 +36794,8 @@
     "settings.openInName": "Open in {name}",
     "settings.copyAddress": "Copy address",
     "settings.nameOpensAndAsksYou": "{name} opens and asks you to confirm. The first time it uses Zinq Mail, a sign-in page opens: sign in and choose Allow. Nothing happens? Make sure {name2} is installed and up to date.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?",
     "settings.copyYourZinqMailAddress": "Copy your Zinq Mail address and open Claude's connector settings.",
     "settings.copiedClaudeIsOpening": "Copied, Claude is opening",
     "settings.copyAndOpenClaude": "Copy and open Claude",
@@ -40404,9 +40406,7 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam.",
-    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
-    "settings.usingYourOwnServer": "Self-hosted or custom address?"
+    "quarantine.likelySpam": "It shows many signs of spam."
   },
   "ko": {
     "webmail.newMessage": "New message",
@@ -41284,6 +41284,8 @@
     "settings.openInName": "Open in {name}",
     "settings.copyAddress": "Copy address",
     "settings.nameOpensAndAsksYou": "{name} opens and asks you to confirm. The first time it uses Zinq Mail, a sign-in page opens: sign in and choose Allow. Nothing happens? Make sure {name2} is installed and up to date.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?",
     "settings.copyYourZinqMailAddress": "Copy your Zinq Mail address and open Claude's connector settings.",
     "settings.copiedClaudeIsOpening": "Copied, Claude is opening",
     "settings.copyAndOpenClaude": "Copy and open Claude",
@@ -44894,9 +44896,7 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam.",
-    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
-    "settings.usingYourOwnServer": "Self-hosted or custom address?"
+    "quarantine.likelySpam": "It shows many signs of spam."
   },
   "ru": {
     "webmail.newMessage": "New message",
@@ -45774,6 +45774,8 @@
     "settings.openInName": "Open in {name}",
     "settings.copyAddress": "Copy address",
     "settings.nameOpensAndAsksYou": "{name} opens and asks you to confirm. The first time it uses Zinq Mail, a sign-in page opens: sign in and choose Allow. Nothing happens? Make sure {name2} is installed and up to date.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?",
     "settings.copyYourZinqMailAddress": "Copy your Zinq Mail address and open Claude's connector settings.",
     "settings.copiedClaudeIsOpening": "Copied, Claude is opening",
     "settings.copyAndOpenClaude": "Copy and open Claude",
@@ -49384,9 +49386,7 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam.",
-    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
-    "settings.usingYourOwnServer": "Self-hosted or custom address?"
+    "quarantine.likelySpam": "It shows many signs of spam."
   },
   "nl": {
     "webmail.newMessage": "New message",
@@ -49496,6 +49496,8 @@
     "webmail.deleteEverythingInTrashForever": "Delete everything in Trash forever",
     "webmail.deleteEverythingInSpamForever": "Delete everything in Spam forever",
     "webmail.emptyTrash": "Empty Trash",
+    "webmail.trashEmptiesItself": "Email in Trash is deleted for good after 30 days. To keep one, move it out.",
+    "webmail.spamEmptiesItself": "Email in Spam is deleted for good after 30 days. To keep one, move it out.",
     "webmail.emptySpam": "Empty Spam",
     "webmail.summarize": "Summarize",
     "webmail.summarizing": "Summarizing...",
@@ -50262,6 +50264,8 @@
     "settings.openInName": "Open in {name}",
     "settings.copyAddress": "Copy address",
     "settings.nameOpensAndAsksYou": "{name} opens and asks you to confirm. The first time it uses Zinq Mail, a sign-in page opens: sign in and choose Allow. Nothing happens? Make sure {name2} is installed and up to date.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?",
     "settings.copyYourZinqMailAddress": "Copy your Zinq Mail address and open Claude's connector settings.",
     "settings.copiedClaudeIsOpening": "Copied, Claude is opening",
     "settings.copyAndOpenClaude": "Copy and open Claude",
@@ -53872,9 +53876,7 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam.",
-    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
-    "settings.usingYourOwnServer": "Self-hosted or custom address?"
+    "quarantine.likelySpam": "It shows many signs of spam."
   },
   "tr": {
     "webmail.newMessage": "New message",
@@ -53984,6 +53986,8 @@
     "webmail.deleteEverythingInTrashForever": "Delete everything in Trash forever",
     "webmail.deleteEverythingInSpamForever": "Delete everything in Spam forever",
     "webmail.emptyTrash": "Empty Trash",
+    "webmail.trashEmptiesItself": "Email in Trash is deleted for good after 30 days. To keep one, move it out.",
+    "webmail.spamEmptiesItself": "Email in Spam is deleted for good after 30 days. To keep one, move it out.",
     "webmail.emptySpam": "Empty Spam",
     "webmail.summarize": "Summarize",
     "webmail.summarizing": "Summarizing...",
@@ -54750,6 +54754,8 @@
     "settings.openInName": "Open in {name}",
     "settings.copyAddress": "Copy address",
     "settings.nameOpensAndAsksYou": "{name} opens and asks you to confirm. The first time it uses Zinq Mail, a sign-in page opens: sign in and choose Allow. Nothing happens? Make sure {name2} is installed and up to date.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?",
     "settings.copyYourZinqMailAddress": "Copy your Zinq Mail address and open Claude's connector settings.",
     "settings.copiedClaudeIsOpening": "Copied, Claude is opening",
     "settings.copyAndOpenClaude": "Copy and open Claude",
@@ -58360,9 +58366,7 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam.",
-    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
-    "settings.usingYourOwnServer": "Self-hosted or custom address?"
+    "quarantine.likelySpam": "It shows many signs of spam."
   },
   "pl": {
     "webmail.newMessage": "New message",
@@ -59238,6 +59242,8 @@
     "settings.openInName": "Open in {name}",
     "settings.copyAddress": "Copy address",
     "settings.nameOpensAndAsksYou": "{name} opens and asks you to confirm. The first time it uses Zinq Mail, a sign-in page opens: sign in and choose Allow. Nothing happens? Make sure {name2} is installed and up to date.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?",
     "settings.copyYourZinqMailAddress": "Copy your Zinq Mail address and open Claude's connector settings.",
     "settings.copiedClaudeIsOpening": "Copied, Claude is opening",
     "settings.copyAndOpenClaude": "Copy and open Claude",
@@ -62848,9 +62854,7 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam.",
-    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
-    "settings.usingYourOwnServer": "Self-hosted or custom address?"
+    "quarantine.likelySpam": "It shows many signs of spam."
   },
   "vi": {
     "webmail.newMessage": "New message",
@@ -63726,6 +63730,8 @@
     "settings.openInName": "Open in {name}",
     "settings.copyAddress": "Copy address",
     "settings.nameOpensAndAsksYou": "{name} opens and asks you to confirm. The first time it uses Zinq Mail, a sign-in page opens: sign in and choose Allow. Nothing happens? Make sure {name2} is installed and up to date.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?",
     "settings.copyYourZinqMailAddress": "Copy your Zinq Mail address and open Claude's connector settings.",
     "settings.copiedClaudeIsOpening": "Copied, Claude is opening",
     "settings.copyAndOpenClaude": "Copy and open Claude",
@@ -67336,9 +67342,7 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam.",
-    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
-    "settings.usingYourOwnServer": "Self-hosted or custom address?"
+    "quarantine.likelySpam": "It shows many signs of spam."
   },
   "id": {
     "webmail.newMessage": "New message",
@@ -68214,6 +68218,8 @@
     "settings.openInName": "Open in {name}",
     "settings.copyAddress": "Copy address",
     "settings.nameOpensAndAsksYou": "{name} opens and asks you to confirm. The first time it uses Zinq Mail, a sign-in page opens: sign in and choose Allow. Nothing happens? Make sure {name2} is installed and up to date.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?",
     "settings.copyYourZinqMailAddress": "Copy your Zinq Mail address and open Claude's connector settings.",
     "settings.copiedClaudeIsOpening": "Copied, Claude is opening",
     "settings.copyAndOpenClaude": "Copy and open Claude",
@@ -71824,8 +71830,6 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam.",
-    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
-    "settings.usingYourOwnServer": "Self-hosted or custom address?"
+    "quarantine.likelySpam": "It shows many signs of spam."
   }
 }

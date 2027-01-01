@@ -107,6 +107,8 @@
     "deleteEverythingInTrashForever": "Alles in Prullenbak definitief verwijderen",
     "deleteEverythingInSpamForever": "Alles in Spam definitief verwijderen",
     "emptyTrash": "Prullenbak legen",
+    "trashEmptiesItself": "E-mails in de prullenbak worden na 30 dagen definitief verwijderd. Verplaats een e-mail als je deze wilt bewaren.",
+    "spamEmptiesItself": "E-mails in Spam worden na 30 dagen definitief verwijderd. Verplaats een e-mail als je deze wilt bewaren.",
     "emptySpam": "Spam legen",
     "summarize": "Samenvatten",
     "summarizing": "Samenvatten...",
