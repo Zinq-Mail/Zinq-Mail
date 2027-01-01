@@ -4,8 +4,8 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Check, Copy, Download, QrCode } from "lucide-react";
 import QRCode from "qrcode";
-import { APP_PASSWORDS_ID, APP_PASSWORD_NAME_ID, AppPasswordsCard } from "./AppPasswordsCard";
-import { SectionHeader, SettingCard, SettingRow, buttonClass } from "./SettingsUi";
+import { APP_PASSWORDS_ID, AppPasswordsCard } from "./AppPasswordsCard";
+import { SectionHeader, SettingCard, buttonClass } from "./SettingsUi";
 
 export function SectionEmailApps({ userEmail }: { userEmail: string }) {
   const t = useTranslations("settings");
@@ -37,11 +37,6 @@ export function SectionEmailApps({ userEmail }: { userEmail: string }) {
       setCopied(key);
       setTimeout(() => setCopied(null), 1500);
     });
-  }
-
-  function goToAppPasswords() {
-    document.getElementById(APP_PASSWORDS_ID)?.scrollIntoView({ block: "start" });
-    document.getElementById(APP_PASSWORD_NAME_ID)?.focus({ preventScroll: true });
   }
 
   function CopyValue({ id, value, label }: { id: string; value: string; label: string }) {
@@ -128,12 +123,10 @@ export function SectionEmailApps({ userEmail }: { userEmail: string }) {
             </dl>
           ))}
         </div>
-        <SettingRow
-          label={t("password")}
-          description={t("useAnAppPasswordNot")}
-        >
-          <button type="button" onClick={goToAppPasswords} className={buttonClass("secondary", "sm")}>{t("createAnAppPassword")}</button>
-        </SettingRow>
+        <div className="py-3.5 last:pb-1">
+          <div className="text-sm font-medium text-[var(--env-text)]">{t("password")}</div>
+          <p className="mt-0.5 text-[13px] text-[var(--env-muted)] leading-relaxed">{t("useAnAppPasswordNot")}</p>
+        </div>
       </SettingCard>
 
       <div id={APP_PASSWORDS_ID} className="scroll-mt-6">
