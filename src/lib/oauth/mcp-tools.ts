@@ -75,7 +75,7 @@ export const MCP_TOOLS = [
   {
     name: "send_email",
     title: "Send Email",
-    description: "Sends a plain-text email from the signed-in user's own Zinq Mail address to the given recipients. The email is delivered immediately to real people and cannot be unsent, so only use it when the user has asked to send and approved the recipients, subject and text. It does not support attachments, CC or BCC.",
+    description: "Sends an email from the signed-in user's own Zinq Mail address to the given recipients. The user's saved email signature (plain text or HTML) is appended automatically unless it is already in the body or includeSignature is false. The email is delivered immediately to real people and cannot be unsent, so only use it when the user has asked to send and approved the recipients, subject and text. It does not support attachments, CC or BCC.",
     inputSchema: {
       type: "object",
       required: ["to", "subject", "textBody"],
@@ -86,7 +86,12 @@ export const MCP_TOOLS = [
           description: "List of recipient email addresses.",
         },
         subject: { type: "string", description: "Email subject line." },
-        textBody: { type: "string", description: "Plain-text email body." },
+        textBody: { type: "string", description: "Plain-text email body. Do not include the user's signature manually; Zinq appends it automatically." },
+        includeSignature: {
+          type: "boolean",
+          default: true,
+          description: "Whether to append the user's saved signature (default true). Set to false to send without a signature.",
+        },
       },
     },
     annotations: {

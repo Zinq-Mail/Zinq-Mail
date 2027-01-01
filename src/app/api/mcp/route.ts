@@ -5,7 +5,7 @@ import { getDb } from "@/lib/db";
 import { authenticateMcpBearer } from "@/lib/oauth/mcp-oauth";
 import { MCP_TOOLS } from "@/lib/oauth/mcp-tools";
 import { publicOrigin } from "@/lib/site/gate";
-import { withCompanySignature } from "@/lib/mail/company-signature";
+import { withUserSignature } from "@/lib/mail/user-signature";
 import { sendEmail } from "@/lib/mail/sender";
 import { searchAutocompleteContacts } from "@/lib/contacts";
 import { ensureDefaultCalendar } from "@/lib/dav/auth";
@@ -224,23 +224,30 @@ export async function POST(req: NextRequest) {
         }
         const subject = String(args.subject || "(No subject)");
         const textBody = String(args.textBody || "");
-        const signed = withCompanySignature(
-          db,
-          { id: principal.userId, name: principal.name, org_id: principal.orgId },
-          {
-            fromEmail: principal.email,
-            textBody,
-            htmlBody: `<p>${escapeHtml(textBody).replace(/\n/g, "<br/>")}</p>`,
-            isReply: false,
-          }
-        );
+        const includeSignature = args.includeSignature !== false;
+        const baseMail = {
+          textBody,
+          htmlBody: `<p>${escapeHtml(textBody).replace(/\n/g, "<br/>")}</p>`,
+        };
+        const signed = includeSignature
+          ? withUserSignature(
+              db,
+              { id: principal.userId, name: principal.name, org_id: principal.orgId },
+              {
+                fromEmail: principal.email,
+                ...baseMail,
+                isReply: false,
+              }
+            )
+          : baseMail;
         const res = await sendEmail({
           senderUserId: principal.userId,
           fromEmail: principal.email,
           fromName: principal.name,
           to,
           subject,
-          ...signed,
+          textBody: signed.textBody,
+          htmlBody: signed.htmlBody,
         });
         return jsonRpcResult(id, {
           content: [{ type: "text", text: JSON.stringify(res) }],
