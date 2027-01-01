@@ -16,10 +16,9 @@ export function SectionEmailApps({ userEmail }: { userEmail: string }) {
     typeof window !== "undefined"
       ? window.location.hostname
       : `app.${userEmail.split("@")[1] || "zinq.local"}`;
-  const mailHost =
-    webHost === "localhost" || webHost === "127.0.0.1"
-      ? webHost
-      : webHost.replace(/^(app|webmail)\./i, "mail.");
+  const isLocal = webHost === "localhost" || webHost === "127.0.0.1";
+  const imapHost = isLocal ? webHost : webHost.replace(/^(app|webmail|mail)\./i, "imap.");
+  const smtpHost = isLocal ? webHost : webHost.replace(/^(app|webmail|mail)\./i, "smtp.");
 
   useEffect(() => {
     const origin =
@@ -62,8 +61,8 @@ export function SectionEmailApps({ userEmail }: { userEmail: string }) {
   }
 
   const servers = [
-    { key: "imap", title: t("incomingMailImap"), port: "993", security: "SSL/TLS", alt: t("orPortStarttls", { port: "143" }) },
-    { key: "smtp", title: t("outgoingMailSmtp"), port: "465", security: "SSL/TLS", alt: t("orPortStarttls", { port: "587" }) },
+    { key: "imap", title: t("incomingMailImap"), host: imapHost, port: "993", security: "SSL/TLS", alt: t("orPortStarttls", { port: "143" }) },
+    { key: "smtp", title: t("outgoingMailSmtp"), host: smtpHost, port: "465", security: "SSL/TLS", alt: t("orPortStarttls", { port: "587" }) },
   ];
 
   return (
@@ -111,7 +110,7 @@ export function SectionEmailApps({ userEmail }: { userEmail: string }) {
               <dt className="text-sm font-medium text-[var(--env-text)]">{item.title}</dt>
               <dd className="grid grid-cols-[84px_minmax(0,1fr)] items-center gap-y-1.5 text-[13px]">
                 <span className="text-[var(--env-muted)]">{t("server")}</span>
-                <CopyValue id={`${item.key}-host`} value={mailHost} label={t("titleServer", { title: item.title })} />
+                <CopyValue id={`${item.key}-host`} value={item.host} label={t("titleServer", { title: item.title })} />
                 <span className="text-[var(--env-muted)]">{t("port")}</span>
                 <span>
                   <span className="font-mono">{item.port}</span>{" "}
