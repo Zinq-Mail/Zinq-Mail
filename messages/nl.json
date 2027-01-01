@@ -873,6 +873,8 @@
     "openInName": "Openen in {name}",
     "copyAddress": "Adres kopiëren",
     "nameOpensAndAsksYou": "{name} opent en vraagt je om te bevestigen. De eerste keer dat Zinq Mail wordt gebruikt, opent een inlogpagina: log in en kies Toestaan. Gebeurt er niets? Controleer of {name2} geïnstalleerd en bijgewerkt is.",
+    "claudeDirectoryDescription": "Opent Zinq Mail in de Claude-directory. Klik op Verbinden en log in bij Zinq Mail om toegang te geven. Werkt daarna in Claude op het web, desktop en telefoon.",
+    "usingYourOwnServer": "Zelf gehost of eigen adres?",
     "copyYourZinqMailAddress": "Kopieer je Zinq Mail-adres en open de connector-instellingen van Claude.",
     "copiedClaudeIsOpening": "Gekopieerd, Claude wordt geopend",
     "copyAndOpenClaude": "Kopiëren en Claude openen",

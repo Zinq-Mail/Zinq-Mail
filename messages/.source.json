@@ -1583,7 +1583,9 @@
     "emails.announcement.sentBecause": "You got this message because you have a Zinq Mail mailbox. It was placed in your inbox by Zinq Mail itself.",
     "appearance.company": "Company",
     "appearance.pureBlack": "Pure black",
-    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens."
+    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "ar": {
     "webmail.newMessage": "New message",
@@ -3185,7 +3187,9 @@
     "emails.announcement.sentBecause": "You got this message because you have a Zinq Mail mailbox. It was placed in your inbox by Zinq Mail itself.",
     "appearance.company": "Company",
     "appearance.pureBlack": "Pure black",
-    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens."
+    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "es": {
     "webmail.newMessage": "New message",
@@ -5087,7 +5091,9 @@
     "calendar.carddavUrl": "CardDAV URL",
     "calendar.importIcs": "Import .ics",
     "calendar.loadingCalendar": "Loading calendar…",
-    "calendar.downloadIcs": "Download .ics"
+    "calendar.downloadIcs": "Download .ics",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "fr": {
     "webmail.newMessage": "New message",
@@ -6989,7 +6995,9 @@
     "calendar.carddavUrl": "CardDAV URL",
     "calendar.importIcs": "Import .ics",
     "calendar.loadingCalendar": "Loading calendar…",
-    "calendar.downloadIcs": "Download .ics"
+    "calendar.downloadIcs": "Download .ics",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "pt": {
     "webmail.newMessage": "New message",
@@ -8671,7 +8679,9 @@
     "emails.announcement.sentBecause": "You got this message because you have a Zinq Mail mailbox. It was placed in your inbox by Zinq Mail itself.",
     "appearance.company": "Company",
     "appearance.pureBlack": "Pure black",
-    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens."
+    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "de": {
     "webmail.newMessage": "New message",
@@ -10273,7 +10283,9 @@
     "emails.announcement.sentBecause": "You got this message because you have a Zinq Mail mailbox. It was placed in your inbox by Zinq Mail itself.",
     "appearance.company": "Company",
     "appearance.pureBlack": "Pure black",
-    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens."
+    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "_version": 2,
   "it": {
@@ -11860,7 +11872,9 @@
     "emails.announcement.sentBecause": "You got this message because you have a Zinq Mail mailbox. It was placed in your inbox by Zinq Mail itself.",
     "appearance.company": "Company",
     "appearance.pureBlack": "Pure black",
-    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens."
+    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "hi": {
     "webmail.newMessage": "New message",
@@ -13462,7 +13476,9 @@
     "emails.announcement.sentBecause": "You got this message because you have a Zinq Mail mailbox. It was placed in your inbox by Zinq Mail itself.",
     "appearance.company": "Company",
     "appearance.pureBlack": "Pure black",
-    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens."
+    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "ja": {
     "webmail.newMessage": "New message",
@@ -15064,7 +15080,9 @@
     "emails.announcement.sentBecause": "You got this message because you have a Zinq Mail mailbox. It was placed in your inbox by Zinq Mail itself.",
     "appearance.company": "Company",
     "appearance.pureBlack": "Pure black",
-    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens."
+    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "ko": {
     "webmail.newMessage": "New message",
@@ -16650,7 +16668,9 @@
     "emails.announcement.sentBecause": "You got this message because you have a Zinq Mail mailbox. It was placed in your inbox by Zinq Mail itself.",
     "appearance.company": "Company",
     "appearance.pureBlack": "Pure black",
-    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens."
+    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "ru": {
     "webmail.newMessage": "New message",
@@ -18236,7 +18256,9 @@
     "emails.announcement.sentBecause": "You got this message because you have a Zinq Mail mailbox. It was placed in your inbox by Zinq Mail itself.",
     "appearance.company": "Company",
     "appearance.pureBlack": "Pure black",
-    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens."
+    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "nl": {
     "webmail.newMessage": "New message",
@@ -19822,7 +19844,9 @@
     "emails.announcement.sentBecause": "You got this message because you have a Zinq Mail mailbox. It was placed in your inbox by Zinq Mail itself.",
     "appearance.company": "Company",
     "appearance.pureBlack": "Pure black",
-    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens."
+    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "tr": {
     "webmail.newMessage": "New message",
@@ -21408,7 +21432,9 @@
     "emails.announcement.sentBecause": "You got this message because you have a Zinq Mail mailbox. It was placed in your inbox by Zinq Mail itself.",
     "appearance.company": "Company",
     "appearance.pureBlack": "Pure black",
-    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens."
+    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "pl": {
     "webmail.newMessage": "New message",
@@ -22994,7 +23020,9 @@
     "emails.announcement.sentBecause": "You got this message because you have a Zinq Mail mailbox. It was placed in your inbox by Zinq Mail itself.",
     "appearance.company": "Company",
     "appearance.pureBlack": "Pure black",
-    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens."
+    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "vi": {
     "webmail.newMessage": "New message",
@@ -24580,7 +24608,9 @@
     "emails.announcement.sentBecause": "You got this message because you have a Zinq Mail mailbox. It was placed in your inbox by Zinq Mail itself.",
     "appearance.company": "Company",
     "appearance.pureBlack": "Pure black",
-    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens."
+    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "id": {
     "webmail.newMessage": "New message",
@@ -26166,6 +26196,8 @@
     "emails.announcement.sentBecause": "You got this message because you have a Zinq Mail mailbox. It was placed in your inbox by Zinq Mail itself.",
     "appearance.company": "Company",
     "appearance.pureBlack": "Pure black",
-    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens."
+    "appearance.pureBlackHelp": "Real black instead of dark grey in dark mode. Best on phones with OLED screens.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   }
 }

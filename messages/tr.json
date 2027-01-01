@@ -873,6 +873,8 @@
     "openInName": "{name} içinde aç",
     "copyAddress": "Adresi kopyala",
     "nameOpensAndAsksYou": "{name} açılır ve onaylamanızı ister. Zinq Mail'i ilk kez kullandığında bir giriş sayfası açılır: giriş yapıp İzin Ver'i seçin. Bir şey olmuyor mu? {name2} uygulamasının yüklü ve güncel olduğundan emin olun.",
+    "claudeDirectoryDescription": "Zinq Mail'i Claude dizininde açar. Bağlan'a tıklayın ve izin vermek için Zinq Mail'e giriş yapın. Eklendikten sonra web, masaüstü ve telefondaki Claude'da çalışır.",
+    "usingYourOwnServer": "Kendi sunucunuz veya özel adres mi?",
     "copyYourZinqMailAddress": "Zinq Mail adresinizi kopyalayın ve Claude'un bağlayıcı ayarlarını açın.",
     "copiedClaudeIsOpening": "Kopyalandı, Claude açılıyor",
     "copyAndOpenClaude": "Kopyala ve Claude'u aç",

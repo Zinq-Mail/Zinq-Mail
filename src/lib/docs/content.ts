@@ -571,10 +571,14 @@ max_age: 86400`,
         id: "claude",
         title: "Claude",
         steps: [
-          { title: "Open connector settings", body: "In Claude, go to Settings > Connectors (claude.ai/settings/connectors)." },
-          { title: "Add the connector", body: "Choose Add custom connector, name it Zinq Mail and paste the address above." },
-          { title: "Sign in", body: "Click Add, then Connect. Sign in to Zinq Mail and approve. It then works in Claude on the web, desktop and phone." },
+          { title: "Open the Claude directory", body: "Go to claude.ai/directory/zinq-mail to open Zinq Mail in the Claude directory." },
+          { title: "Connect and sign in", body: "Click Connect, sign in to Zinq Mail and approve. It then works in Claude on the web, desktop and phone." },
         ],
+        callout: {
+          variant: "note",
+          title: "Self-hosted Zinq Mail",
+          body: "If you run your own Zinq Mail server, go to Settings > Connectors in Claude (claude.ai/settings/connectors), choose Add custom connector, name it Zinq Mail and paste your own server's /api/mcp address.",
+        },
       },
       {
         id: "chatgpt",

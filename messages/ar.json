@@ -873,6 +873,8 @@
     "openInName": "فتح في {name}",
     "copyAddress": "نسخ العنوان",
     "nameOpensAndAsksYou": "يُفتح {name} ويطلب منك التأكيد. في المرة الأولى لاستخدام Zinq Mail، تُفتح صفحة تسجيل دخول: سجّل الدخول واختر سماح. لم يحدث شيء؟ تأكد من تثبيت {name2} وتحديثه.",
+    "claudeDirectoryDescription": "يفتح Zinq Mail في دليل Claude. انقر على «اتصال» وسجّل الدخول إلى Zinq Mail للسماح بالوصول. يعمل بعد الإضافة في Claude على الويب وسطح المكتب والهاتف.",
+    "usingYourOwnServer": "استضافة ذاتية أو عنوان مخصص؟",
     "copyYourZinqMailAddress": "انسخ عنوان Zinq Mail الخاص بك وافتح إعدادات الموصِّلات في Claude.",
     "copiedClaudeIsOpening": "تم النسخ، جارٍ فتح Claude",
     "copyAndOpenClaude": "نسخ وفتح Claude",

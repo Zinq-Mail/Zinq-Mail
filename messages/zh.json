@@ -873,6 +873,8 @@
     "openInName": "在 {name} 中打开",
     "copyAddress": "复制地址",
     "nameOpensAndAsksYou": "{name} 将打开并请您确认。首次使用 Zinq Mail 时会打开登录页面：登录并选择允许。没有反应？请确保已安装并更新 {name2}。",
+    "claudeDirectoryDescription": "在 Claude 目录中打开 Zinq Mail。点击“连接”并登录 Zinq Mail 以允许访问。添加后可在网页版、桌面版和手机版 Claude 中使用。",
+    "usingYourOwnServer": "自托管或自定义地址？",
     "copyYourZinqMailAddress": "复制您的 Zinq Mail 地址并打开 Claude 的连接器设置。",
     "copiedClaudeIsOpening": "已复制，正在打开 Claude",
     "copyAndOpenClaude": "复制并打开 Claude",

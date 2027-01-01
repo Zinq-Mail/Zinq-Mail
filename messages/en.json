@@ -873,6 +873,8 @@
     "openInName": "Open in {name}",
     "copyAddress": "Copy address",
     "nameOpensAndAsksYou": "{name} opens and asks you to confirm. The first time it uses Zinq Mail, a sign-in page opens: sign in and choose Allow. Nothing happens? Make sure {name2} is installed and up to date.",
+    "claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "usingYourOwnServer": "Self-hosted or custom address?",
     "copyYourZinqMailAddress": "Copy your Zinq Mail address and open Claude's connector settings.",
     "copiedClaudeIsOpening": "Copied, Claude is opening",
     "copyAndOpenClaude": "Copy and open Claude",

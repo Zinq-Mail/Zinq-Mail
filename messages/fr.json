@@ -873,6 +873,8 @@
     "openInName": "Ouvrir dans {name}",
     "copyAddress": "Copier l'adresse",
     "nameOpensAndAsksYou": "{name} s'ouvre et vous demande de confirmer. La première fois qu'elle utilise Zinq Mail, une page de connexion s'ouvre : connectez-vous et choisissez Autoriser. Rien ne se passe ? Vérifiez que {name2} est installée et à jour.",
+    "claudeDirectoryDescription": "Ouvre Zinq Mail dans le répertoire Claude. Cliquez sur Connecter et connectez-vous à Zinq Mail pour autoriser l'accès. Fonctionne ensuite dans Claude sur le web, l'ordinateur et le téléphone.",
+    "usingYourOwnServer": "Auto-hébergé ou adresse personnalisée ?",
     "copyYourZinqMailAddress": "Copiez votre adresse Zinq Mail et ouvrez les paramètres de connecteurs de Claude.",
     "copiedClaudeIsOpening": "Copié, ouverture de Claude",
     "copyAndOpenClaude": "Copier et ouvrir Claude",
