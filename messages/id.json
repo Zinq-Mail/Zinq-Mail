@@ -879,6 +879,8 @@
     "openInName": "Buka di {name}",
     "copyAddress": "Salin alamat",
     "nameOpensAndAsksYou": "{name} akan terbuka dan meminta konfirmasi Anda. Saat pertama kali menggunakan Zinq Mail, halaman masuk akan terbuka: masuk lalu pilih Izinkan. Tidak terjadi apa-apa? Pastikan {name2} sudah terpasang dan mutakhir.",
+    "claudeDirectoryDescription": "Membuka Zinq Mail di direktori Claude. Klik Hubungkan lalu masuk ke Zinq Mail untuk mengizinkannya. Setelah ditambahkan, berfungsi di Claude web, desktop, dan ponsel.",
+    "usingYourOwnServer": "Dihosting sendiri atau alamat khusus?",
     "copyYourZinqMailAddress": "Salin alamat Zinq Mail Anda lalu buka pengaturan konektor Claude.",
     "copiedClaudeIsOpening": "Disalin, Claude sedang dibuka",
     "copyAndOpenClaude": "Salin dan buka Claude",

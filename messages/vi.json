@@ -879,6 +879,8 @@
     "openInName": "Mở trong {name}",
     "copyAddress": "Sao chép địa chỉ",
     "nameOpensAndAsksYou": "{name} sẽ mở và yêu cầu bạn xác nhận. Lần đầu dùng Zinq Mail, trang đăng nhập sẽ mở ra: hãy đăng nhập và chọn Cho phép. Không thấy gì xảy ra? Đảm bảo {name2} đã cài và được cập nhật.",
+    "claudeDirectoryDescription": "Mở Zinq Mail trong danh mục Claude. Nhấp Kết nối và đăng nhập Zinq Mail để cho phép. Sau khi thêm, hoạt động trong Claude trên web, máy tính và điện thoại.",
+    "usingYourOwnServer": "Tự lưu trữ hoặc địa chỉ tùy chỉnh?",
     "copyYourZinqMailAddress": "Sao chép địa chỉ Zinq Mail và mở cài đặt trình kết nối của Claude.",
     "copiedClaudeIsOpening": "Đã sao chép, đang mở Claude",
     "copyAndOpenClaude": "Sao chép và mở Claude",

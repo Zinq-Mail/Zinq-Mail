@@ -881,6 +881,8 @@
     "openInName": "Abrir no {name}",
     "copyAddress": "Copiar endereço",
     "nameOpensAndAsksYou": "{name} abre e pede para você confirmar. Na primeira vez que usar o Zinq Mail, uma página de login será aberta: entre e escolha Permitir. Nada aconteceu? Verifique se o {name2} está instalado e atualizado.",
+    "claudeDirectoryDescription": "Abre o Zinq Mail no diretório do Claude. Clique em Conectar e entre no Zinq Mail para permitir. Funciona no Claude na web, desktop e celular depois de adicionado.",
+    "usingYourOwnServer": "Hospedagem própria ou endereço personalizado?",
     "copyYourZinqMailAddress": "Copie seu endereço do Zinq Mail e abra as configurações de conectores do Claude.",
     "copiedClaudeIsOpening": "Copiado, abrindo o Claude",
     "copyAndOpenClaude": "Copiar e abrir o Claude",

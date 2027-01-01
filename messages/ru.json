@@ -881,6 +881,8 @@
     "openInName": "Открыть в {name}",
     "copyAddress": "Копировать адрес",
     "nameOpensAndAsksYou": "{name} откроется и попросит подтверждение. При первом обращении к Zinq Mail откроется страница входа: войдите и нажмите «Разрешить». Ничего не происходит? Убедитесь, что {name2} установлен и обновлён.",
+    "claudeDirectoryDescription": "Открывает Zinq Mail в каталоге Claude. Нажмите «Подключить» и войдите в Zinq Mail, чтобы разрешить доступ. После добавления работает в Claude в браузере, на компьютере и телефоне.",
+    "usingYourOwnServer": "Собственный сервер или свой адрес?",
     "copyYourZinqMailAddress": "Скопируйте адрес Zinq Mail и откройте настройки коннекторов Claude.",
     "copiedClaudeIsOpening": "Скопировано, Claude открывается",
     "copyAndOpenClaude": "Копировать и открыть Claude",

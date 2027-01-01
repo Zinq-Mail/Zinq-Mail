@@ -33,7 +33,7 @@ interface Client {
 }
 
 const CLIENTS: Client[] = [
-  { id: "claude", name: "Claude", kind: "steps", icon: <ClaudeIcon className="h-4 w-4" /> },
+  { id: "claude", name: "Claude", kind: "oneclick", icon: <ClaudeIcon className="h-4 w-4" /> },
   { id: "chatgpt", name: "ChatGPT", kind: "steps", icon: <OpenAiIcon className="h-4 w-4" /> },
   { id: "cursor", name: "Cursor", kind: "oneclick", icon: <CursorIcon className="h-4 w-4" /> },
   { id: "vscode", name: "VS Code", kind: "oneclick", icon: <VsCodeIcon className="h-4 w-4" /> },
@@ -218,7 +218,7 @@ export function McpConnect({
           {client.kind === "oneclick" ? tr("addToNameInOne", { name: client.name }) : tr("addToName", { name: client.name })}
         </div>
 
-        {client.kind === "oneclick" && (
+        {client.kind === "oneclick" && client.id !== "claude" && (
           <>
             <div className="flex flex-wrap items-center gap-2">
               <a href={oneClickLinks[client.id]} className={primaryCls}>
@@ -230,25 +230,44 @@ export function McpConnect({
         )}
 
         {client.id === "claude" && (
-          <ol className="space-y-2.5">
-            <Step n={1}>
-              <span className="block">{tr("copyYourZinqMailAddress")}</span>
-              <button
-                type="button"
-                onClick={() => {
-                  copy(mcpUrl, "claude");
-                  window.open("https://claude.ai/settings/connectors", "_blank", "noopener,noreferrer");
-                }}
-                className={`${primaryCls} mt-2 flex w-fit`}
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href="https://claude.ai/directory/zinq-mail"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={primaryCls}
               >
-                {copied === "claude" ? <Check className="h-3.5 w-3.5" aria-hidden /> : <ExternalLink className="h-3.5 w-3.5" aria-hidden />}
-                {copied === "claude" ? tr("copiedClaudeIsOpening") : tr("copyAndOpenClaude")}
-              </button>
-            </Step>
-            <Step n={2}>{tr("chooseAddCustomConnectorName")}</Step>
-            <Step n={3}>{tr("clickAddThenConnectAnd")}</Step>
-            <li className="list-none pl-6 text-xs text-[var(--env-muted)]">{tr("worksInClaudeOnThe")}</li>
-          </ol>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                {tr("openInName", { name: client.name })}
+              </a>
+            </div>
+            <p className="text-xs text-[var(--env-muted)]">{tr("claudeDirectoryDescription")}</p>
+            <details className="group">
+              <summary className="cursor-pointer list-none text-xs font-medium text-[var(--env-muted)] hover:text-[var(--env-text)]">
+                {tr("usingYourOwnServer")}
+              </summary>
+              <ol className="mt-2.5 space-y-2.5">
+                <Step n={1}>
+                  <span className="block">{tr("copyYourZinqMailAddress")}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      copy(mcpUrl, "claude");
+                      window.open("https://claude.ai/settings/connectors", "_blank", "noopener,noreferrer");
+                    }}
+                    style={secondaryStyle}
+                    className={`${secondaryCls} mt-2 flex w-fit`}
+                  >
+                    {copied === "claude" ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
+                    {copied === "claude" ? tr("copiedClaudeIsOpening") : tr("copyAndOpenClaude")}
+                  </button>
+                </Step>
+                <Step n={2}>{tr("chooseAddCustomConnectorName")}</Step>
+                <Step n={3}>{tr("clickAddThenConnectAnd")}</Step>
+              </ol>
+            </details>
+          </>
         )}
 
         {client.id === "chatgpt" && (

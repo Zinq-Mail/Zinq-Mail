@@ -879,6 +879,8 @@
     "openInName": "{name} で開く",
     "copyAddress": "アドレスをコピー",
     "nameOpensAndAsksYou": "{name} が開き、確認を求められます。初めて Zinq Mail を使う際にログイン画面が開くので、ログインして「許可」を選んでください。反応がない場合は、{name2} がインストールされ最新版であることを確認してください。",
+    "claudeDirectoryDescription": "Claude ディレクトリで Zinq Mail を開きます。「接続」をクリックし、Zinq Mail にサインインして許可してください。追加後は、Web・デスクトップ・スマートフォンの Claude で使えます。",
+    "usingYourOwnServer": "セルフホストまたはカスタムアドレスですか？",
     "copyYourZinqMailAddress": "Zinq Mail のアドレスをコピーし、Claude のコネクタ設定を開いてください。",
     "copiedClaudeIsOpening": "コピーしました。Claude を開いています",
     "copyAndOpenClaude": "コピーして Claude を開く",

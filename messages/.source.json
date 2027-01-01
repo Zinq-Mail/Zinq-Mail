@@ -4485,7 +4485,9 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam."
+    "quarantine.likelySpam": "It shows many signs of spam.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "ar": {
     "webmail.newMessage": "New message",
@@ -8973,7 +8975,9 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam."
+    "quarantine.likelySpam": "It shows many signs of spam.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "es": {
     "webmail.newMessage": "New message",
@@ -13461,7 +13465,9 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam."
+    "quarantine.likelySpam": "It shows many signs of spam.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "fr": {
     "webmail.newMessage": "New message",
@@ -17949,7 +17955,9 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam."
+    "quarantine.likelySpam": "It shows many signs of spam.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "pt": {
     "webmail.newMessage": "New message",
@@ -22437,7 +22445,9 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam."
+    "quarantine.likelySpam": "It shows many signs of spam.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "de": {
     "webmail.newMessage": "New message",
@@ -26925,7 +26935,9 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam."
+    "quarantine.likelySpam": "It shows many signs of spam.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "_version": 2,
   "it": {
@@ -31414,7 +31426,9 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam."
+    "quarantine.likelySpam": "It shows many signs of spam.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "hi": {
     "webmail.newMessage": "New message",
@@ -35902,7 +35916,9 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam."
+    "quarantine.likelySpam": "It shows many signs of spam.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "ja": {
     "webmail.newMessage": "New message",
@@ -40388,7 +40404,9 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam."
+    "quarantine.likelySpam": "It shows many signs of spam.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "ko": {
     "webmail.newMessage": "New message",
@@ -44876,7 +44894,9 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam."
+    "quarantine.likelySpam": "It shows many signs of spam.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "ru": {
     "webmail.newMessage": "New message",
@@ -49364,7 +49384,9 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam."
+    "quarantine.likelySpam": "It shows many signs of spam.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "nl": {
     "webmail.newMessage": "New message",
@@ -53850,7 +53872,9 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam."
+    "quarantine.likelySpam": "It shows many signs of spam.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "tr": {
     "webmail.newMessage": "New message",
@@ -58336,7 +58360,9 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam."
+    "quarantine.likelySpam": "It shows many signs of spam.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "pl": {
     "webmail.newMessage": "New message",
@@ -62822,7 +62848,9 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam."
+    "quarantine.likelySpam": "It shows many signs of spam.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "vi": {
     "webmail.newMessage": "New message",
@@ -67308,7 +67336,9 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam."
+    "quarantine.likelySpam": "It shows many signs of spam.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   },
   "id": {
     "webmail.newMessage": "New message",
@@ -71794,6 +71824,8 @@
     "quarantine.reportedServer": "The server that sent it has been reported for spam.",
     "quarantine.knownSpam": "It closely matches known spam.",
     "quarantine.lockedFile": "It has a locked attachment that we couldn't check.",
-    "quarantine.likelySpam": "It shows many signs of spam."
+    "quarantine.likelySpam": "It shows many signs of spam.",
+    "settings.claudeDirectoryDescription": "Opens Zinq Mail in the Claude directory. Click Connect and sign in to Zinq Mail to allow it. Works in Claude on the web, desktop and phone once added.",
+    "settings.usingYourOwnServer": "Self-hosted or custom address?"
   }
 }
