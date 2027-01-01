@@ -143,6 +143,83 @@ async function loadRawQuarantineBuffer(
   return null;
 }
 
+export interface QuarantinePreview extends QuarantineHeaderItem {
+  from_name: string;
+  text_body: string;
+  html_body: string;
+  attachments: Array<{ filename: string; content_type: string; size: number }>;
+}
+
+/**
+ * Full preview of a user's own held message. Scoped strictly to user_id;
+ * admins never get this view (they only see headers via listOrgQuarantine).
+ */
+export async function getUserQuarantinedMessagePreview(
+  db: DatabaseSync,
+  userId: string,
+  id: string
+): Promise<QuarantinePreview | null> {
+  ensureQuarantineTable(db);
+  const row = db
+    .prepare(
+      `SELECT id, sender_email, recipient_email, subject, reason, kind, status, raw_blob_key, raw_fallback_b64, created_at
+       FROM quarantined_messages
+       WHERE id = ? AND user_id = ? AND status = 'held'`
+    )
+    .get(id, userId) as
+    | {
+        id: string;
+        sender_email: string;
+        recipient_email: string;
+        subject: string;
+        reason: string;
+        kind: string;
+        status: string;
+        raw_blob_key: string;
+        raw_fallback_b64: string;
+        created_at: string;
+      }
+    | undefined;
+
+  if (!row) return null;
+
+  const rawBuffer = await loadRawQuarantineBuffer(row);
+  if (!rawBuffer) {
+    return {
+      id: row.id,
+      sender_email: row.sender_email,
+      recipient_email: row.recipient_email,
+      subject: row.subject,
+      reason: row.reason,
+      kind: row.kind,
+      created_at: row.created_at,
+      from_name: "",
+      text_body: "",
+      html_body: "",
+      attachments: [],
+    };
+  }
+
+  const parsed = await simpleParser(rawBuffer);
+  return {
+    id: row.id,
+    sender_email: row.sender_email,
+    recipient_email: row.recipient_email,
+    subject: parsed.subject || row.subject || "(No subject)",
+    reason: row.reason,
+    kind: row.kind,
+    created_at: row.created_at,
+    from_name: parsed.from?.value?.[0]?.name || "",
+    text_body: parsed.text || "",
+    html_body: typeof parsed.html === "string" ? sanitizeEmailHtml(parsed.html) : "",
+    attachments: (parsed.attachments || []).map((a) => ({
+      filename: a.filename || "attachment",
+      content_type: a.contentType || "application/octet-stream",
+      size: Number(a.size || 0),
+    })),
+  };
+}
+
 export async function releaseQuarantinedMessage(
   db: DatabaseSync,
   scope: { id: string; orgId?: string; userId?: string }

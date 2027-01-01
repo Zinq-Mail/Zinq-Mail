@@ -72,6 +72,7 @@ import {
   Clock,
   CloudOff,
   CalendarClock,
+  Lock,
   SlidersHorizontal,
   BellRing,
   Ban,
@@ -142,6 +143,7 @@ import { ActionButton } from "./settings/SettingsUi";
 import { mergeRefreshedList } from "@/lib/mail/list-merge";
 import { saveUnfinishedDeletes, takeUnfinishedDeletes } from "@/lib/mail/unfinished-deletes";
 import { TRANSLATE_EVENT, TranslatableEmailBody, TranslatedSubject } from "./EmailTranslate";
+import { EmailBody } from "./EmailBody";
 import { SharedCollabBar, SharedInternalNotes } from "./SharedCollabPanel";
 import type { SharedThreadCollab } from "@/lib/mail/shared-collab";
 import { AttachmentPreview } from "./AttachmentPreview";
@@ -585,15 +587,25 @@ export function WebmailApp({
   const [preview, setPreview] = useState<{ messageId: string; index: number } | null>(null);
 
   // Scheduled, Undo Send, Snooze, Reminders, Prefs
-  const [scheduledItems, setScheduledItems] = useState<
-    Array<{
-      id: string;
-      to_emails: string[];
-      subject: string;
-      send_at: string;
-      from_email: string;
-    }>
-  >([]);
+  type ScheduledPreview = {
+    id: string;
+    from_email: string;
+    from_name?: string;
+    to_emails: string[];
+    cc_emails?: string[];
+    bcc_emails?: string[];
+    subject: string;
+    text_body?: string;
+    html_body?: string;
+    send_at: string;
+    created_at?: string;
+    protected?: boolean;
+    attachments?: Array<{ filename: string; contentType: string; size: number }>;
+  };
+  const [scheduledItems, setScheduledItems] = useState<ScheduledPreview[]>([]);
+  const [selectedScheduledId, setSelectedScheduledId] = useState<string>("");
+  const [rescheduleOpen, setRescheduleOpen] = useState(false);
+  const [rescheduleValue, setRescheduleValue] = useState("");
   const [quarantineItems, setQuarantineItems] = useState<
     Array<{
       id: string;
@@ -605,6 +617,22 @@ export function WebmailApp({
       created_at: string;
     }>
   >([]);
+  type QuarantineDetailItem = {
+    id: string;
+    sender_email: string;
+    recipient_email: string;
+    subject: string;
+    reason: string;
+    kind: string;
+    created_at: string;
+    from_name: string;
+    text_body: string;
+    html_body: string;
+    attachments: Array<{ filename: string; content_type: string; size: number }>;
+  };
+  const [selectedQuarantineId, setSelectedQuarantineId] = useState("");
+  const [quarantineDetail, setQuarantineDetail] = useState<QuarantineDetailItem | null>(null);
+  const [loadingQuarantineDetail, setLoadingQuarantineDetail] = useState(false);
   const [undoState, setUndoState] = useState<
     (UndoPendingPayload & { remaining: number; archived: SendArchive }) | null
   >(null);
@@ -914,9 +942,112 @@ export function WebmailApp({
     setDueReminders((prev) => prev.filter((r) => r.id !== messageId));
   }
 
+  async function handleOpenQuarantine(id: string) {
+    setSelectedId("");
+    setDetail(null);
+    setSelectedQuarantineId(id);
+    setQuarantineDetail(null);
+    setLoadingQuarantineDetail(true);
+    try {
+      const res = await fetch(`/api/quarantine/${id}`).catch(() => null);
+      if (res?.ok) {
+        const data = await res.json();
+        setQuarantineDetail(data.item || null);
+      } else {
+        showToast("Could not load quarantined message");
+      }
+    } finally {
+      setLoadingQuarantineDetail(false);
+    }
+  }
+
+  async function handleReleaseQuarantine(id: string) {
+    const res = await fetch(`/api/quarantine/${id}/release`, { method: "POST" }).catch(() => null);
+    if (res?.ok) {
+      setQuarantineItems((prev) => prev.filter((item) => item.id !== id));
+      if (selectedQuarantineId === id) {
+        setSelectedQuarantineId("");
+        setQuarantineDetail(null);
+      }
+      showToast(t("movedToInbox"));
+      void fetchMessages();
+    } else {
+      const d = await res?.json().catch(() => ({})) || {};
+      showToast(d.error || t("couldNotReleaseMessage"));
+    }
+  }
+
+  async function handleDeleteQuarantine(id: string) {
+    const res = await fetch(`/api/quarantine/${id}`, { method: "DELETE" }).catch(() => null);
+    if (res?.ok) {
+      setQuarantineItems((prev) => prev.filter((item) => item.id !== id));
+      if (selectedQuarantineId === id) {
+        setSelectedQuarantineId("");
+        setQuarantineDetail(null);
+      }
+    } else {
+      showToast(t("couldNotUpdateTheMessage"));
+    }
+  }
+
   async function handleCancelScheduled(id: string) {
     const res = await fetch(`/api/scheduled/${id}`, { method: "DELETE" }).catch(() => null);
     showToast(res?.ok ? t("scheduledEmailCancelled") : t("couldNotCancelSend"));
+    if (res?.ok && selectedScheduledId === id) {
+      setSelectedScheduledId("");
+      setRescheduleOpen(false);
+    }
+    void fetchMessages();
+  }
+
+  async function handleEditScheduled(id: string) {
+    const res = await fetch(`/api/scheduled/${id}`, { method: "DELETE" }).catch(() => null);
+    if (!res?.ok) {
+      showToast(t("couldNotCancelSend"));
+      return;
+    }
+    const data = await res.json().catch(() => null);
+    const r = data?.restored;
+    if (r) {
+      setComposeInitial({
+        fromEmail: r.fromEmail,
+        to: (r.to || []).join(", "),
+        cc: (r.cc || []).join(", "),
+        bcc: (r.bcc || []).join(", "),
+        subject: r.subject,
+        textBody: r.textBody,
+        inReplyTo: r.inReplyTo,
+        threadId: r.threadId,
+        attachments: r.attachments,
+        protect: Boolean(r.protected),
+      });
+      setComposeOpen(true);
+    }
+    if (selectedScheduledId === id) {
+      setSelectedScheduledId("");
+      setRescheduleOpen(false);
+    }
+    showToast("Cancelled and opened in composer");
+    void fetchMessages();
+  }
+
+  async function handleRescheduleScheduled(id: string, value: string) {
+    const dt = new Date(value);
+    if (!value || Number.isNaN(dt.getTime()) || dt.getTime() <= Date.now()) {
+      showToast("Pick a future date and time");
+      return;
+    }
+    const res = await fetch(`/api/scheduled/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "reschedule", sendAt: dt.toISOString() }),
+    }).catch(() => null);
+    if (!res?.ok) {
+      showToast("Could not reschedule");
+      return;
+    }
+    setRescheduleOpen(false);
+    showToast("Scheduled time updated");
     void fetchMessages();
   }
 
@@ -927,6 +1058,10 @@ export function WebmailApp({
       body: JSON.stringify({ action: "send_now" }),
     }).catch(() => null);
     showToast(res?.ok ? t("sentImmediately") : t("couldNotSendThisEmail"));
+    if (res?.ok && selectedScheduledId === id) {
+      setSelectedScheduledId("");
+      setRescheduleOpen(false);
+    }
     void fetchMessages();
   }
 
@@ -963,7 +1098,9 @@ export function WebmailApp({
         const res = await fetch("/api/scheduled").catch(() => null);
         if (res?.ok) {
           const data = await res.json();
-          setScheduledItems(data.scheduled || []);
+          const next = (data.scheduled || []) as typeof scheduledItems;
+          setScheduledItems(next);
+          setSelectedScheduledId((prev) => (prev && next.some((item) => item.id === prev) ? prev : ""));
         }
       }
       if (folder === "spam" && !activeLabelId && !activeSharedId && !activeDelegateId) {
@@ -1814,6 +1951,10 @@ export function WebmailApp({
   }
 
   async function openMessage(msg: MessageSummary) {
+    if (selectedQuarantineId) {
+      setSelectedQuarantineId("");
+      setQuarantineDetail(null);
+    }
     if (msg.folder === "drafts") {
       setLoadingDetail(true);
       const res = await fetch(`/api/messages/${msg.id}`).catch(() => null);
@@ -2673,10 +2814,26 @@ export function WebmailApp({
     setActiveSharedId("");
     setActiveDelegateId("");
     setSelectedId("");
+    setSelectedScheduledId("");
+    setSelectedQuarantineId("");
+    setQuarantineDetail(null);
+    setRescheduleOpen(false);
     setDetail(null);
     setCheckedIds([]);
     setSidebarOpen(false);
   }
+
+  const isScheduledView =
+    folder === "scheduled" && !activeLabelId && !activeSharedId && !activeDelegateId;
+  const activeScheduled = isScheduledView
+    ? scheduledItems.find((item) => item.id === selectedScheduledId) || null
+    : null;
+  const isSpamView =
+    folder === "spam" && !activeLabelId && !activeSharedId && !activeDelegateId;
+  const activeQuarantine = isSpamView
+    ? quarantineItems.find((item) => item.id === selectedQuarantineId) || null
+    : null;
+  const hasOpenPane = Boolean(selectedId || activeScheduled || activeQuarantine);
 
   // Other Zinq apps and tools: the header app switcher and the right-hand rail list them.
   const appTools: Array<{
@@ -3747,7 +3904,7 @@ export function WebmailApp({
                 boxShadow: "var(--sl-shadow-soft)",
               }}
               className={`${
-                selectedId
+                hasOpenPane
                   ? layoutMode === "row" || splitTooTight || readerWide
                     ? "hidden"
                     : "hidden md:flex"
@@ -4285,40 +4442,71 @@ export function WebmailApp({
                       <span>{t("quarantinedMessagesLength", { length: quarantineItems.length })}</span>
                     </div>
                     <div className="divide-y divide-[var(--env-card-border)]">
-                      {quarantineItems.map((q) => (
-                        <div key={q.id} className="px-4 py-2.5 flex items-center justify-between gap-3">
-                          <div className="min-w-0">
-                            <div className="text-[12.5px] font-medium truncate">{q.subject}</div>
-                            <div className="text-[12px] text-[var(--env-muted)] truncate">{t("fromSenderemailReason", { senderemail: q.sender_email, reason: q.reason })}</div>
-                          </div>
-                          <div className="flex items-center gap-2 shrink-0">
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                const res = await fetch(`/api/quarantine/${q.id}/release`, { method: "POST" });
-                                if (res.ok) {
-                                  setQuarantineItems((prev) => prev.filter((item) => item.id !== q.id));
-                                  void fetchMessages();
-                                } else {
-                                  const d = await res.json().catch(() => ({}));
-                                  window.alert(d.error || t("couldNotReleaseMessage"));
-                                }
+                      {quarantineItems.map((q) => {
+                        const isSelected = selectedQuarantineId === q.id;
+                        return (
+                          <div
+                            key={q.id}
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => void handleOpenQuarantine(q.id)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                void handleOpenQuarantine(q.id);
+                              }
+                            }}
+                            style={isSelected ? { backgroundColor: "var(--env-row-selected)" } : undefined}
+                            className={`group relative px-4 py-2.5 text-left cursor-pointer transition-colors ${
+                              isSelected ? "" : "hover:bg-[var(--env-row-hover)]"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2 min-w-0">
+                              <span className="text-[12.5px] font-medium truncate text-[var(--env-text)]">
+                                {q.subject || t("noSubject")}
+                              </span>
+                              <span className="text-[11.5px] px-1.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[var(--env-muted)] shrink-0 capitalize">
+                                {q.kind === "virus" ? "Virus" : "Spam"}
+                              </span>
+                            </div>
+                            <div className="text-[12px] text-[var(--env-muted)] truncate mt-0.5">
+                              {t("fromSenderemailReason", { senderemail: q.sender_email, reason: q.reason })}
+                            </div>
+                            <div
+                              style={{
+                                backgroundColor: "var(--env-card-bg)",
+                                boxShadow: "var(--sl-shadow-float)",
                               }}
-                              className="text-[12px] font-medium text-[var(--env-accent-ink)] hover:underline cursor-pointer"
-                            >{t("release")}</button>
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                const res = await fetch(`/api/quarantine/${q.id}`, { method: "DELETE" });
-                                if (res.ok) {
-                                  setQuarantineItems((prev) => prev.filter((item) => item.id !== q.id));
-                                }
-                              }}
-                              className="text-[12px] font-medium text-[var(--env-danger)] hover:underline cursor-pointer"
-                            >{t("delete")}</button>
+                              className="hidden group-hover:flex items-center gap-1 absolute right-2 top-2 px-1 py-0.5 rounded-full z-10"
+                            >
+                              {q.kind !== "virus" && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    void handleReleaseQuarantine(q.id);
+                                  }}
+                                  className="h-6 px-2 rounded-full text-[12px] font-medium text-[var(--env-accent-ink)] hover:bg-[var(--env-row-hover)] cursor-pointer"
+                                >
+                                  {t("release")}
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  void handleDeleteQuarantine(q.id);
+                                }}
+                                className="h-6 w-6 flex items-center justify-center rounded-full text-[var(--env-muted)] hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 cursor-pointer"
+                                title={t("delete")}
+                                aria-label={t("delete")}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -4346,31 +4534,88 @@ export function WebmailApp({
                     </div>
                   ) : (
                     <div className="divide-y divide-[var(--env-card-border)]">
-                      {scheduledItems.map((item) => (
-                        <div
-                          key={item.id}
-                          className="px-4 py-3 flex items-center justify-between gap-3"
-                        >
-                          <div className="min-w-0">
-                            <div className="text-xs font-semibold truncate">{t("toJoin", { join: item.to_emails.join(", ") })}</div>
-                            <div className="text-xs truncate mt-0.5">{item.subject}</div>
-                            <div className="text-[12px] text-[var(--env-muted)] mt-0.5">{t("scheduled2")}{" "}{showDayTime(new Date(item.send_at))}
+                      {scheduledItems.map((item) => {
+                        const isSelected = selectedScheduledId === item.id;
+                        const snippet = (item.text_body || "").replace(/\s+/g, " ").trim();
+                        return (
+                          <div
+                            key={item.id}
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => {
+                              setSelectedScheduledId(item.id);
+                              setRescheduleOpen(false);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                setSelectedScheduledId(item.id);
+                                setRescheduleOpen(false);
+                              }
+                            }}
+                            style={isSelected ? { backgroundColor: "var(--env-row-selected)" } : undefined}
+                            className={`group relative px-4 py-3 text-left cursor-pointer transition-colors ${
+                              isSelected ? "" : "hover:bg-[var(--env-row-hover)]"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2 min-w-0">
+                              <span className="text-[13px] font-semibold truncate text-[var(--env-text)]">
+                                {t("toJoin", { join: item.to_emails.join(", ") || t("noSubject") })}
+                              </span>
+                              <span className="text-[12px] text-[var(--env-muted)] tabular-nums shrink-0 whitespace-nowrap">
+                                {showDayTime(new Date(item.send_at))}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
+                              <span className="text-[13px] font-medium truncate text-[var(--env-text)]">
+                                {item.subject || t("noSubject")}
+                              </span>
+                              {item.attachments && item.attachments.length > 0 && (
+                                <Paperclip className="h-3.5 w-3.5 text-[var(--env-muted)] shrink-0" />
+                              )}
+                              {item.protected && (
+                                <Lock className="h-3.5 w-3.5 text-[var(--env-muted)] shrink-0" />
+                              )}
+                            </div>
+                            {snippet && (
+                              <p className="text-[12.5px] text-[var(--env-muted)] truncate mt-0.5">
+                                {snippet}
+                              </p>
+                            )}
+                            <div
+                              style={{
+                                backgroundColor: "var(--env-card-bg)",
+                                boxShadow: "var(--sl-shadow-float)",
+                              }}
+                              className="hidden group-hover:flex items-center gap-0.5 absolute right-2 top-2 p-0.5 rounded-full z-10"
+                            >
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  void handleSendScheduledNow(item.id);
+                                }}
+                                className="h-7 px-2.5 rounded-full text-[12px] font-medium text-[var(--env-text)] hover:bg-[var(--env-row-hover)] cursor-pointer"
+                                title={t("sendNow")}
+                              >
+                                {t("sendNow")}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  void handleCancelScheduled(item.id);
+                                }}
+                                className="h-7 w-7 flex items-center justify-center rounded-full text-[var(--env-muted)] hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 cursor-pointer"
+                                title={t("cancel")}
+                                aria-label={t("cancel")}
+                              >
+                                <X className="h-3.5 w-3.5" />
+                              </button>
                             </div>
                           </div>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => void handleSendScheduledNow(item.id)}
-                              className="px-2.5 py-1 rounded-lg bg-[var(--env-accent)] text-[var(--env-on-accent)] text-[12px] font-semibold"
-                            >{t("sendNow")}</button>
-                            <button
-                              type="button"
-                              onClick={() => void handleCancelScheduled(item.id)}
-                              className="px-2.5 py-1 rounded-lg border border-black/10 dark:border-white/15 text-[12px]"
-                            >{t("cancel")}</button>
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )
                 ) : emptyingHere ? null : loadingList && messages.length === 0 ? (
@@ -4931,7 +5176,7 @@ export function WebmailApp({
                 boxShadow: "var(--sl-shadow-soft)",
               }}
               className={`${
-                selectedId
+                hasOpenPane
                   ? "flex"
                   : layoutMode === "row"
                     ? "hidden"
@@ -4939,7 +5184,382 @@ export function WebmailApp({
               } flex-1 flex-col min-w-0 overflow-hidden rounded-3xl`}
               aria-label={t("readingPane")}
             >
-              {!selectedId && checkedIds.length > 1 ? (
+              {isScheduledView ? (
+                !activeScheduled ? (
+                  scheduledItems.length === 0 ? (
+                    <div className="flex-1" />
+                  ) : (
+                    <div className="flex-1 flex flex-col items-center justify-center gap-3 p-8 text-center">
+                      <CalendarClock className="h-8 w-8 text-[var(--env-muted)] opacity-60" strokeWidth={1.5} />
+                      <div>
+                        <p className="text-[15px] font-medium text-[var(--env-text)]">No scheduled email selected</p>
+                        <p className="mt-1 text-[13px] text-[var(--env-muted)]">Pick a scheduled email from the list to preview it here.</p>
+                      </div>
+                    </div>
+                  )
+                ) : (
+                  <>
+                    <div className="@container min-h-12 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 border-b border-[var(--env-border-subtle)]">
+                      <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedScheduledId("");
+                            setRescheduleOpen(false);
+                          }}
+                          className={`${
+                            layoutMode === "row" || splitTooTight ? "inline-flex" : "md:hidden inline-flex"
+                          } size-9 items-center justify-center rounded-full hover:bg-[var(--env-row-hover)] transition duration-200 active:scale-90 cursor-pointer`}
+                          title={t("backToList")}
+                          aria-label={t("backToList")}
+                        >
+                          <ArrowLeft className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleSendScheduledNow(activeScheduled.id)}
+                          className="sl-btn-primary h-9 px-4 rounded-full text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <Send className="h-3.5 w-3.5" strokeWidth={1.75} />
+                          <span>{t("sendNow")}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleEditScheduled(activeScheduled.id)}
+                          style={{
+                            backgroundColor: "var(--env-card-bg)",
+                            borderColor: "var(--env-card-border)",
+                          }}
+                          className="h-9 px-3.5 rounded-full border text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 hover:bg-[var(--env-row-hover)] cursor-pointer"
+                        >
+                          <PenSquare className="h-3.5 w-3.5" strokeWidth={1.75} />
+                          <span>Edit</span>
+                        </button>
+                        <div className="relative">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!rescheduleOpen) {
+                                const dt = new Date(activeScheduled.send_at);
+                                const pad = (n: number) => String(n).padStart(2, "0");
+                                setRescheduleValue(
+                                  `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`
+                                );
+                              }
+                              setRescheduleOpen((v) => !v);
+                            }}
+                            style={{
+                              backgroundColor: "var(--env-card-bg)",
+                              borderColor: "var(--env-card-border)",
+                            }}
+                            className="h-9 px-3.5 rounded-full border text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 hover:bg-[var(--env-row-hover)] cursor-pointer"
+                          >
+                            <CalendarClock className="h-3.5 w-3.5" strokeWidth={1.75} />
+                            <span>Reschedule</span>
+                          </button>
+                          {rescheduleOpen && (
+                            <div
+                              style={{
+                                backgroundColor: "var(--env-card-bg)",
+                                borderColor: "var(--env-card-border)",
+                                boxShadow: "var(--sl-shadow-float)",
+                              }}
+                              className="absolute left-0 top-11 z-30 w-68 rounded-2xl border p-3 space-y-2.5"
+                            >
+                              <label className="block text-[12px] font-medium text-[var(--env-muted)]">
+                                Send at
+                                <input
+                                  type="datetime-local"
+                                  value={rescheduleValue}
+                                  onChange={(e) => setRescheduleValue(e.target.value)}
+                                  style={{
+                                    backgroundColor: "var(--env-input-bg, var(--env-card-bg))",
+                                    borderColor: "var(--env-card-border)",
+                                  }}
+                                  className="mt-1 w-full h-9 px-2.5 rounded-lg border text-[13px] text-[var(--env-text)]"
+                                />
+                              </label>
+                              <div className="flex items-center justify-end gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => setRescheduleOpen(false)}
+                                  className="h-8 px-3 rounded-full text-[12.5px] font-medium text-[var(--env-muted)] hover:bg-[var(--env-row-hover)] cursor-pointer"
+                                >
+                                  {t("cancel")}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => void handleRescheduleScheduled(activeScheduled.id, rescheduleValue)}
+                                  className="h-8 px-3 rounded-full bg-[var(--env-accent)] text-[var(--env-on-accent)] text-[12.5px] font-medium cursor-pointer"
+                                >
+                                  Save
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void handleCancelScheduled(activeScheduled.id)}
+                        className="h-9 px-3 rounded-full text-sm font-medium text-[var(--env-muted)] hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+                        <span>{t("cancel")}</span>
+                      </button>
+                    </div>
+                    <div className="flex-1 overflow-y-auto overflow-x-hidden px-5 sm:px-7 py-5 space-y-5">
+                      <div
+                        style={{
+                          backgroundColor: "var(--env-row-hover)",
+                          borderColor: "var(--env-card-border)",
+                        }}
+                        className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-[13px] text-[var(--env-text)]"
+                      >
+                        <CalendarClock className="h-4 w-4 text-[var(--env-muted)] shrink-0" />
+                        <span>
+                          Scheduled to send <strong className="font-semibold">{showDayTime(new Date(activeScheduled.send_at))}</strong>
+                        </span>
+                      </div>
+
+                      <div className="space-y-3">
+                        <div className="flex items-start gap-2.5 flex-wrap">
+                          <h1 className="text-[20px] leading-7 font-semibold text-[var(--env-text)] break-words">
+                            {activeScheduled.subject || t("noSubject")}
+                          </h1>
+                          {activeScheduled.protected && (
+                            <span
+                              style={{ borderColor: "var(--env-card-border)" }}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[12px] text-[var(--env-muted)]"
+                            >
+                              <Lock className="h-3 w-3" />
+                              Password-protected
+                            </span>
+                          )}
+                        </div>
+                        <div className="space-y-1 text-[13px] border-b border-[var(--env-border-subtle)] pb-4">
+                          <div className="flex gap-2">
+                            <span className="w-12 shrink-0 text-[var(--env-muted)]">{t("from")}</span>
+                            <span className="min-w-0 break-all text-[var(--env-text)]">
+                              {activeScheduled.from_name
+                                ? `${activeScheduled.from_name} <${activeScheduled.from_email}>`
+                                : activeScheduled.from_email}
+                            </span>
+                          </div>
+                          <div className="flex gap-2">
+                            <span className="w-12 shrink-0 text-[var(--env-muted)]">{t("to")}</span>
+                            <span className="min-w-0 break-all text-[var(--env-text)]">
+                              {activeScheduled.to_emails.join(", ")}
+                            </span>
+                          </div>
+                          {activeScheduled.cc_emails && activeScheduled.cc_emails.length > 0 && (
+                            <div className="flex gap-2">
+                              <span className="w-12 shrink-0 text-[var(--env-muted)]">Cc</span>
+                              <span className="min-w-0 break-all text-[var(--env-text)]">
+                                {activeScheduled.cc_emails.join(", ")}
+                              </span>
+                            </div>
+                          )}
+                          {activeScheduled.bcc_emails && activeScheduled.bcc_emails.length > 0 && (
+                            <div className="flex gap-2">
+                              <span className="w-12 shrink-0 text-[var(--env-muted)]">Bcc</span>
+                              <span className="min-w-0 break-all text-[var(--env-text)]">
+                                {activeScheduled.bcc_emails.join(", ")}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="min-w-0">
+                        <EmailBody
+                          messageId={`scheduled-${activeScheduled.id}`}
+                          htmlBody={activeScheduled.html_body || ""}
+                          textBody={activeScheduled.text_body || ""}
+                          isDark={isDarkTheme}
+                          themeId={themeId}
+                          autoShowRemote={autoLoadImages}
+                          blockTrackers={blockTrackers}
+                          warnTrackedLinks={warnTrackedLinks}
+                          onStopWarningTrackedLinks={stopWarningTrackedLinks}
+                        />
+                      </div>
+
+                      {activeScheduled.attachments && activeScheduled.attachments.length > 0 && (
+                        <div className="pt-2 border-t border-[var(--env-border-subtle)]">
+                          <div className="text-[12px] font-medium text-[var(--env-muted)] mb-2">
+                            {t("attachmentCount", { count: activeScheduled.attachments.length })}
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            {activeScheduled.attachments.map((att, idx) => (
+                              <div
+                                key={`${att.filename}-${idx}`}
+                                style={{
+                                  backgroundColor: "var(--env-row-hover)",
+                                  borderColor: "var(--env-card-border)",
+                                }}
+                                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-[12.5px] max-w-full"
+                              >
+                                <Paperclip className="h-3.5 w-3.5 text-[var(--env-muted)] shrink-0" />
+                                <span className="truncate font-medium text-[var(--env-text)]">{att.filename}</span>
+                                <span className="text-[12px] text-[var(--env-muted)] tabular-nums shrink-0">
+                                  {formatSize(att.size)}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )
+              ) : activeQuarantine ? (
+                <>
+                  <div className="@container min-h-12 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 border-b border-[var(--env-border-subtle)]">
+                    <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedQuarantineId("");
+                          setQuarantineDetail(null);
+                        }}
+                        className={`${
+                          layoutMode === "row" || splitTooTight ? "inline-flex" : "md:hidden inline-flex"
+                        } size-9 items-center justify-center rounded-full hover:bg-[var(--env-row-hover)] transition duration-200 active:scale-90 cursor-pointer`}
+                        title={t("backToList")}
+                        aria-label={t("backToList")}
+                      >
+                        <ArrowLeft className="h-4 w-4" />
+                      </button>
+                      {activeQuarantine.kind !== "virus" && (
+                        <button
+                          type="button"
+                          onClick={() => void handleReleaseQuarantine(activeQuarantine.id)}
+                          className="sl-btn-primary h-9 px-4 rounded-full text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <Inbox className="h-3.5 w-3.5" strokeWidth={1.75} />
+                          <span>{t("release")}</span>
+                        </button>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteQuarantine(activeQuarantine.id)}
+                      className="h-9 px-3 rounded-full text-sm font-medium text-[var(--env-muted)] hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+                      <span>{t("delete")}</span>
+                    </button>
+                  </div>
+                  {loadingQuarantineDetail || !quarantineDetail ? (
+                    <div className="flex-1 p-6 space-y-4 animate-pulse" aria-busy="true">
+                      <div className="h-5 w-2/3 rounded bg-[var(--env-row-hover)]" />
+                      <div className="h-3 w-1/3 rounded bg-[var(--env-row-hover)]" />
+                      <div className="h-3 w-full rounded bg-[var(--env-row-hover)]" />
+                      <div className="h-3 w-5/6 rounded bg-[var(--env-row-hover)]" />
+                    </div>
+                  ) : (
+                    <div className="flex-1 overflow-y-auto overflow-x-hidden px-5 sm:px-7 py-5 space-y-5">
+                      <div
+                        style={{
+                          backgroundColor: "var(--env-row-hover)",
+                          borderColor: "var(--env-card-border)",
+                        }}
+                        className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl border text-[13px] text-[var(--env-text)]"
+                      >
+                        <AlertOctagon className="h-4 w-4 text-[var(--env-muted)] shrink-0 mt-0.5" />
+                        <div className="min-w-0">
+                          <span className="font-semibold">
+                            {quarantineDetail.kind === "virus" ? "Held because a virus was detected" : "Held in quarantine"}
+                          </span>
+                          <p className="text-[12.5px] text-[var(--env-muted)] mt-0.5">
+                            {quarantineDetail.reason}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        <h1 className="text-[20px] leading-7 font-semibold text-[var(--env-text)] break-words">
+                          {quarantineDetail.subject || t("noSubject")}
+                        </h1>
+                        <div className="space-y-1 text-[13px] border-b border-[var(--env-border-subtle)] pb-4">
+                          <div className="flex gap-2">
+                            <span className="w-12 shrink-0 text-[var(--env-muted)]">{t("from")}</span>
+                            <span className="min-w-0 break-all text-[var(--env-text)]">
+                              {quarantineDetail.from_name
+                                ? `${quarantineDetail.from_name} <${quarantineDetail.sender_email}>`
+                                : quarantineDetail.sender_email}
+                            </span>
+                          </div>
+                          <div className="flex gap-2">
+                            <span className="w-12 shrink-0 text-[var(--env-muted)]">{t("to")}</span>
+                            <span className="min-w-0 break-all text-[var(--env-text)]">
+                              {quarantineDetail.recipient_email}
+                            </span>
+                          </div>
+                          <div className="flex gap-2">
+                            <span className="w-12 shrink-0 text-[var(--env-muted)]">Date</span>
+                            <span className="text-[var(--env-muted)]">
+                              {showDayTime(new Date(quarantineDetail.created_at))}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="min-w-0">
+                        {quarantineDetail.text_body || quarantineDetail.html_body ? (
+                          <EmailBody
+                            messageId={`quarantine-${quarantineDetail.id}`}
+                            htmlBody={quarantineDetail.html_body}
+                            textBody={quarantineDetail.text_body}
+                            isDark={isDarkTheme}
+                            themeId={themeId}
+                            inSpam
+                            onNotSpam={
+                              quarantineDetail.kind !== "virus"
+                                ? () => void handleReleaseQuarantine(quarantineDetail.id)
+                                : undefined
+                            }
+                            autoShowRemote={false}
+                            blockTrackers
+                            warnTrackedLinks
+                          />
+                        ) : (
+                          <p className="text-[13px] text-[var(--env-muted)]">
+                            The message content is no longer available.
+                          </p>
+                        )}
+                      </div>
+
+                      {quarantineDetail.attachments.length > 0 && (
+                        <div className="pt-2 border-t border-[var(--env-border-subtle)]">
+                          <div className="text-[12px] font-medium text-[var(--env-muted)] mb-2">
+                            {t("attachmentCount", { count: quarantineDetail.attachments.length })} (not downloadable while held)
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            {quarantineDetail.attachments.map((att, idx) => (
+                              <div
+                                key={`${att.filename}-${idx}`}
+                                style={{
+                                  backgroundColor: "var(--env-row-hover)",
+                                  borderColor: "var(--env-card-border)",
+                                }}
+                                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-[12.5px] max-w-full"
+                              >
+                                <Paperclip className="h-3.5 w-3.5 text-[var(--env-muted)] shrink-0" />
+                                <span className="truncate font-medium text-[var(--env-text)]">{att.filename}</span>
+                                <span className="text-[12px] text-[var(--env-muted)] tabular-nums shrink-0">
+                                  {formatSize(att.size)}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </>
+              ) : !selectedId && checkedIds.length > 1 ? (
                 <div className="flex-1 flex flex-col items-center justify-center gap-5 p-8 text-center">
                   <MailOpen className="h-8 w-8 text-[var(--env-muted)] opacity-60" strokeWidth={1.5} />
                   <p className="text-[15px] font-medium text-[var(--env-text)] tabular-nums">{t("lengthMessagesSelected", { length: checkedIds.length })}</p>
@@ -6443,7 +7063,7 @@ export function WebmailApp({
       )}
 
       {/* Mobile floating compose (list padding keeps it off the last row) */}
-      {!selectedId && !sidebarOpen && (
+      {!hasOpenPane && !sidebarOpen && (
         <button
           type="button"
           onClick={() => {
