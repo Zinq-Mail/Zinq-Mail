@@ -176,6 +176,20 @@ function billingAccess(db: DatabaseSync, orgId: string): OrgBillingAccess {
       message: "Your last payment failed. Update your card to keep sending mail.",
     };
   }
+  if (status === "canceled") {
+    const end = parseTime(base.currentPeriodEnd);
+    if (end !== null && end > Date.now()) {
+      return {
+        ...base,
+        state: "active",
+        canSend: true,
+        canGrow: true,
+        trialDaysLeft: null,
+        cancelAtPeriodEnd: true,
+        message: `Your subscription is cancelled. You keep full access until ${base.currentPeriodEnd!.slice(0, 10)}.`,
+      };
+    }
+  }
   if (status === "canceled" || status === "expired" || status === "unpaid" || status === "paused") {
     return {
       ...base,

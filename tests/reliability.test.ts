@@ -57,6 +57,8 @@ import {
   verifyCreemWebhookSignature,
 } from "../src/lib/cloud/creem";
 import { FREE_ORG_ID } from "../src/lib/free/constants";
+import { expireUnpaidPersonalPlans, getIndividualTier, TIER_LIMITS } from "../src/lib/free/personal";
+import { getOrgBillingAccess } from "../src/lib/cloud/billing-access";
 import {
   cleanHtmlForTranslation,
   detectLanguage,
@@ -416,6 +418,10 @@ test("Compliance: Backblaze B2 US/EU data regions, GDPR export/erasure, and comp
 
     const db = new DatabaseSync(":memory:");
     runMigrations(new SqliteAdapter(db));
+    db.exec(`CREATE TABLE IF NOT EXISTS personal_plans (
+      user_id TEXT PRIMARY KEY, status TEXT NOT NULL DEFAULT 'inactive', creem_customer_id TEXT,
+      creem_subscription_id TEXT, current_period_end TEXT, cancel_at_period_end INTEGER NOT NULL DEFAULT 0, updated_at TEXT
+    )`);
     db.prepare(
       "INSERT INTO organisations (id, name, slug) VALUES ('org-eu', 'EU Org', 'eu')"
     ).run();
@@ -532,6 +538,99 @@ test("Billing: Personal activation is welcomed once, not on later payment events
   assert.equal(handleCreemWebhookEvent(db, event("checkout.completed")).personalActivated, true);
   assert.equal(handleCreemWebhookEvent(db, event("subscription.active")).personalActivated, false);
   assert.equal(handleCreemWebhookEvent(db, event("subscription.paid")).personalActivated, false, "renewal is not a new upgrade");
+});
+
+test("Billing: cancelled Personal plan keeps Personal access until period end, then reverts to Free", () => {
+  const db = new DatabaseSync(":memory:");
+  runMigrations(new SqliteAdapter(db));
+  db.exec(`CREATE TABLE IF NOT EXISTS personal_plans (
+    user_id TEXT PRIMARY KEY, status TEXT NOT NULL DEFAULT 'inactive', creem_customer_id TEXT,
+    creem_subscription_id TEXT, current_period_end TEXT, cancel_at_period_end INTEGER NOT NULL DEFAULT 0, updated_at TEXT
+  )`);
+  db.prepare("INSERT INTO organisations (id, name, slug) VALUES (?, 'Zinq Free', 'zinq-free')").run(FREE_ORG_ID);
+  db.prepare(
+    "INSERT INTO domains (id, org_id, name, dkim_public_key, dkim_private_key, verified) VALUES ('dom-grace', ?, 'zinq.im', 'p', 'k', 1)"
+  ).run(FREE_ORG_ID);
+  db.prepare(
+    "INSERT INTO users (id, email, name, password_hash, org_id, domain_id, role, status) VALUES ('u-grace', 'grace@zinq.im', 'Grace', 'h', ?, 'dom-grace', 'member', 'active')"
+  ).run(FREE_ORG_ID);
+
+  const futureEnd = new Date(Date.now() + 12 * 86_400_000).toISOString();
+  handleCreemWebhookEvent(db, {
+    eventType: "checkout.completed",
+    object: {
+      id: "sub-grace",
+      customer: { id: "cust-grace" },
+      current_period_end_date: futureEnd,
+      metadata: { kind: "personal", userId: "u-grace" },
+    },
+  });
+  handleCreemWebhookEvent(db, {
+    eventType: "subscription.canceled",
+    object: {
+      id: "sub-grace",
+      customer: { id: "cust-grace" },
+      current_period_end_date: futureEnd,
+      metadata: { kind: "personal", userId: "u-grace" },
+    },
+  });
+
+  assert.equal(getIndividualTier(db, { id: "u-grace", org_id: FREE_ORG_ID }), "personal");
+  const quotaWhileGrace = (
+    db.prepare("SELECT storage_quota_bytes FROM users WHERE id = 'u-grace'").get() as { storage_quota_bytes: number }
+  ).storage_quota_bytes;
+  assert.equal(quotaWhileGrace, TIER_LIMITS.personal.storageBytes);
+
+  // Once the paid period has passed, the worker moves the account back to Free.
+  const pastEnd = new Date(Date.now() - 86_400_000).toISOString().slice(0, 19).replace("T", " ");
+  db.prepare("UPDATE personal_plans SET current_period_end = ? WHERE user_id = 'u-grace'").run(pastEnd);
+  assert.equal(getIndividualTier(db, { id: "u-grace", org_id: FREE_ORG_ID }), "free");
+  assert.equal(expireUnpaidPersonalPlans(db), 1);
+  const quotaAfterEnd = (
+    db.prepare("SELECT storage_quota_bytes FROM users WHERE id = 'u-grace'").get() as { storage_quota_bytes: number }
+  ).storage_quota_bytes;
+  assert.equal(quotaAfterEnd, TIER_LIMITS.free.storageBytes);
+});
+
+test("Billing: cancelled organisation plan keeps full access until period end", () => {
+  const prevEdition = process.env.ZINQ_EDITION;
+  process.env.ZINQ_EDITION = "cloud";
+  try {
+    const db = new DatabaseSync(":memory:");
+    runMigrations(new SqliteAdapter(db));
+    db.exec(`CREATE TABLE IF NOT EXISTS personal_plans (
+      user_id TEXT PRIMARY KEY, status TEXT NOT NULL DEFAULT 'inactive', creem_customer_id TEXT,
+      creem_subscription_id TEXT, current_period_end TEXT, cancel_at_period_end INTEGER NOT NULL DEFAULT 0, updated_at TEXT
+    )`);
+    db.prepare(
+      "INSERT INTO organisations (id, name, slug, plan_id, billing_status) VALUES ('org-grace', 'Grace Co', 'grace-co', 'team', 'active')"
+    ).run();
+    const futureEnd = new Date(Date.now() + 10 * 86_400_000).toISOString();
+    handleCreemWebhookEvent(db, {
+      eventType: "subscription.canceled",
+      object: {
+        id: "sub-org-grace",
+        current_period_end_date: futureEnd,
+        metadata: { orgId: "org-grace" },
+      },
+    });
+
+    const duringGrace = getOrgBillingAccess(db, "org-grace");
+    assert.equal(duringGrace.state, "active");
+    assert.equal(duringGrace.canSend, true);
+    assert.equal(duringGrace.canGrow, true);
+    assert.equal(duringGrace.cancelAtPeriodEnd, true);
+
+    const pastEnd = new Date(Date.now() - 86_400_000).toISOString().slice(0, 19).replace("T", " ");
+    db.prepare("UPDATE org_billing SET current_period_end = ? WHERE org_id = 'org-grace'").run(pastEnd);
+    const afterGrace = getOrgBillingAccess(db, "org-grace");
+    assert.equal(afterGrace.state, "canceled");
+    assert.equal(afterGrace.canSend, false);
+    assert.equal(afterGrace.canGrow, false);
+  } finally {
+    if (prevEdition === undefined) delete process.env.ZINQ_EDITION;
+    else process.env.ZINQ_EDITION = prevEdition;
+  }
 });
 
 /** Run with these translation settings and a service that gives the prepared answers. */
