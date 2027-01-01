@@ -107,6 +107,8 @@
     "deleteEverythingInTrashForever": "ゴミ箱のメールをすべて完全に削除",
     "deleteEverythingInSpamForever": "迷惑メールをすべて完全に削除",
     "emptyTrash": "ゴミ箱を空にする",
+    "trashEmptiesItself": "ゴミ箱にあるメールは30日後に完全に削除されます。残すには別のフォルダーに移動してください。",
+    "spamEmptiesItself": "迷惑メールにあるメールは30日後に完全に削除されます。残すには別のフォルダーに移動してください。",
     "emptySpam": "迷惑メールを空にする",
     "summarize": "要約",
     "summarizing": "要約しています…",

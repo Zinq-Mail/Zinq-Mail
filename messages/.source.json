@@ -36028,6 +36028,8 @@
     "webmail.deleteEverythingInTrashForever": "Delete everything in Trash forever",
     "webmail.deleteEverythingInSpamForever": "Delete everything in Spam forever",
     "webmail.emptyTrash": "Empty Trash",
+    "webmail.trashEmptiesItself": "Email in Trash is deleted for good after 30 days. To keep one, move it out.",
+    "webmail.spamEmptiesItself": "Email in Spam is deleted for good after 30 days. To keep one, move it out.",
     "webmail.emptySpam": "Empty Spam",
     "webmail.summarize": "Summarize",
     "webmail.summarizing": "Summarizing...",
