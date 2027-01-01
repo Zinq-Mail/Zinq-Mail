@@ -324,3 +324,163 @@ test("MCP send_email blocks sending when the organisation is suspended", async (
     else process.env.ZINQ_EDITION = prev;
   }
 });
+
+test("MCP scheduling: schedule_email, send_email(sendAt), list_scheduled_emails, cancel_scheduled_email", async () => {
+  const { POST } = await import("../src/app/api/mcp/route");
+  const { db, userId, peerEmail, token } = await seedAccount();
+  const other = await seedAccount();
+  const future1 = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+  const future2 = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString();
+  const past = new Date(Date.now() - 60 * 1000).toISOString();
+
+  // Invalid / missing / past sendAt rejected
+  for (const [tool, args] of [
+    ["schedule_email", { to: [peerEmail], subject: "Missing", textBody: "Hi" }],
+    ["schedule_email", { to: [peerEmail], subject: "Bad", textBody: "Hi", sendAt: "not-a-date" }],
+    ["schedule_email", { to: [peerEmail], subject: "Past", textBody: "Hi", sendAt: past }],
+    ["send_email", { to: [peerEmail], subject: "Past", textBody: "Hi", sendAt: past }],
+  ] as const) {
+    const r = await POST(
+      makeReq({ jsonrpc: "2.0", id: 40, method: "tools/call", params: { name: tool, arguments: args } }, token)
+    );
+    const j = await r.json();
+    assert.equal(j.result.isError, true, `${tool} should reject invalid sendAt`);
+  }
+
+  // schedule_email saves with signature applied
+  const s1Res = await POST(
+    makeReq(
+      {
+        jsonrpc: "2.0",
+        id: 41,
+        method: "tools/call",
+        params: {
+          name: "schedule_email",
+          arguments: { to: [peerEmail], subject: "Later 1", textBody: "See you tomorrow.", sendAt: future1 },
+        },
+      },
+      token
+    )
+  );
+  const s1 = JSON.parse((await s1Res.json()).result.content[0].text);
+  assert.equal(s1.scheduled, true);
+  assert.ok(s1.id);
+  const row1 = db
+    .prepare("SELECT text_body, html_body, status FROM scheduled_messages WHERE id = ? AND user_id = ?")
+    .get(s1.id, userId) as { text_body: string; html_body: string; status: string };
+  assert.equal(row1.status, "pending");
+  assert.ok(row1.text_body.includes("--\nZinq Mail Team\npartners@mcp.test | zinqmail.com"));
+  assert.ok(row1.html_body.includes("<strong>Zinq Mail Team</strong>"));
+
+  // send_email with sendAt also schedules instead of sending immediately
+  const s2Res = await POST(
+    makeReq(
+      {
+        jsonrpc: "2.0",
+        id: 42,
+        method: "tools/call",
+        params: {
+          name: "send_email",
+          arguments: {
+            to: [peerEmail],
+            subject: "Later 2",
+            textBody: "No sig scheduled.",
+            sendAt: future2,
+            includeSignature: false,
+          },
+        },
+      },
+      token
+    )
+  );
+  const s2 = JSON.parse((await s2Res.json()).result.content[0].text);
+  assert.equal(s2.scheduled, true);
+  const row2 = db
+    .prepare("SELECT text_body FROM scheduled_messages WHERE id = ?")
+    .get(s2.id) as { text_body: string };
+  assert.equal(row2.text_body, "No sig scheduled.");
+
+  // list_scheduled_emails returns only this user's scheduled emails, soonest first
+  const listRes = await POST(
+    makeReq({ jsonrpc: "2.0", id: 43, method: "tools/call", params: { name: "list_scheduled_emails", arguments: {} } }, token)
+  );
+  const listed = JSON.parse((await listRes.json()).result.content[0].text) as Array<{ id: string; subject: string }>;
+  assert.deepEqual(listed.map((r) => r.id), [s1.id, s2.id]);
+
+  // Another user cannot see or cancel this user's scheduled email
+  const otherList = JSON.parse(
+    (
+      await (
+        await POST(
+          makeReq({ jsonrpc: "2.0", id: 44, method: "tools/call", params: { name: "list_scheduled_emails", arguments: {} } }, other.token)
+        )
+      ).json()
+    ).result.content[0].text
+  ) as Array<{ id: string }>;
+  assert.equal(otherList.length, 0);
+
+  const otherCancel = await POST(
+    makeReq(
+      { jsonrpc: "2.0", id: 45, method: "tools/call", params: { name: "cancel_scheduled_email", arguments: { id: s1.id } } },
+      other.token
+    )
+  );
+  assert.equal((await otherCancel.json()).result.isError, true);
+
+  // Owner cancels s1, and double-cancel fails
+  const cancelRes = await POST(
+    makeReq(
+      { jsonrpc: "2.0", id: 46, method: "tools/call", params: { name: "cancel_scheduled_email", arguments: { id: s1.id } } },
+      token
+    )
+  );
+  assert.equal(JSON.parse((await cancelRes.json()).result.content[0].text).cancelled, true);
+
+  const cancelAgain = await POST(
+    makeReq(
+      { jsonrpc: "2.0", id: 47, method: "tools/call", params: { name: "cancel_scheduled_email", arguments: { id: s1.id } } },
+      token
+    )
+  );
+  assert.equal((await cancelAgain.json()).result.isError, true);
+
+  // Remaining list has only s2
+  const afterList = JSON.parse(
+    (
+      await (
+        await POST(
+          makeReq({ jsonrpc: "2.0", id: 48, method: "tools/call", params: { name: "list_scheduled_emails", arguments: {} } }, token)
+        )
+      ).json()
+    ).result.content[0].text
+  ) as Array<{ id: string }>;
+  assert.deepEqual(afterList.map((r) => r.id), [s2.id]);
+});
+
+test("MCP scheduling enforces mail:read and mail:send scopes", async () => {
+  const { POST } = await import("../src/app/api/mcp/route");
+  const { token: readOnly } = await seedAccount("mail:read");
+  const { token: sendOnly } = await seedAccount("mail:send");
+  const future = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+
+  const r1 = await POST(
+    makeReq(
+      { jsonrpc: "2.0", id: 50, method: "tools/call", params: { name: "schedule_email", arguments: { to: ["a@b.test"], subject: "x", textBody: "y", sendAt: future } } },
+      readOnly
+    )
+  );
+  assert.equal((await r1.json()).error.code, -32003);
+
+  const r2 = await POST(
+    makeReq(
+      { jsonrpc: "2.0", id: 51, method: "tools/call", params: { name: "cancel_scheduled_email", arguments: { id: "abc" } } },
+      readOnly
+    )
+  );
+  assert.equal((await r2.json()).error.code, -32003);
+
+  const r3 = await POST(
+    makeReq({ jsonrpc: "2.0", id: 52, method: "tools/call", params: { name: "list_scheduled_emails", arguments: {} } }, sendOnly)
+  );
+  assert.equal((await r3.json()).error.code, -32003);
+});

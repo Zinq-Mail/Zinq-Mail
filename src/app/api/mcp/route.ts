@@ -8,6 +8,7 @@ import { getOrgBillingAccess } from "@/lib/cloud/billing-access";
 import { getPauseForUser, pauseMessage } from "@/lib/mail/sender-protection";
 import { withUserSignature } from "@/lib/mail/user-signature";
 import { sendEmail } from "@/lib/mail/sender";
+import { cancelScheduledMessage, scheduleOutgoingMessage } from "@/lib/mail/scheduler";
 import { searchAutocompleteContacts } from "@/lib/contacts";
 import { ensureDefaultCalendar } from "@/lib/dav/auth";
 import { buildNewEvent, saveCalendar } from "@/lib/calendar/store";
@@ -227,7 +228,7 @@ export async function POST(req: NextRequest) {
         });
       }
 
-      if (toolName === "send_email") {
+      if (toolName === "send_email" || toolName === "schedule_email") {
         if (!hasScope("mail:send")) {
           return jsonRpcError(id, -32003, "Missing required scope: mail:send");
         }
@@ -238,6 +239,21 @@ export async function POST(req: NextRequest) {
         const invalidTo = to.filter((addr) => !EMAIL_RE.test(addr));
         if (invalidTo.length > 0) {
           return toolError(id, `Invalid recipient email address: ${invalidTo.join(", ")}`);
+        }
+        const rawSendAt = args.sendAt !== undefined && args.sendAt !== null ? String(args.sendAt).trim() : "";
+        if (toolName === "schedule_email" && !rawSendAt) {
+          return toolError(id, "sendAt is required in ISO 8601 format to schedule an email.");
+        }
+        let sendAtIso = "";
+        if (rawSendAt) {
+          const dt = new Date(rawSendAt);
+          if (Number.isNaN(dt.getTime())) {
+            return toolError(id, "Invalid sendAt date; expected ISO 8601 format.");
+          }
+          if (dt.getTime() <= Date.now() + 10_000) {
+            return toolError(id, "sendAt must be at least 10 seconds in the future.");
+          }
+          sendAtIso = dt.toISOString();
         }
         const access = getOrgBillingAccess(db, principal.orgId || "org-default");
         if (!access.canSend) {
@@ -265,6 +281,24 @@ export async function POST(req: NextRequest) {
               }
             )
           : baseMail;
+        if (sendAtIso) {
+          const scheduled = scheduleOutgoingMessage({
+            userId: principal.userId,
+            fromEmail: principal.email,
+            fromName: principal.name,
+            to,
+            cc: [],
+            bcc: [],
+            subject,
+            textBody: signed.textBody,
+            htmlBody: signed.htmlBody,
+            sendAt: sendAtIso,
+            kind: "scheduled",
+          });
+          return jsonRpcResult(id, {
+            content: [{ type: "text", text: JSON.stringify({ scheduled: true, ...scheduled }) }],
+          });
+        }
         const res = await sendEmail({
           senderUserId: principal.userId,
           fromEmail: principal.email,
@@ -276,6 +310,45 @@ export async function POST(req: NextRequest) {
         });
         return jsonRpcResult(id, {
           content: [{ type: "text", text: JSON.stringify(res) }],
+        });
+      }
+
+      if (toolName === "list_scheduled_emails") {
+        if (!hasScope("mail:read")) {
+          return jsonRpcError(id, -32003, "Missing required scope: mail:read");
+        }
+        if (isZkEnabled(db, principal.userId)) {
+          return toolError(id, ZK_FEATURE_OFF);
+        }
+        const limit = Math.min(50, Math.max(1, Number(args.limit || 20) || 20));
+        const rows = db
+          .prepare(
+            `SELECT id, from_email, to_emails, subject, send_at, status, created_at
+             FROM scheduled_messages
+             WHERE user_id = ? AND status = 'pending' AND kind = 'scheduled'
+             ORDER BY send_at ASC
+             LIMIT ?`
+          )
+          .all(principal.userId, limit);
+        return jsonRpcResult(id, {
+          content: [{ type: "text", text: JSON.stringify(rows, null, 2) }],
+        });
+      }
+
+      if (toolName === "cancel_scheduled_email") {
+        if (!hasScope("mail:send")) {
+          return jsonRpcError(id, -32003, "Missing required scope: mail:send");
+        }
+        const scheduledId = String(args.id || "").trim();
+        if (!scheduledId) {
+          return toolError(id, "Scheduled email ID is required.");
+        }
+        const res = cancelScheduledMessage(principal.userId, scheduledId);
+        if (!res.cancelled) {
+          return toolError(id, "Scheduled email not found or already sent.");
+        }
+        return jsonRpcResult(id, {
+          content: [{ type: "text", text: JSON.stringify({ cancelled: true, id: scheduledId }) }],
         });
       }
 

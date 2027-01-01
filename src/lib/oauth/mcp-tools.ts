@@ -75,7 +75,7 @@ export const MCP_TOOLS = [
   {
     name: "send_email",
     title: "Send Email",
-    description: "Sends an email from the signed-in user's own Zinq Mail address to the given recipients. The user's saved email signature (plain text or HTML) is appended automatically unless it is already in the body or includeSignature is false. The email is delivered immediately to real people and cannot be unsent, so only use it when the user has asked to send and approved the recipients, subject and text. It does not support attachments, CC or BCC.",
+    description: "Sends an email from the signed-in user's own Zinq Mail address to the given recipients, or schedules it for later if sendAt is provided. The user's saved email signature (plain text or HTML) is appended automatically unless it is already in the body or includeSignature is false. When sent immediately, the email cannot be unsent, so only use it when the user has approved the recipients, subject and text. It does not support attachments, CC or BCC.",
     inputSchema: {
       type: "object",
       required: ["to", "subject", "textBody"],
@@ -92,6 +92,10 @@ export const MCP_TOOLS = [
           default: true,
           description: "Whether to append the user's saved signature (default true). Set to false to send without a signature.",
         },
+        sendAt: {
+          type: "string",
+          description: "Optional ISO 8601 future timestamp to schedule the email instead of sending immediately (e.g. 2027-01-02T09:00:00Z).",
+        },
       },
     },
     annotations: {
@@ -100,6 +104,84 @@ export const MCP_TOOLS = [
       destructiveHint: true,
       idempotentHint: false,
       openWorldHint: true,
+    },
+  },
+  {
+    name: "schedule_email",
+    title: "Schedule Email",
+    description: "Schedules an email from the signed-in user's own Zinq Mail address to be sent at a future ISO 8601 time. The user's saved signature (plain text or HTML) is appended automatically unless already present or includeSignature is false. Scheduled emails can be viewed with list_scheduled_emails and cancelled with cancel_scheduled_email before they are sent.",
+    inputSchema: {
+      type: "object",
+      required: ["to", "subject", "textBody", "sendAt"],
+      properties: {
+        to: {
+          type: "array",
+          items: { type: "string" },
+          description: "List of recipient email addresses.",
+        },
+        subject: { type: "string", description: "Email subject line." },
+        textBody: { type: "string", description: "Plain-text email body. Do not include the user's signature manually; Zinq appends it automatically." },
+        sendAt: {
+          type: "string",
+          description: "Future ISO 8601 date and time when the email should be sent (e.g. 2027-01-02T09:00:00Z).",
+        },
+        includeSignature: {
+          type: "boolean",
+          default: true,
+          description: "Whether to append the user's saved signature (default true). Set to false to send without a signature.",
+        },
+      },
+    },
+    annotations: {
+      title: "Schedule Email",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
+  },
+  {
+    name: "list_scheduled_emails",
+    title: "List Scheduled Emails",
+    description: "Lists pending scheduled emails queued to be sent later from the signed-in user's Zinq Mail account, soonest first. Returns up to 50 messages with their ID, recipients, subject and scheduled sendAt time so they can be reviewed or cancelled with cancel_scheduled_email.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        limit: {
+          type: "number",
+          default: 20,
+          description: "Maximum number of scheduled emails to return (1-50).",
+        },
+      },
+    },
+    annotations: {
+      title: "List Scheduled Emails",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: "cancel_scheduled_email",
+    title: "Cancel Scheduled Email",
+    description: "Cancels a pending scheduled email owned by the signed-in user so it will not be sent. Use list_scheduled_emails to find the scheduled email ID. Already-sent or unknown IDs return an error.",
+    inputSchema: {
+      type: "object",
+      required: ["id"],
+      properties: {
+        id: {
+          type: "string",
+          description: "Scheduled email ID from schedule_email or list_scheduled_emails.",
+        },
+      },
+    },
+    annotations: {
+      title: "Cancel Scheduled Email",
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: false,
+      openWorldHint: false,
     },
   },
   {
