@@ -23,7 +23,7 @@ Business email on your own domain, for the whole team at one flat price instead 
 ## Quick Start (Docker)
 
 ```bash
-git clone https://github.com/mrrifat/Zinq-Mail.git
+git clone https://github.com/Zinq-Mail/Zinq-Mail.git
 cd Zinq-Mail
 cp .env.example .env
 ```
