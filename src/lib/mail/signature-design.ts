@@ -183,6 +183,16 @@ export function htmlToText(html: string): string {
     .split("\n")
     .map((l) => l.replace(/[ \t]+/g, " ").trim())
     .filter(Boolean)
+    .reduce<string[]>((lines, line) => {
+      if (lines.length && (line === "|" || line.startsWith("| "))) {
+        lines[lines.length - 1] += ` ${line}`;
+      } else if (lines.length && lines[lines.length - 1].endsWith(" |")) {
+        lines[lines.length - 1] += ` ${line}`;
+      } else {
+        lines.push(line);
+      }
+      return lines;
+    }, [])
     .join("\n")
     .slice(0, 4000);
 }

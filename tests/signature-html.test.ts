@@ -26,6 +26,8 @@ test("custom HTML signatures give a plain-text version and email HTML", () => {
   assert.equal(signatureText(design), "Rokon\nFounder & CEO");
   assert.match(signatureHtml(design), /^<div style="margin-top:16px"><table>/);
   assert.equal(htmlToText("Line one<br>Line two"), "Line one\nLine two");
+  assert.equal(htmlToText("<p>partners@zinqmail.com</p> | <p>zinqmail.com</p>"), "partners@zinqmail.com | zinqmail.com");
+  assert.equal(htmlToText("<div>a@b.test</div><div>|</div><div>b.test</div>"), "a@b.test | b.test");
   assert.equal(signatureHtml({ ...design, html: "   " }), "");
 });
 

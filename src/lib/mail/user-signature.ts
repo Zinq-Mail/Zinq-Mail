@@ -42,7 +42,9 @@ function resolveSignatureItem(
   const html =
     item.design && item.design.style !== "plain" ? signatureHtml(item.design) : "";
   const text =
-    item.content.trim() || (item.design ? signatureText(item.design).trim() : "");
+    (item.design?.style === "html" ? signatureText(item.design).trim() : "") ||
+    item.content.trim() ||
+    (item.design ? signatureText(item.design).trim() : "");
   if (!text && !html) return null;
   return { text, html };
 }
