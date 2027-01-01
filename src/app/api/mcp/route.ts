@@ -1,15 +1,19 @@
 import { isZkEnabled, ZK_FEATURE_OFF } from "@/lib/crypto/zk";
-import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { authenticateMcpBearer } from "@/lib/oauth/mcp-oauth";
 import { MCP_TOOLS } from "@/lib/oauth/mcp-tools";
 import { publicOrigin } from "@/lib/site/gate";
+import { getOrgBillingAccess } from "@/lib/cloud/billing-access";
+import { getPauseForUser, pauseMessage } from "@/lib/mail/sender-protection";
 import { withUserSignature } from "@/lib/mail/user-signature";
 import { sendEmail } from "@/lib/mail/sender";
 import { searchAutocompleteContacts } from "@/lib/contacts";
 import { ensureDefaultCalendar } from "@/lib/dav/auth";
 import { buildNewEvent, saveCalendar } from "@/lib/calendar/store";
+
+const ALLOWED_FOLDERS = new Set(["inbox", "sent", "drafts", "snoozed"]);
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -151,11 +155,17 @@ export async function POST(req: NextRequest) {
         if (!hasScope("mail:read")) {
           return jsonRpcError(id, -32003, "Missing required scope: mail:read");
         }
-        const folder = String(args.folder || "inbox");
+        if (isZkEnabled(db, principal.userId)) {
+          return toolError(id, ZK_FEATURE_OFF);
+        }
+        const folder = String(args.folder || "inbox").trim().toLowerCase();
+        if (!ALLOWED_FOLDERS.has(folder)) {
+          return toolError(id, `Invalid folder "${folder}". Allowed: inbox, sent, drafts, snoozed.`);
+        }
         const limit = Math.min(50, Math.max(1, Number(args.limit || 10) || 10));
         const rows = db
           .prepare(
-            "SELECT id, from_email, from_name, subject, snippet, is_read, created_at FROM messages WHERE user_id = ? AND folder = ? ORDER BY created_at DESC LIMIT ?"
+            "SELECT id, from_email, from_name, subject, snippet, is_read, created_at FROM messages WHERE user_id = ? AND folder = ? AND COALESCE(shared_alias_id, '') = '' ORDER BY created_at DESC LIMIT ?"
           )
           .all(principal.userId, folder, limit);
         return jsonRpcResult(id, {
@@ -192,6 +202,9 @@ export async function POST(req: NextRequest) {
         if (!hasScope("mail:read")) {
           return jsonRpcError(id, -32003, "Missing required scope: mail:read");
         }
+        if (isZkEnabled(db, principal.userId)) {
+          return toolError(id, ZK_FEATURE_OFF);
+        }
         const q = String(args.query || "").trim().toLowerCase();
         if (!q) {
           return toolError(id, "Search query is required.");
@@ -202,7 +215,7 @@ export async function POST(req: NextRequest) {
           .prepare(
             `SELECT id, folder, from_email, from_name, subject, snippet, created_at
              FROM messages
-             WHERE user_id = ? AND folder != 'trash' AND (
+             WHERE user_id = ? AND COALESCE(shared_alias_id, '') = '' AND folder != 'trash' AND (
                LOWER(subject) LIKE ? OR LOWER(from_email) LIKE ? OR LOWER(from_name) LIKE ? OR LOWER(snippet) LIKE ?
              )
              ORDER BY created_at DESC
@@ -221,6 +234,18 @@ export async function POST(req: NextRequest) {
         const to = Array.isArray(args.to) ? args.to.map((v) => String(v).trim()).filter(Boolean) : [];
         if (to.length === 0) {
           return toolError(id, "At least one recipient email address is required in 'to'.");
+        }
+        const invalidTo = to.filter((addr) => !EMAIL_RE.test(addr));
+        if (invalidTo.length > 0) {
+          return toolError(id, `Invalid recipient email address: ${invalidTo.join(", ")}`);
+        }
+        const access = getOrgBillingAccess(db, principal.orgId || "org-default");
+        if (!access.canSend) {
+          return toolError(id, access.message || "Sending is paused for this account.");
+        }
+        const personalPause = getPauseForUser(db, principal.userId);
+        if (personalPause && personalPause.scope.type === "user") {
+          return toolError(id, pauseMessage(personalPause.pause, personalPause.scope));
         }
         const subject = String(args.subject || "(No subject)");
         const textBody = String(args.textBody || "");

@@ -95,7 +95,12 @@ export function isValidRedirectUri(uri: string): boolean {
       return host === "localhost" || host === "127.0.0.1" || host === "[::1]";
     }
     // Native/desktop app deep links (e.g. cursor://, vscode://, claude://)
-    return /^[a-z][a-z0-9+.-]*:$/.test(parsed.protocol) && parsed.protocol !== "javascript:" && parsed.protocol !== "data:";
+    return (
+      /^[a-z][a-z0-9+.-]*:$/.test(parsed.protocol) &&
+      parsed.protocol !== "javascript:" &&
+      parsed.protocol !== "data:" &&
+      parsed.protocol !== "vbscript:"
+    );
   } catch {
     return false;
   }
@@ -335,15 +340,15 @@ export function exchangeAuthorizationCode(input: {
     return { ok: false, error: "invalid_grant", description: "Redirect URI mismatch" };
   }
 
-  // PKCE S256 verification
+  // PKCE S256 verification (required by OAuth 2.1 / MCP)
   if (row.code_challenge) {
     if (!input.codeVerifier) {
       return { ok: false, error: "invalid_grant", description: "Missing code_verifier" };
     }
-    const expected =
-      row.code_challenge_method === "S256"
-        ? sha256Base64Url(input.codeVerifier)
-        : input.codeVerifier;
+    if (row.code_challenge_method !== "S256") {
+      return { ok: false, error: "invalid_grant", description: "Unsupported code_challenge_method; S256 is required" };
+    }
+    const expected = sha256Base64Url(input.codeVerifier);
     const a = Buffer.from(expected, "utf8");
     const b = Buffer.from(row.code_challenge, "utf8");
     if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
