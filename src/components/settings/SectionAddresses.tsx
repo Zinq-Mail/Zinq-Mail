@@ -15,6 +15,7 @@ import { sendRequest } from "@/lib/client-request";
 
 interface PersonalInfo {
   tier: "free" | "personal";
+  priceYearlyUsd?: number;
   priceMonthlyUsd: number;
   periodEnd: string | null;
   cancelAtPeriodEnd: boolean;
@@ -224,7 +225,7 @@ export function SectionAddresses({
 
       {personal?.tier === "free" && !upgradeRequested && (
         <SettingCard
-          title={t("zinqPersonalPricemonthlyusdMonth", { priceMonthlyUsd: personal.priceMonthlyUsd })}
+          title={t("zinqPersonalPricemonthlyusdMonth", { priceMonthlyUsd: personal.priceYearlyUsd ?? 24 })}
           description={t("bothAddressesInOneInbox")}
         >
           <div className="py-3 flex flex-wrap items-center gap-2">

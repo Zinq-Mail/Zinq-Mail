@@ -180,7 +180,7 @@ export function AccountMenu({
             {individualTier && (
               // Stays inside Settings when already there, so nothing unsaved is lost.
               <Link
-                href="/settings?tab=addresses"
+                href="/settings?tab=plan"
                 onClick={hideSettings ? () => onOpenChange(false) : followLink}
                 className={ITEM}
               >

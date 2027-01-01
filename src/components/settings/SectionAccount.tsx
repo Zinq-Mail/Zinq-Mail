@@ -319,7 +319,7 @@ export function SectionAccount({
             <StatusPill>{planLabel || t("zinqEdition", { edition })}</StatusPill>
             {individualTier === "free" && (
               <Link
-                href="/settings?tab=addresses"
+                href="/settings?tab=plan"
                 className={buttonClass("primary", "sm")}
               >{t("upgrade")}</Link>
             )}
